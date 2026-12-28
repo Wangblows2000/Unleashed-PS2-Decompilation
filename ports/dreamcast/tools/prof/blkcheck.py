@@ -11,7 +11,7 @@ every branch ends in the function, every pc-relative load reads data and not cod
 (A displacement out of range stops the assembler.)
 
        blkcheck.py --litpack NEW.elf OLD.elf    (make litcheck: the program before and after tools/litpack.py)
-All functions whose bytes differ: stretch by stretch (blockwise) where the code lies at the same places, else, or where that is too little, as
+Symbols, sections, data and all bytes outside the functions must be equal.  All functions whose bytes differ: stretch by stretch (blockwise) where the code lies at the same places, else, or where that is too little, as
 above. One kind of difference is accepted and counted: r0 / r1 at a return is the address of a function in OLD (the literal of a call that is a
 near call or the callee itself now; a function returns no such thing by accident). Anything else ends with an error."""
 import collections, gc, multiprocessing, os, subprocess, sys
@@ -106,9 +106,13 @@ class Elf:
         for b, d, _ in self.img:
             if b <= a <= b + len(d) - n: return int.from_bytes(d[a - b:a - b + n], 'little')
         raise Bad('read outside the program at %#x' % a)
+    def bytes(self, a, n):
+        for b, d, _ in self.img:
+            if b <= a <= b + len(d) - n: return d[a - b:a - b + n]
+        raise Bad('read outside the program at %#x' % a)
     def function(self, t):
         """the address of a function's first instruction?"""
-        return t[0] == 'lit' and isinstance(t[1], tuple) and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) and t[1][1] in self.fn
+        return t[0] == 'lit' and isinstance(t[1], tuple) and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) and (t[1][1] in self.fn or self.at.get(self.where.get(t[1][1])) in self.fn)      # (or another name of its start)
     def const(self, a):
         s, v = self.rel.get(a, '.').split()[0], self.rd(a, 4)
         if s[0] != '.': return 'sym', s, signed(v - self.where.get(s, 0))
@@ -311,6 +315,7 @@ class Side:
         for r in R[2:8] + FR[2:12]: st[r] = mk('of', r, v, st[r])          # GCC keeps values there over a call that it knows leaves them alone
 
 
+DIV = (('___sdivsi3_i4i',), ('___udivsi3_i4i',))       # libgcc's division, no call for GCC (nothing in .debug_cal): works in r0, r1, r4, r5, T, MACH / MACL and on the stack alone
 GIVEN = ['_arch_abort', '_abort', '_exit', '__exit', '_arch_exit']      # declared so by KallistiOS and newlib
 MEMO = {}; TERM = []; NORETURN = {('lit', ('sym', n, *k)) for n in GIVEN for k in ((), (0,))}; START = set(NORETURN)
 def mk(*t):      # equal terms have equal numbers
@@ -438,18 +443,22 @@ def index(v):
 
 
 def limit(x, base, load):
-    """number of ways, from the test in front of the table: mov #k,Rm / .. / cmp/hi Rm,Rn / bt / mova / mov.b @(r0,Rn), with nothing but plain code
-    between; 0: not that form"""
-    n = load >> 4 & 15; w = [x.e.rd(p, 2) for p in range(max(x.a, base - 48), base - 4, 2)]
-    for i in range(len(w) - 1, -1, -1):
+    """number of ways, from the test in front of the table: mov #k,Rm / .. / cmp/hi Rm,Rn / bt, or bf over a bra and its slot / [add Rn,Rn for a table
+    of words] / mova / mov.b @(r0,Rn), with nothing but plain code between; 0: not that form"""
+    n = load >> 4 & 15; w = [x.e.rd(p, 2) for p in range(max(x.a, base - 48), base - 4, 2)]; i = len(w) - 1; twice = load & 3 == 1; over = False
+    while i >= 0:
         v = w[i]
-        if v & 0xF00F == 0x3006 and v >> 8 & 15 == n and i + 1 < len(w) and w[i + 1] >> 8 in (0x89, 0x8D):
+        if v & 0xF00F == 0x3006 and v >> 8 & 15 == n and i + 1 < len(w) and (w[i + 1] >> 8 in (0x89, 0x8D) or over):
             for u in reversed(w[:i]):
                 if u >> 8 == 0xE0 | v >> 4 & 15: return (u & 255) + 1 if u & 255 < 128 else 0
                 d = decode(u)
                 if d is None or R[v >> 4 & 15] in d[3]: return 0             # (a branch, a call, a constant: decode knows none of them)
             return 0
+        over = False
+        if i > 2 and w[i - 1] >> 12 == 0xA and w[i - 2] == 0x8B01: i -= 3; over = True; continue       # w[i]: the slot of the bra that leaves for the other values
+        i -= 1
         if v >> 12 in (9, 13) and v >> 8 & 15 != n or v == 9 or v >> 8 in (0x89, 0x8D, 0xC7): continue
+        if twice and v == 0x300C | n << 8 | n << 4: twice = False; continue
         d = decode(v)                                                        # behind the test Rn may only become the table's entry
         if d is None or R[n] in d[3] and v & 0xF00F not in (0x000C, 0x000D, 0x600C, 0x600D): return 0
     return 0
@@ -474,7 +483,7 @@ SWAP = {0x300C, 0x2009, 0x200A, 0x200B, 0x2008, 0x3000, 0x0007, 0x200E, 0x200F, 
 SAVED = R[8:16] + FR[12:16] + ['FPSCR', 'SYS', 'GBR', 'SZ', 'mem']
 
 
-def blockwise(x, y):
+def blockwise(x, y, fast=False):
     """the same code at the same places but for a few instructions: every stretch between two branches, from a state nothing is known of, must do
     the same and leave the same in all registers"""
     if x.z != y.z: raise Bad('another size')
@@ -484,7 +493,11 @@ def blockwise(x, y):
     while todo:
         p = todo.pop()
         if p in seen: continue
-        seen.add(p); MEMO.clear(); TERM.clear(); end = []; st = []
+        seen.add(p); q = quick(x, y, p) if fast else None
+        if q is not None:
+            if any(not 0 <= i < x.z for i in q): raise Bad('leaves the function')
+            todo += q; continue
+        MEMO.clear(); TERM.clear(); end = []; st = []
         for s in (x, y):
             f = {r: mk('entry', r) for r in ALL}; f['mem'] = mk('in', 'mem'); s.calls, s.behind, s.table = [], [], 0; st.append(f)
             if not s.sz: f['SZ'] = mk('lit', 0)
@@ -506,6 +519,38 @@ def blockwise(x, y):
         c, d = [i - x.a for i in c], [i - y.a for i in d]
         if c != d: raise Bad('other ways')
         todo += c
+
+
+def quick(x, y, p):
+    """a stretch at the same place in both that differs in nothing but where equal constants are read: its ways, () at an end, None: not that simple"""
+    e, f, d, end = x.e, y.e, y.a - x.a, x.a + x.z; pc = x.a + p; n = 0
+    def same(pc):                                                        # one plain instruction
+        v = e.rd(pc, 2); h = v >> 12
+        if h == 13 or h == 9:
+            w = f.rd(pc + d, 2)
+            if v >> 8 != w >> 8: return False
+            k = 4 if h == 13 else 2; a = (pc & -k if k == 4 else pc) + 4 + (v & 255) * k; b = (pc + d & -k if k == 4 else pc + d) + 4 + (w & 255) * k
+            return e.rd(a, k) == f.rd(b, k) and not (x.a <= a < end and a in x.code)
+        return v == f.rd(pc + d, 2) and v >> 8 != 0xC7
+    while x.a <= pc < end and n < 4000:
+        v = e.rd(pc, 2); h = v >> 8; n += 1
+        if h in (0x89, 0x8B, 0x8D, 0x8F) or h >> 4 in (0xA, 0xB) or v & 0xF0FF in (0x400B, 0x402B) or v in (RTS, RTE):
+            if v != f.rd(pc + d, 2): return None
+            slot = h not in (0x89, 0x8B)
+            if slot and (e.rd(pc + 2, 2) >> 12 in (9, 13) or not same(pc + 2)): return None
+            x.code.add(pc)
+            if h in (0x89, 0x8B, 0x8D, 0x8F): return pc + 4 + s8(v & 255) * 2 - x.a, pc + (4 if slot else 2) - x.a
+            if h >> 4 == 0xA:
+                pc += 4 + s12(v & 4095) * 2
+                if not x.a <= pc < end: return () if not d else None      # to another function: the same one, as nothing has moved
+                continue
+            if h >> 4 == 0xB or v & 0xF0FF == 0x400B:
+                if d and h >> 4 == 0xB: return None
+                pc += 4; continue
+            return ()
+        if v & 0xF0FF in (0x0003, 0x0023) or not same(pc): return None
+        x.code.add(pc); pc += 2
+    return None
 
 
 def ran_out(e): return 'leaves the function' in str(e) or 'literal outside' in str(e)
@@ -624,7 +669,7 @@ def walk(x, y, deep, paths):
                 if u == v or (r in ('r2', 'r3') if use is None else r in BIT and r != 'r15' and not use & BIT[r]): continue
                 if use is not None: raise Bad('another argument %s' % r + at)
                 t = TERM[c[0]]; t = TERM[t[2]] if t[0] == 'jsr' else t; f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
-                k = reads(y.e, *f[0], r) if len(f) == 1 else 2
+                k = 0 if t[0] == 'lit' and t[1][1:2] in DIV and r not in ('r4', 'r5') else reads(y.e, *f[0], r) if len(f) == 1 else 2
                 if k == 1: raise Bad('another argument %s for %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?') + at)
                 if k: notes.add('argument %s for %s %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?', ARGD))
         if sx['SYS'] != sy['SYS']: raise Bad('another SR' + at)
@@ -666,6 +711,8 @@ def one(t):
     n, a, z, b, y = t; new, old = ELFS; moved = z != y or any(new.rd(a + k, 2) != old.rd(b + k, 2) for k in range(0, z, 2))
     err = ''
     if LIT:
+        try: blockwise(Side(new, a, z), Side(old, b, y), True); return n, moved, (), '', ()
+        except Bad: pass
         try: blockwise(Side(new, a, z), Side(old, b, y)); return n, moved, (), '', ()
         except Bad as e: err = 'by stretches: %s; as a whole: ' % e
     try: return n, moved, compare(Side(new, a, z), Side(old, b, y)), '', NORETURN
@@ -676,6 +723,55 @@ CALLEE = 'called address'
 ARGD = 'differs at a call that may read it'
 NOTE = 'differs at a return (no result?)'
 LIT = False
+def rest(new, old):
+    """what no function's bytes cover (data, tables, symbols) must be equal; an unchanged function must read equal words where it reads a neighbour's pool -> errors"""
+    e = [('symbol ' + n, 'elsewhere') for n in sorted(new.where.keys() | old.where.keys()) if new.where.get(n) != old.where.get(n)][:20]
+    if [(a, len(d), s) for a, d, s in new.img] != [(a, len(d), s) for a, d, s in old.img]: return e + [('sections', 'other addresses or sizes')]
+    own = sorted((a, a + z, n) for n, p in new.fn.items() for a, z in p)
+    for (a, d, s), (_, f, _) in zip(new.img, old.img):
+        if d == f: continue
+        at = a
+        for b, c, _ in own + [(a + len(d), 0, '')]:
+            if b > at and at < a + len(d):
+                b = min(b, a + len(d)); u, v = d[at - a:b - a], f[at - a:b - a]
+                if u != v: k = next(i for i in range(len(u)) if u[i] != v[i]); e.append(('%s at %#x' % (s, at + k), 'differs outside every function'))
+            at = max(at, c)
+    for n, p in new.fn.items():
+        for a, z in p:
+            if (a, z) not in old.fn.get(n, []): continue
+            w = new.bytes(a, z)
+            if w != old.bytes(a, z): continue
+            for k in range(0, z - 1, 2):
+                h = w[k + 1] >> 4
+                if h in (9, 13):
+                    q = (a + k & ~3) + 4 + w[k] * 4 if h == 13 else a + k + 4 + w[k] * 2; m = 4 if h == 13 else 2
+                    if q >= a + z and new.bytes(q, m) != old.bytes(q, m):
+                        r = one((n, a, z, a, z))
+                        if r[2] or r[3]: e.append((n, 'unchanged, but reads another constant behind its end: %s' % '; '.join([*r[2], r[3]])))
+                        break
+    return e
+
+
+def planted(todo):
+    """one fault of each kind put into a few functions: they must be refused"""
+    new, old = ELFS; got = collections.Counter(); n = collections.Counter()
+    for t in todo[::max(1, len(todo) // 150)]:
+        s = Side(new, t[1], t[2])
+        try: blockwise(s, Side(old, *t[3:]), True)
+        except Bad: continue
+        c = sorted(s.code); lit = lambda p: (p & ~3) + 4 + (new.rd(p, 2) & 255) * 4
+        for kind, ps, put in (('instruction (a store of another register)', [p for p in c if new.rd(p, 2) & 0xF00F == 0x2002 and new.rd(p, 2) & 0xF0 not in (0xE0, 0xF0)], lambda p: (p, 2, new.rd(p, 2) ^ 0x10)),
+                              ('constant (one bit of the word)', [p for p in c if new.rd(p, 2) >> 12 == 13], lambda p: (lit(p), 4, new.rd(lit(p), 4) ^ 0x40)),
+                              ('branch or call (another way)', [p for p in c if new.rd(p, 2) >> 8 in (0x89, 0x8B) or new.rd(p, 2) >> 12 == 0xB], lambda p: (p, 2, new.rd(p, 2) ^ 2))):
+            if n[kind] >= 5 or not ps: continue
+            a, k, v = put(ps[len(ps) // 2]); keep = new.img; n[kind] += 1
+            new.img = [(b, d[:a - b] + v.to_bytes(k, 'little') + d[a - b + k:], x) if b <= a < b + len(d) else (b, d, x) for b, d, x in keep]
+            try: r = one(t); got[kind] += bool(r[3] or r[2])
+            finally: new.img = keep
+    for k in n: print('blkcheck: planted %s: %d of %d refused' % (k, got[k], n[k]))
+    return [('planted fault', 'none refused: ' + k) for k in n if not got[k]] + [('planted fault', 'no place found')] * (len(n) < 3)
+
+
 def results(elf):
     """name of a C function -> registers its result may be in (none, r0, or all three), those its arguments are in; over all its declarations (DWARF)"""
     fn = []; typ = {}; d = {}; cur = None
@@ -726,7 +822,8 @@ def main():
         for n, p in new.fn.items():
             q = old.fn.get(n, [])
             if len(p) != len(q): res['not in both'] += 1; bad.append((n, 'not in both')); continue
-            todo += [(n, *i, *j) for i, j in zip(p, q) if i != j or any(new.rd(i[0] + k, 2) != old.rd(j[0] + k, 2) for k in range(0, i[1] - 1, 2))]
+            todo += [(n, *i, *j) for i, j in zip(p, q) if i != j or new.bytes(*i) != old.bytes(*j)]
+        bad += rest(new, old); res['functions, tables and data without a change (all bytes equal)'] = sum(map(len, new.fn.values())) - len(todo); res['differences outside the changed functions'] = len(bad)
     for l in () if LIT else open(arg[2]):
         if l[0] == '#' or not l.strip(): continue
         n = l.split()[0]; p, q = new.fn.get(n, []), old.fn.get(n, [])
@@ -734,7 +831,7 @@ def main():
         todo += [(n, *i, *j) for i, j in zip(p, q)]
     soft = []
     gc.collect(); gc.freeze()                                             # the two workers share what is read; each needs up to 350 MB, so no more of them
-    with multiprocessing.get_context('fork').Pool(2) as pool:
+    with multiprocessing.get_context('fork').Pool(int(os.environ.get('JOBS', 2))) as pool:
         for n, moved, t, e, k in pool.imap_unordered(one, todo, 4):
             never |= {i[1][1] for i in k if len(i[1]) < 3 or not i[1][2]}
             if not e and t: e = '; '.join(sorted(t))                     # what the walk could only note is not proven
@@ -754,6 +851,7 @@ def main():
         res['the same program' if ok else 'NOT SHOWN TO BE THE SAME'] += 1
         if not ok: bad.append((n, e))
     for k, c in sorted(res.items()): print('blkcheck: %6d %s' % (c, k))
+    if LIT: bad += planted(sorted(todo))
     never -= set(GIVEN)
     print('blkcheck: taken as calls that do not come back:', ' '.join(sorted(never)))
     for n, e in sorted(bad): print('blkcheck: %s: %s' % (n, e))
