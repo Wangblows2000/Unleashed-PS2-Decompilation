@@ -90,6 +90,7 @@ typedef struct {
     uint32_t sq4, sq4_wait, model_us;           /* dc_dma_sq to that port: calls, waited; all waits for PVR DMAs if they took 5 ns a byte (dc_dma.c model_wait) */
     uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
     uint32_t ta_err[2];                         /* interrupts that found the TA's input FIFO overflow [0], illegal parameter [1] raised (dc_dma.c ta_err) */
+    uint32_t end_early, end_lost;               /* PVR DMA: end events while the transfer still ran (dropped); transfers over whose event never came (taken in a wait) */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;
 
