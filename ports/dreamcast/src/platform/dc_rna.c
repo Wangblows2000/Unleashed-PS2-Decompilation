@@ -43,7 +43,7 @@ extern int  dc_sndf_setdma(uint32_t src, uint32_t dst, uint32_t size) __attribut
 #define DIRECT (aica_sd_init != 0)
 
 #define RING     0x4000u
-#define MAXRMT   32
+#define MAXRMT   16                                  /* 292 bytes each; peak 9 in 82 runs up to c25 */
 #define MAXSJX   32
 #define MAXOBJ   16
 #define MAXDTX   4
