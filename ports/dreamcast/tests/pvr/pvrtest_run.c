@@ -240,6 +240,15 @@ static void rings(vmc_t *v, uint32_t i, uint32_t j) {
         vmc_feed_vif(w, n);
     }
 }
+static void uncamera(void);
+/* n meshes of one corpus in a row, at most another texture or place before each and nothing between them: only these fill the queue of kept meshes (DC_TP_MAX) */
+static void row(vmc_t *const c, uint32_t n) {
+    for (uint32_t i = 0, m = rn(c->h->nmesh); n; n--, i++) {
+        if (rn(3) == 0) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); }
+        camera(c, m, rn(3) ? 1 : 0); kick(c, m); uncamera();
+        if (++m == c->h->nmesh) m = 0;
+    }
+}
 static void uncamera(void) { memcpy(cs + mw, keep, 64); cs[pw_] = keep[16]; cs[mw - 6] = keep[17]; }
 
 static uint32_t was[TA_NLISTS], wsent, hd[TA_NLISTS][4], twice[TA_NLISTS], ntwice; static uint16_t twl[TA_NLISTS][2048];
@@ -282,7 +291,7 @@ static void line(int f, uint32_t i, uint32_t key) {
 volatile uint32_t run_upd;
 #endif
 #ifndef RUN_FRAMES
-#define RUN_FRAMES 48
+#define RUN_FRAMES 52         /* the last four: static meshes in rows (row) */
 #endif
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -320,6 +329,10 @@ int main(int argc, char **argv) {
         wsent = fsent = nsent;
         const uint32_t n = f % 8 < 2 ? 12 : f % 8 < 4 ? 40 : f % 8 < 6 ? 90 : 160, ch = f % 8 < 2 ? 1 : 2 + rn(3), tg2 = rn(3) == 0;
         for (uint32_t i = 0; i < n; i++, meshes++) {
+            if (f >= 48) {
+                for (uint32_t j = 0; j < 4; j++) if (j != (uint32_t)f % 2) v[j].cur_prog = ~0u;
+                row(&v[f % 2], 5 + rn(30)); VU_SCLOSE(); line(f, i, 0); continue;
+            }
             vmc_t *const c = &v[rn(nc)]; const uint32_t m = rn(c->h->nmesh), h = rn(12);
             if (rn(ch) == 0) { state(); if (rn(2)) state(); flush(); }
             if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
