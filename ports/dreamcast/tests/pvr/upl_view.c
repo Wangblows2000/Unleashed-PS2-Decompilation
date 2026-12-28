@@ -7,7 +7,7 @@
  *   sed -n '/^static void gif_layout/,/^}/p' src/pvr/gs_pvr.c > build-rh/upl_view_gif.inc
  *   cc -O2 -w -no-pie -fno-strict-aliasing -Ibuild-rh -Isrc/pvr -Isrc/platform tests/pvr/upl_view.c -o build-rh/upl_view && build-rh/upl_view [seed] [ops]
  * Planted faults it must catch: tex_view without nz, without khi, without the DT test, with a note for a banded view or for a CLUT outside the set;
- * pal_bind without the CLUT format bit of ub_t.pu or CSA in its test; pal_bind_new that leaves pu of units it writes; upl_release or rs_free that leave pu; rs_wake without its test
+ * pal_bind without the CLUT format bit of ub_t.pu or CSA in its test; pal_bind_new that leaves pu of units it writes, or a half palette valid whose units it writes; pal_bind that stamps only the first unit; upl_release or rs_free that leave pu; rs_wake without its test
  * of the order; pd_sync_run that takes a set with a gap as one span; pd_live that takes a set asleep for a live one;
  * pd_off (-DCALM=2) without the test for a gap, or that leaves PD_BIT; pd_sync_run or pd_pack that drop a moved set's older entries;
  * view_get_new without klo = 0; a page away whose snapshot keeps its number when the asset is written (snap_new out of mk).
@@ -61,7 +61,9 @@ static int ta_is_open; static uint32_t dc_vu1_ta_sopen; static void dc_vu1_ta_cl
 static uint32_t pal[1024];
 #undef pvr_set_pal_entry
 static void pvr_set_pal_entry(int i, uint32_t v){ pal[i]=v; }
-static void ta_pal(uint32_t u, const uint32_t *e){ for (int i = 0; i < 16; i++) pal[u * 16 + i] = e[i]; }
+static uint32_t pal_now(void);
+static uint32_t pal_fr[64], pal_over;   /* the frame whose draws read a unit; units written again in that frame */
+static void ta_pal(uint32_t u, const uint32_t *e){ pal_over += pal_fr[u] && pal_fr[u] == pal_now(); for (int i = 0; i < 16; i++) pal[u * 16 + i] = e[i]; }
 static inline uint32_t ta_udiv(uint32_t a, uint32_t b){ return a / b; }
 /* vram: first fit, 32 B units */
 static uint8_t *vram; static uint32_t vsz[VRAMSZ/32]; static uint32_t vfreeb=VRAMSZ;
@@ -130,6 +132,7 @@ typedef struct { int kind,ntr,id; uint8_t *leaf; uint32_t off[2],nl[2],rrw[2],rr
 /* other: packets whose 2nd transfer reads other bytes (no texture) */
 static asset A[NA]; static uint8_t *lo;
 static uint32_t rng; static uint32_t rnd(uint32_t n){ rng^=rng<<13; rng^=rng>>17; rng^=rng<<5; return rng%n; }
+static uint32_t pal_now(void){ return frame_no; }
 static void mk(int a,int id){   /* content by id: equal ids = equal records in different leaves */
   asset *X=&A[a]; uint32_t sv=rng; rng=id*2654435761u|1; rnd(2); int k=X->kind=rnd(K_N); X->id=id; pvtx_rec_t R[2]; memset(R,0,sizeof R); uint32_t src[2]={0,0};
   uint32_t nr=0; X->ntr=0; memset(X->data,0,sizeof X->data);
@@ -137,7 +140,7 @@ static void mk(int a,int id){   /* content by id: equal ids = equal records in d
   X->tw=X->th=4+rnd(2); X->psmt=k==K_CT32||k==K_BAND?0:k==K_T4P||k==K_T4B?0x14:0x13;
   uint32_t W=1u<<X->tw,H=W, by=X->psmt==0?W*H*4:X->psmt==0x13?W*H:W*H/2;
   uint32_t off=0; pvtx_rec_t *T;
-  if(clut){ X->cn=X->psmt==0x13?256:16; for(uint32_t i=0;i<X->cn;i++)X->cl[i]=rnd(0x7fffffff); X->psm[0]=0; X->rrw[0]=X->cn==256?16:8; X->rrh[0]=X->cn==256?16:2; R[0].usize=X->cn*4; R[0].kind=PVTX_CLUT; R[0].fmt=X->cn; R[0].size=X->cn*4; R[0].hhi=id; R[0].hlo=X->clutid=id*77777u+5; R[0].off=0; X->off[0]=0; off=X->cn*4; nr=1; }
+  if(clut){ X->cn=X->psmt==0x13?256:16; for(uint32_t i=0;i<X->cn;i++)X->cl[i]=rnd(0x7fffffff); X->psm[0]=0; X->rrw[0]=X->cn==256?16:8; X->rrh[0]=X->cn==256?16:2; R[0].usize=X->cn*4; R[0].kind=PVTX_CLUT; R[0].fmt=X->cn; R[0].size=X->cn*4; R[0].hhi=id; R[0].hlo=X->clutid=id*77777u+5; R[0].aux=X->cn==256&&id&1?128:0; R[0].off=0; X->off[0]=0; off=X->cn*4; nr=1; }
   T=&R[nr]; X->psm[nr]=X->psmt; X->rrw[nr]=W; X->rrh[nr]=H; if(k==K_BAND){X->rrh[nr]=H/2;by/=2;} T->usize=by; T->kind=PVTX_TEX; T->psm=X->psmt; T->twth=X->tw|X->th<<4; T->hhi=id; T->hlo=id*99991u+3; X->off[nr]=off; src[nr]=off;
   T->size=X->psmt==0x14&&k==K_T4P?W*H/2:k==K_PAL8?W*H:W*H*2; T->off=clut?1024+0:0; T->fmt=(2u<<27)|rnd(16)*0; T->flags=rnd(3)|rnd(3)<<6; if(k==K_T8B||k==K_T4B||k==K_T8NC){T->flags|=PVTX_FL_BAKED;T->aux=X->clutid;} if(k==K_T8NC)T->aux=0; if(k==K_T4P)T->aux=0x10000|rnd(65536); if(k==K_BAND)T->flags|=0x10;
   for(uint32_t i=0;i<T->size;i++)X->data[i]=rnd(256); 
@@ -214,7 +217,8 @@ static void draw(uint32_t tbp0,unsigned psm,unsigned tw,unsigned th,uint32_t cbp
   if(V->w!=1u<<tw||V->h!=1u<<th||(V->kb&3)!=(X->T.flags>>6)||V->ns) wrong("view size / amin",tbp0);
   int wp=X->kind==K_PAL8?8:X->kind==K_T4P?4:0; if(V->pal!=wp){ wrong("palette kind",tbp0); return; }
   if(!wp&&(V->fmt!=(X->T.fmt)||V->alpha!=((X->T.flags&3)!=0))) wrong("format / alpha",tbp0);
-  if(wp){ uint32_t nc=wp==8?256:16; for(uint32_t i=0;i<nc;i++){ uint32_t b=(C->cn>=256?csa*16:0)+i; if(pal[unit*16+i]!=(b<C->cn?C->cl[b]:0)){ wrong("palette",tbp0); break; } } if(wp==4&&V->amask!=(X->T.aux&0xffff)) wrong("amask",tbp0); }
+  if(wp){ uint32_t nc=wp==8?(C->cn==256&&C->id&1?128:256):16;   /* (every other palette of 256 uses 128: half a bank) */
+    for(uint32_t i=0;i<nc;i++){ uint32_t b=(C->cn>=256?csa*16:0)+i; if(pal[unit*16+i]!=(b<C->cn?C->cl[b]:0)){ wrong("palette",tbp0); break; } } if(pal_over){ wrong("palette unit written while its frame uses it",tbp0); pal_over=0; } for(uint32_t i=0;i<nc/16;i++) pal_fr[unit+i]=frame_no; if(wp==4&&V->amask!=(X->T.aux&0xffff)) wrong("amask",tbp0); }
   if(V->last_used!=frame_no) wrong("last_used",tbp0);
   if(nfl<4096){ fl[nfl].p=(uint8_t*)V->vram+V->toff; fl[nfl].n=X->T.size; fl[nfl++].fr=frame_no; }
   nok++; }

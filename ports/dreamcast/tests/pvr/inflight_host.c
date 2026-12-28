@@ -27,7 +27,8 @@ static void pvr_mem_free(pvr_ptr_t p) {
 #include "vfree.h"
 /* ---- palette ---- */
 static uint32_t unit_last[64], used_by[64];
-static struct { uint64_t id; uint32_t csa, ncol; int valid; uint16_t ge1, ge80; } pb[64];
+static struct { uint64_t id; uint32_t csa, ncol; int valid; uint8_t nu; uint16_t ge1, ge80; } pb[64];
+static int half;                /* the 256-colour palettes use 128 entries */
 static uint8_t pbm[4096];
 static uint32_t pal_calls;
 #define PAL_COLD 64u
@@ -35,7 +36,7 @@ static uint32_t pal_calls;
 enum { upl_hi = 96 }; static struct { uint8_t pu; } ub[upl_hi]; static uint64_t ub_id[upl_hi];   /* the uploads' notes of their palette, and the palette each stands for */
 static void ta_pal(uint32_t u, const uint32_t *e) { (void)e; pal_calls++; CHECK(used_by[u] <= drawn, "palette unit %u written, frame %u of %u not drawn", u, used_by[u], frame_no); }
 static int pal_new(uint64_t id, unsigned ncol) {
-    static const struct { uint32_t fmt; } C_ = { 256 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0, cpsm = (uint32_t)id & 1; const int ui = (int)(id % upl_hi), nunit = ncol == 256 ? 16 : 1; const unsigned ms = (unsigned)id & 4095;
+    const struct { uint32_t fmt, aux; } C_ = { 256, half ? 128 : 0 }, *C = &C_; static const uint32_t cd[256]; const uint32_t csa = 0, cpsm = (uint32_t)id & 1; const int ui = (int)(id % upl_hi), nunit = ncol != 256 ? 1 : C->aux == 128 ? 8 : 16; const unsigned ms = (unsigned)id & 4095;
     const uint32_t r = retired();
 #include "pal.h"
     ub_id[ui] = id; CHECK(ub[ui].pu, "palette of upload %d not noted", ui);
@@ -46,11 +47,12 @@ static int pal(uint64_t id, unsigned ncol) {   /* as pal_bind: a palette that is
     int u = 0;
     while (u < 64 && !(pb[u].valid && pb[u].id == id && pb[u].ncol == ncol)) u++;
     if (u == 64) u = pal_new(id, ncol);
-    for (int k = 0; u >= 0 && k < (ncol == 256 ? 16 : 1); k++) unit_last[u + k] = used_by[u + k] = frame_no;
+    for (int k = 0; u >= 0 && k < pb[u].nu; k++) unit_last[u + k] = used_by[u + k] = frame_no;
     return u;
 }
 /* a stage: n4 palettes of 16 in every frame, one more in turn out of nt, and after 100 frames n8 of 256 behind them (a prompt). Returns the draws lost */
-static unsigned stage(int n4, int nt, int n8) {
+static unsigned stage(int n4, int nt, int n8, int h) {
+    half = h;
     static uint32_t base = 1u << 20; const unsigned l0 = TS.pal_full;
     base += 4096;
     for (int f = 0; f < 400; f++, frame_no++) {
@@ -98,12 +100,12 @@ int main(void) {
         for (int i = 0; i < n; i++) { const uint32_t b = nb++ & 0xFFFF; if (!b || blk[b]) continue; blk[b] = frame_no - (uint32_t)(rand() % 3 && frame_no > 2); live++; vfree((void *)(uintptr_t)b, 32, blk[b]); }
         CHECK((uint32_t)nzq <= live, "queue %d, blocks %u", nzq, live);
         const int np = f % 5 ? 12 : 40;
-        for (int i = 0; i < np; i++) { const unsigned nc = rand() % 12 ? 16 : 256; const int u = pal_new((uint64_t)rand(), nc); if (u >= 0) for (int k = 0; k < (nc == 256 ? 16 : 1); k++) used_by[u + k] = frame_no; }
+        for (int i = 0; i < np; i++) { const unsigned nc = rand() % 12 ? 16 : 256; const int u = pal_new((uint64_t)rand(), nc); if (u >= 0) for (int k = 0; k < pb[u].nu; k++) used_by[u + k] = frame_no; }
     }
     CHECK(S.zq_wait && !S.zq_force, "queue: waits %u, freed early %u", S.zq_wait, S.zq_force);
     CHECK(TS.pal_steal, "no palette unit was short");
-    {   const struct { int n4, nt, n8; unsigned most; } T[] = { { 40, 0, 1, 1 }, { 30, 12, 1, 1 }, { 40, 7, 1, 1 }, { 47, 0, 1, 1 }, { 30, 0, 2, 2 }, { 12, 20, 3, 4 }, { 40, 0, 1, 1 }, { 60, 0, 0, 0 }, { 60, 40, 0, 0 } };
-        for (unsigned i = 0; i < sizeof T / sizeof *T; i++) { const unsigned l = stage(T[i].n4, T[i].nt, T[i].n8); printf("inflight: %d palettes of 16 (+ 1 of %d in turn), %d of 256: %u draws lost\n", T[i].n4, T[i].nt, T[i].n8, l); CHECK(l <= T[i].most, "%u lost, %u at most", l, T[i].most); }
+    {   const struct { int n4, nt, n8; unsigned most; int h; } T[] = { { 37, 0, 2, 2, 1 }, { 37, 11, 2, 2, 1 }, { 30, 0, 4, 4, 1 }, { 47, 0, 2, 2, 1 }, { 12, 20, 1, 1 }, { 40, 0, 1, 1 }, { 30, 12, 1, 1 }, { 40, 7, 1, 1 }, { 47, 0, 1, 1 }, { 30, 0, 2, 2 }, { 12, 20, 3, 4 }, { 40, 0, 1, 1 }, { 60, 0, 0, 0 }, { 60, 40, 0, 0 } };
+        for (unsigned i = 0; i < sizeof T / sizeof *T; i++) { const unsigned l = stage(T[i].n4, T[i].nt, T[i].n8, T[i].h); printf("inflight: %d palettes of 16 (+ 1 of %d in turn), %d of %d: %u draws lost\n", T[i].n4, T[i].nt, T[i].n8, T[i].h ? 128 : 256, l); CHECK(l <= T[i].most, "%u lost, %u at most", l, T[i].most); }
     }
     for (int i = 0; i < 200; i++) {
         memset(pg, 0, sizeof pg); for (int k = 0; k < 8; k++) pg[k].dirty = 1;

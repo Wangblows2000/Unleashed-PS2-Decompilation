@@ -128,6 +128,25 @@ def clut_entries(raw, dpsm, cnt):
         j = np.arange(cnt); j = (j & ~0x18) | ((j & 8) << 1) | ((j & 0x10) >> 1); t = t[j]
     return t.astype('<u4').tobytes()
 
+def pal128(t):
+    """256 ARGB8888 entries -> (map: old index -> new, the 256 new entries: 128 colours, then 0). The nearest colours (as seen on black and on
+    white, weighted by the entries they stand for) become one, a pair at a time; alpha 0 and 255 stay what they are. From the palette alone: textures
+    with one palette share its units by the transfer's hash, so all of them need the same map."""
+    p = np.asarray(t, np.uint32); a = (p >> 24).astype(float); c = np.stack([p >> 16 & 255, p >> 8 & 255, p & 255], 1) * (a[:, None] / 255)
+    f = np.concatenate([c, c + 255 - a[:, None]], 1)
+    k = np.where(p >> 24 == 0, 0, np.where(p >> 24 == 255, 2, 1))
+    n = np.ones(256); at = np.arange(256); live = np.ones(256, bool)
+    D = ((f[:, None] - f[None]) ** 2).sum(2) * .5; D[k[:, None] != k[None]] = np.inf; np.fill_diagonal(D, np.inf)
+    for _ in range(128):
+        i, j = divmod(int(D.argmin()), 256); i, j = min(i, j), max(i, j)
+        f[i] = (f[i] * n[i] + f[j] * n[j]) / (n[i] + n[j]); n[i] += n[j]; at[at == j] = i; live[j] = False; D[j] = D[:, j] = np.inf
+        d = ((f - f[i]) ** 2).sum(1) * (n * n[i] / (n + n[i])); d[~live | (k != k[i])] = np.inf; d[i] = np.inf; D[i] = D[:, i] = d
+    u = np.flatnonzero(live); m = np.searchsorted(u, at)
+    al = 255 - (f[u, 3:] - f[u, :3]).mean(1); al = np.where(k[u] == 0, 0, np.where(k[u] == 2, 255, np.clip(np.round(al), 1, 254)))
+    q = np.clip(np.round(f[u, :3] * 255 / np.maximum(al, 1)[:, None]), 0, 255).astype(np.uint32); q[k[u] == 0] = 0
+    o = np.zeros(256, np.uint32); o[:128] = al.astype(np.uint32) << 24 | q[:, 0] << 16 | q[:, 1] << 8 | q[:, 2]
+    return m.astype(np.uint8), o
+
 def alevel(a):
     """FL_AMIN level of converted alpha (GS alpha a >= 0x80 -> 255, else 2a: 255 <=> a >= 0x80, > 0 <=> a >= 1)"""
     a = np.asarray(a)
@@ -336,6 +355,7 @@ class Pack:
         os.replace(path + '.tmp', path); os.remove(self.tmp)
         return len(recs), ntex, nclut, data_off + self.size
 
+CLUT_HALF = 128             # aux of a CLUT record of 256 entries whose texels name only the first 128 (pal128)
 CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer whose entries are never read
 
 # ---------------------------------------------------------------- texture diet (16 MiB: stage file buffers + VRAM)
@@ -525,6 +545,10 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
                 elif any(sh) and fmt in (F_RGB565, F_ARGB1555, F_ARGB4444):
                     fmt, flags, nat, note = diet_direct(untwid16(fmt, nat, w, hh), w, hh, sh, vq_cache, vq_psnr, False)
                     notes.append('%s: %s' % (role, note)); note = ''
+                if fmt == F_PAL8 and last_clut is not None:   # half a palette bank instead of a whole one
+                    m, t2 = pal128(np.frombuffer(clut_entries(xf[last_clut][1], xf[last_clut][2], 256), '<u4'))
+                    nat = m[np.frombuffer(nat, np.uint8)].tobytes(); q = recs[last_clut]
+                    recs[last_clut] = q[:8] + (t2.astype('<u4').tobytes(), CLUT_HALF)
                 if fmt is not None and fmt & ~FMT_NS == F_PAL4:   # used palette indices: the backend checks the bound CLUT's alpha over them
                     p = np.frombuffer(nat, np.uint8); u = np.union1d(np.unique(p & 15), np.unique(p >> 4))
                     aux = PAL4_MASK | int(sum(1 << int(i) for i in u))
@@ -575,10 +599,11 @@ def ui_name(name):
     """True when one container / leaf name (lower case, '.one.d' suffix and extension stripped) marks 2D interface art"""
     return bool(UI_TOKEN.search(name))
 
-CLASS_VERSION = 9   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
+CLASS_VERSION = 10   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
                     # 6: alpha level flags (FL_AMIN), PAL4 used-index mask (aux), T4 bake plan (FORCE_T4BAKE)
                     # 7: container-based UI class (path_class), diet 1/4 per side (2026-12-13)
                     # 8: diet tier: larger side >= 256 -> 1/8 per side
+                    # 10: 'btn' T8: 128 colours (pal128)
 # RAM plan (assets/tools/pvrtex/ram_plan.py, read by afs_plugin.py): sha1 of SVRs whose T8 view takes its VQ form at
 # any PSNR, chosen so that no stored AFS entry is larger in RAM than the PS2 original (best PSNR first, per-class floor).
 FORCE_VQ = frozenset()
@@ -645,7 +670,7 @@ def stub(check, blk, span):
 
 def leaf_svr(b, vq_cache, cls='world'):
     """.svr leaf -> native leaf: original header (GBIX/PVRT chunks, original PVRT length), stub, block. None: keep.
-    Class 'btn' (button prompts, never VQ): T8 stays PAL8 (exact, PS2 size in RAM; baked 16-bit would double it)."""
+    Class 'btn' (button prompts, never VQ): T8 stays PAL8 with 128 colours (pal128; PS2 size in RAM; baked 16-bit would double it)."""
     pf, df, w, h, o, ln = svr.header(b)
     o2, span, block, check, recs, notes = native_block(b, *vq_args(b, vq_cache, cls), o + 16, t8_pal=cls == 'btn',
                                                        t4_bake=cls != 'btn' and hashlib.sha1(b).hexdigest() in FORCE_T4BAKE,

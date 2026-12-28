@@ -63,9 +63,10 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
   compares every record with it.
 - Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built, after a wait
-  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, field N of the overlay). 16-colour palettes keep out of one
-  bank of 16 while the other 48 units have one unused for 64 frames, so that a 256-colour one finds a whole bank; if it finds none, the bank with
-  the fewest units in use is emptied for the next frame (one draw lost). Test: tests/pvr/inflight.sh.
+  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, field N of the overlay). A 256-entry palette starts at a bank; with
+  aux 128 (all `btn` ones: 128 colours) it takes the bank's first 8 units and 16-colour ones may use the other 8. 16-colour palettes keep out of the
+  units one 256-entry palette needs while the others have one unused for 64 frames; if such a palette finds no room, the bank with the fewest units in
+  use is emptied for the next frame (one draw lost). Test: tests/pvr/inflight.sh.
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
@@ -210,8 +211,8 @@ pack. Residency, identity, disc and RAM follow from that.
   3). Below the gate the RAM plan can still force VQ (next section). Visual check of three textures at 30.7-32.4 dB (two backgrounds, one results banner): VQ blocking barely
   visible at 2x zoom; the banner is UI-classed since class version 2.
 - Button prompts (`btn`): the original and substituted sha1 of every `.svr` row of `converted/buttons/map.csv`
-  (docs/BUTTONS.md) are class `btn`, never VQ: T4 -> PAL4 + ARGB8888 CLUT (exact), T8 -> PAL8 + ARGB8888 CLUT (exact,
-  class version 5; the T8 view binds the unbaked PAL8 record and its CLUT goes to a palette bank at draw time), CT32
+  (docs/BUTTONS.md) are class `btn`, never VQ: T4 -> PAL4 + ARGB8888 CLUT (exact), T8 -> PAL8 + ARGB8888 CLUT (128
+  colours, `pvrtex.pal128`, from the palette alone since textures share one by its hash: at most 7 of 255 off, class version 10; the T8 view binds the unbaked PAL8 record and its CLUT goes to a palette bank at draw time), CT32
   -> 16-bit colour by alpha content (ARGB4444 for anti-aliased glyphs). Chain: `assets/tools/buttons/afs_plugin.py` is loaded after
   `pvrtex/afs_plugin.py`, substitutes the prompt leaf and calls the pvrtex converter with the substituted bytes, so
   the records, stub check and svr id come from the substituted pixels (leaf cache tag
@@ -973,10 +974,10 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
   build-time texture task). Next candidates:
   - build the fast-path tag key without 64-bit tag arithmetic;
   - an async double-buffered arena, so DMA overlaps the next frame's build.
-- Button prompt textures (class `btn`, never VQ): the 34 T8 ones are PAL8 (exact colours, 1 B/texel = the PS2 size;
+- Button prompt textures (class `btn`, never VQ): the 34 T8 ones are PAL8 (128 colours, 1 B/texel = the PS2 size;
   baked 16-bit doubled `ui_key_00` 33,824 -> 65,696 B and kept 4236 / 4328 / 4712 larger than PS2); the 2 CT32 ones
-  are ARGB4444. Each PAL8 needs one of the four 256-entry palette banks while drawn (`ui_mainframe`: ui_key_00 +
-  ui_key_01 = 2 banks; PAL4 units fill from the top and leave one bank free, see Palette RAM). In game: `pal full` at most 1 for each
+  are ARGB4444 (which would be up to 22 of 255 off for the T8 ones). Each PAL8 needs half of one of the four 256-entry palette banks while drawn, two
+  prompts beside each other two halves; PAL4 units fill the rest, see Palette RAM. In game: `pal full` at most 1 for each
   new prompt (a texture without its palette is not drawn).
 - Live native-leaf VRAM (the GS copy of a texture still in GS memory) is not evictable: it is the only copy once the
   source buffer is reused, and the game never says it is done with it. It is freed when the game overwrites the GS

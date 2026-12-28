@@ -29,6 +29,11 @@ import pvn_decode, pvrtex  # noqa: E402
 from check_langalias import decode, leaves  # noqa: E402
 import svrio  # noqa: E402
 
+def near(a, b, most=8):
+    """the same picture but for the T8 palettes' 256 -> 128 colours: on black and on white no channel further off than `most`, alpha 0 and 255 kept"""
+    a, b = a.astype(float), b.astype(float); f = lambda x, bg: x[..., :3] * x[..., 3:] / 255 + bg * (1 - x[..., 3:] / 255)
+    return all((np.abs(f(a, g) - f(b, g)) <= most).all() for g in (0, 255)) and all(((a[..., 3] == v) == (b[..., 3] == v)).all() for v in (0, 255))
+
 def pvr_form(b):
     """level-0 RGBA of SVR b in its PVN1 'btn' form, computed from the SVR pixels (independent of the PVN1 encoder)"""
     t = svrio.read(b)
@@ -37,7 +42,7 @@ def pvr_form(b):
     if t.bits:
         p = t.pal.astype(np.uint32); argb = (a8(p[:, 3]) << 24) | (p[:, 0] << 16) | (p[:, 1] << 8) | p[:, 2]
         px = argb[t.idx]
-        return pvn_decode.argb_rgba(px)          # T4 -> PAL4, T8 -> PAL8 (class 'btn'): ARGB8888 CLUT, exact
+        return pvn_decode.argb_rgba(px)          # T4 -> PAL4 + ARGB8888 CLUT, exact; T8 -> PAL8, 128 colours: near() compares
     else:
         c = t.rgba.astype(np.uint32); px = (a8(c[..., 3]) << 24) | (c[..., 0] << 16) | (c[..., 1] << 8) | c[..., 2]
     al = px >> 24
@@ -99,13 +104,15 @@ def main(a):
         if sid != int(r['out_sha1'][:8], 16): bad.append('svr_id ' + r['name'])
         if pvn_decode.is_vq(recs): bad.append('VQ record on a prompt texture ' + r['name'])
         e = pvr_form(S[k])
-        if img.shape != e.shape or (img != e).any(): bad.append('decoded pixels != PVR form of the substitute ' + r['name'])
+        t8 = any(x[0] == pvrtex.K_TEX and x[5] == pvrtex.F_PAL8 for x in recs)
+        if t8 and any(x[0] == pvrtex.K_CLUT and x[7] != pvrtex.CLUT_HALF for x in recs): bad.append('T8 prompt with a whole palette bank ' + r['name'])
+        if img.shape != e.shape or not (near(img, e) if t8 else (img == e).all()): bad.append('decoded pixels != PVR form of the substitute ' + r['name'])
         else: exact += 1
         ps2 = svrio.rgba(svrio.read(S[k])).astype(int)
         dd = np.abs(img.astype(int) - ps2)
         stats.append((dd.max(), dd.mean(), r['name'], [hex(x[5]) for x in recs if x[0] == pvrtex.K_TEX][0]))
         DEC[hashlib.sha1(S[k]).hexdigest()] = img
-    print('PVN1 prompt textures: %d/%d decode exactly to the substitute in PVR form (no VQ); vs PS2 display RGBA: '
+    print('PVN1 prompt textures: %d/%d decode to the substitute in PVR form (no VQ; T4 exact, T8 at 128 colours within 8 of 255); vs PS2 display RGBA: '
           'mean |diff| %.2f, max %d (format quantisation: PAL4/PAL8 = ARGB8888 CLUT, 16-bit = 1555/565/4444)' %
           (exact, len(stats), np.mean([s[1] for s in stats]), max(s[0] for s in stats)))
     fm = {}

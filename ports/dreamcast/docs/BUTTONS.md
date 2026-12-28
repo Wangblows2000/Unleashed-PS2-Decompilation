@@ -63,7 +63,7 @@ under Open issues, not edited.
    show is allowed as a stored-form artifact (16-bit / VQ / T4-plan baked colours; listed in the summary); 'dc' leaves
    are never rechecked. Exit 1 on any remaining hit.
 6. `tests/pvr/check_btn_pvn.py ASSETS DC.AFS OUT [PVRTEX_OUT]` (`make -C tests/buttons pvn AFS=...`): every substituted
-   prompt texture is stored as its exact 'btn' PVN1 leaf (PAL4 / PAL8, no VQ, never baked), no PS2 original is left,
+   prompt texture is stored as its 'btn' PVN1 leaf (PAL4 exact / PAL8 with 128 colours, no VQ, never baked), no PS2 original is left,
    and check_buttons.py passes on the decoded leaves.
 
 ## Inventory (survey 2026-12-08, 2026-12-22: 9,153 unique SVRs, 3,394 FTE atlases / 2,734 unique, all FCO cells)

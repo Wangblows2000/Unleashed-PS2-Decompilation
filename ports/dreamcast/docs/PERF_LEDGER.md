@@ -1624,3 +1624,6 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   `quad_cut`. How many of the 19 are of this kind was not counted: at most -0.3 ms. quad_eq.sh: same entries as before, two new controls (it did not link on this base; its stand-ins follow `ta_hot` and dc_strip.c again).
 - Two-layer skinned parts whose run ends early (`gs_pvr_vu_two_end`): about 800 entries an update went up one by one (two `ta_entry` and a memcpy each, about 0.6 ms). `ta_up` (pvr_ta.h) moves them by stretches inside a chunk: about -0.4 ms. `skin_keep` copies
   its about 440 entries inline. tests/pvr/ta_up_host.sh: 4,000 random lists over scattered chunks, same as one by one. Neither occurs in the first window.
+## hw-pal128 (2026-12-28): prompts take half a palette bank. NOT run in the game yet
+- 0x57 alone, idle: `cp_ev_aa_ps202` (128x64, beside `cp_ev_aa_ps201`) was not drawn in 101 pictures in a row on c26, 100 on c25: about 37 palettes of 16 colours + 2 of 256 need 69 of the 64 units. No two palettes of 16 have the same colours, all are in use.
+- The 37 T8 prompts: 128 colours are 42 to 61 dB and at most 7 of 255 off; ARGB4444 would be 33 to 45 dB and 22 off. Host model with this load: 300 of 300 draws lost -> 0.
