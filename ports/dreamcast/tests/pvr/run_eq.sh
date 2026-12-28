@@ -1,6 +1,7 @@
 #!/bin/bash
 # tests/pvr/run_eq.sh build|run|cmp NAME [SRC] [CORPUS.vmc ...]  (pvrtest_run.c: strip runs with the real backend, one line a mesh)
 #   build NAME SRC C0 [C1 C2 C3]   SRC: a directory with src/ (this tree: "."), corpora from tests/vu1/vmc_nm1.py; RUNFL="-DTA_POOL_ENTRIES=1536": a small pool
+#                                  RUNFL=-DRUN_SEEN: one RW line a frame: the triangles that could be seen and their sum, how many lie outside, are turned away, have no area
 #   run NAME                       in Flycast (tools/run_flycast.sh)
 #   brk OLD BROKEN                 run_break.sh's: every part's frames must differ, and the last two after them must not
 #   cmp A B                        the same RS / RM lines, or the first other one and exit 1

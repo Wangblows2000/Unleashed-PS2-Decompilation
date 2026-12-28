@@ -9,6 +9,11 @@ static int brk;
 #define READS (brk == 10 ? 3 : 0)
 #define RUN_FRAMES (16 * RUN_BREAK)
 #endif
+#ifdef RUN_VFOG          /* the fog always in the vertices: which mesh opens a scene or a batch makes no difference then */
+#include "ta_fog.h"
+#undef TA_FOG_OK
+#define TA_FOG_OK(a, b) 0
+#endif
 #ifdef RUN_FLIPS
 static unsigned run_flips;
 #endif
@@ -57,6 +62,28 @@ static int again(uint32_t *o, const uint32_t *p) {
 /* what a frame shows, wherever its lists and scenes were cut: a list's vertices in the order sent, each with the header and the clip it lies under (a header twice, one that draws
  * nothing and ta_none's strips do not count), fr_[l]; g: the same but for where the fog comes from (vertices or table: which one hangs on the first mesh of a scene and on an open batch); and all of them without order, list and depth, fall */
 static struct { uint32_t n, h, hd[4], cl[4], g; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
+#ifdef RUN_SEEN          /* triangles that could be seen: inside the picture and the clip, in front, not turned away, an area above 0.01 (and 0.5): how many, and their sum in any order; what the others are */
+static struct { uint32_t n, s, n5, s5, out, back, turn, area; } see;
+static void seen_tri(int l, const uint32_t *p) {
+    static struct { float x, y, z; uint32_t h; } q[TA_NLISTS][3]; static uint32_t c[TA_NLISTS];
+    uint32_t h = 2166136261u; for (int j = 1; j < 8; j++) h = FNV(h, p[j]);
+    q[l][0] = q[l][1]; q[l][1] = q[l][2]; q[l][2].x = *(const float *)(p + 1); q[l][2].y = *(const float *)(p + 2); q[l][2].z = *(const float *)(p + 3); q[l][2].h = h;
+    const uint32_t i = c[l]++; if (p[0] >> 28 & 1) c[l] = 0;
+    if (i < 2) return;
+    float x0 = 0, y0 = 0, x1 = 640, y1 = 480; const uint32_t *const cl = fr_[l].cl;
+    if ((fr_[l].hd[0] >> 16 & 3) == 2) { x0 = 32.0f * cl[0]; y0 = 32.0f * cl[1]; x1 = 32.0f * cl[2] + 32; y1 = 32.0f * cl[3] + 32; }
+    int lx = 1, gx = 1, ly = 1, gy = 1, b = 1;
+    for (int j = 0; j < 3; j++) { lx &= q[l][j].x < x0; gx &= q[l][j].x > x1; ly &= q[l][j].y < y0; gy &= q[l][j].y > y1; b &= !(q[l][j].z > 0); }
+    if (b) { see.back++; return; }
+    if (lx | gx | ly | gy) { see.out++; return; }
+    float a = (q[l][1].x - q[l][0].x) * (q[l][2].y - q[l][0].y) - (q[l][2].x - q[l][0].x) * (q[l][1].y - q[l][0].y); if (i & 1) a = -a;
+    const uint32_t cu = fr_[l].hd[1] >> 27 & 3;
+    if ((cu == 2 && a < 0) || (cu == 3 && a > 0)) { see.turn++; return; }
+    if (!(a > 0.01f || a < -0.01f)) { see.area++; return; }
+    h = FNV(FNV(FNV(q[l][0].h, q[l][1].h), q[l][2].h), fr_[l].hd[1] ^ fr_[l].hd[2]); h ^= h >> 15;
+    see.n++; see.s += h; if (a > 0.5f || a < -0.5f) { see.n5++; see.s5 += h; }
+}
+#endif
 static void shown(int l, const uint32_t *p) {
     const uint32_t c = p[0] >> 29;
     if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
@@ -79,6 +106,9 @@ static void shown(int l, const uint32_t *p) {
     uint32_t g = FNV(FNV(FNV(2166136261u, fr_[l].hd[0] & ~4u), fr_[l].hd[1]), FNV(fr_[l].hd[2] & ~0xC00000u, fr_[l].hd[3]));
     for (int j = 0; j < 7; j++) g = FNV(g, j < 4 && in ? FNV(p[j], fr_[l].cl[j]) : p[j]);
     fr_[l].g = FNV(fr_[l].g, g);
+#ifdef RUN_SEEN
+    seen_tri(l, p);
+#endif
     fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
 }
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
@@ -152,19 +182,33 @@ static void state(void) {
     default: break;
     }
 }
+/* One projection for all that a frame draws, as a scene of the game has: z = 16777215 ZN / w (its near plane at ZN), the strips above and every mesh (one_z). The corpora give each model a
+ * camera of its own, with near planes from 0.013 to 84. Then depths lie on many lines, and whether vu_zmerge refuses a batch hangs on how batches are grouped, not on what is drawn.
+ * RUN_MIX: so it was until 2026-12-28 */
+#define ZN 0.013f
+#ifdef RUN_MIX
+#define Z_AT(q) ((uint32_t)(16777215.0f * (1.0f - (q))))
+#else
+#define Z_AT(q) ((uint32_t)(16777215.0f * ZN * (q)))
+#endif
 /* a GIF strip (STQ, RGBAQ, XYZF2); with go the one before goes on: no PRIM write */
 static void strip(uint32_t n, int go) {
     qw(n | 1ull << 15 | (go ? 0ull : 1ull << 46 | 0x5Cull << 47) | 3ull << 60, 0x412);
     for (uint32_t i = 0; i < n; i++) {
         union { float f; uint32_t u; } q = { 0.01f + 0.001f * (float)rn(100) };
         qw((uint64_t)q.u << 32 | q.u, q.u); qw(rn(256) | (uint64_t)rn(256) << 32, rn(256) | (uint64_t)rn(256) << 32);
-        qw((1728 * 16 + rn(640 * 16)) | (uint64_t)(1824 * 16 + rn(448 * 16)) << 32, (uint64_t)(uint32_t)(16777215.0f * (1.0f - q.f)) << 4 | (uint64_t)rn(256) << 36);
+        qw((1728 * 16 + rn(640 * 16)) | (uint64_t)(1824 * 16 + rn(448 * 16)) << 32, (uint64_t)Z_AT(q.f) << 4 | (uint64_t)rn(256) << 36);
     }
     flush();
 }
 /* the camera and the PRMODE of a mesh, for one kick */
 static uint32_t keep[18];
 static uint32_t *cs, mw, pw_;
+static void one_z(float *const m) {
+#ifndef RUN_MIX
+    if ((m[3] != 0.0f) | (m[7] != 0.0f) | (m[11] != 0.0f)) { m[2] = m[6] = m[10] = 0.0f; m[14] = ZN; }      /* (w constant: its depth is its Z) */
+#endif
+}
 static void camera(vmc_t *v, uint32_t i, uint32_t how) {
     uint32_t n; cs = vmc_stream(v, v->m[i].s_const, &n); mw = v->m[i].mvp_word; pw_ = v->m[i].prmode_word;
     memcpy(keep, cs + mw, 64); keep[16] = cs[pw_]; keep[17] = cs[mw - 6]; cs[pw_] ^= cfix;
@@ -173,6 +217,7 @@ static void camera(vmc_t *v, uint32_t i, uint32_t how) {
     else if (how == 2) m[15] -= w * 0.1f * (float)rn(11);                              /* nearer, to the near plane and through it */
     else if (how == 3 && w > 0.0f) { for (int c = 0; c < 4; c++) { for (int r = 0; r < 3; r++) m[4 * c + r] /= w; m[4 * c + 3] = c == 3 ? 1.0f : 0.0f; } m[-6] = 0.999f; }   /* (qword 506 w: the near limit, below the 1) */
     else if (how == 4) m[15] += w * (float)(1 + rn(30));                               /* far: small strips */
+    one_z(m);
 }
 #include "dc_nnmesh.h"
 #ifdef RUN_REC
@@ -379,6 +424,9 @@ int main(int argc, char **argv) {
         dc_gs_pvr_flip();
         printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
         printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
+#ifdef RUN_SEEN
+        printf("RW %d %lu %08lx %lu %08lx | out %lu back %lu turned %lu area %lu\n", f, (unsigned long)see.n, (unsigned long)see.s, (unsigned long)see.n5, (unsigned long)see.s5, (unsigned long)see.out, (unsigned long)see.back, (unsigned long)see.turn, (unsigned long)see.area); memset(&see, 0, sizeof see);
+#endif
         printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
     printf("PVRNEW: lit meshes again at another place %lu\n", (unsigned long)nring);
@@ -389,6 +437,9 @@ int main(int argc, char **argv) {
     klen[krun]++; printf("PVRNEW: kept %lu, queues of 1 to %u:", (unsigned long)nkept, (unsigned)DC_TP_MAX); for (int i = 1; i <= (int)DC_TP_MAX; i++) printf(" %lu", (unsigned long)klen[i]); printf("\n");
 #endif
     printf("PVRNEW: opened with a list ended %lu, of these in the translucent list instead of their own %lu; with a depth step %lu; room given, at the least %d\n", (unsigned long)cend, (unsigned long)clate, (unsigned long)cstep, rmin);
+#ifdef RUN_REC
+    printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold);
+#endif
 #ifdef RUN_FLIPS         /* build_state's changes of context without state_full (the count is put into a copy of gs_pvr.c) */
     printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
 #endif

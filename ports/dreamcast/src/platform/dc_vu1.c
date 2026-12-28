@@ -1634,6 +1634,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         if (rn && (rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam && tb[0] == vif.tops_cur) {
             dc_vu1_cur_prog = (uint16_t)s;
             if ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+            else if ((rn & (DC_STRIP_LIT | DC_STRIP_TWO | DC_STRIP_LAYER2)) == DC_STRIP_LIT) c = dc_strip_lit(&dc_vu1, rn, h, tb);
             if (c < nb) { const uint32_t tc[2] = { tb[c & 1], tb[~c & 1] }; c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, tc); }
             if (c) {
                 dc_vu1.itop = vif.itops;

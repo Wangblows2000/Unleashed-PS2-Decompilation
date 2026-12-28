@@ -52,7 +52,7 @@ static void fk_build(void); static void fk_z(void);
     cur.rtt = 1; if (r % 5 == 0) return 0;
     cur.reads = 1u << (si & 3); H->ptr = (void *)(uintptr_t)(0xA4000000u + (r & 0xFFE0)); H->w = 512; H->h = 256; H->fmt = 1u << 27; fk.ua = (float)ox; fk.ub = 1.5f; fk.va = (float)oy; fk.vb = 2.5f; return 1; }
 '''
-    o += 'static void fk_alut(void); static uint8_t alut_k[256]; static int alut_kv = -1; static uint8_t alut_p[256]; static int alut_pv = -1;\n' + fn(s, 'static uint32_t fix_a(')
+    o += 'static void fk_alut(void); ' + ''.join(re.search(r'^static uint8_t ' + x + r'.*\n', s, re.M)[0] for x in ('alut_p', 'alut_k')) + fn(s, 'static uint32_t fix_a(')
     if old_: o += 'static void build_full(void);\n' + 'static void build_state(void) { build_full(); }\n' + fn(s, 'static void build_full(void) {')
     else: o += fn(s, 'static inline __attribute__((always_inline)) void cur_new(') + ('#define HIDE(p) __asm__("" : "+r"(p))\n' if HOT else '') + fn(s, 'static __attribute__((noinline)) void state_off(') + fn(s, 'static __attribute__((noinline)) void state_make(') + (TV.replace('(const uint64_t t0)', '(const uint64_t t0, const int any)') if HOT else TV) + ''.join(fn(s, x) for x in (['static inline __attribute__((always_inline)) void state_words('] + (['static inline __attribute__((always_inline)) void state_again('] if 'void state_again(' in s else []) + ['static __attribute__((noinline)) int view_pal(', 'static inline __attribute__((always_inline)) view_t *state_view(']
         + (['static __attribute__((noinline)) uint32_t ord_bits(', 'static __attribute__((noinline)) void state_first('] if HOT else ['static inline __attribute__((always_inline)) uint32_t ord_bits(']) + ['static __attribute__((noinline)) void state_key(']
