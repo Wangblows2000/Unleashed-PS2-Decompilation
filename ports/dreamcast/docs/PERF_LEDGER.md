@@ -1586,3 +1586,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - hw-stopen, second patch: `build_state` goes to the table at once for the other GS context too (the second layer of a two-layer material), when its FRAME, SCISSOR and XYOFFSET are known to be the target's (`geo.same`). Gaia 1 on c25: 57 of 62
   `state_full` calls an update were this change. Estimate -0.3 ms there. `pvrtest_run.c` now writes both contexts, the same or different values, and turns CTXT.
 - Both patches: `run_eq.sh` against hw-c26 66051e518 on corpus_nc, sk, skb, tue3: 48 frames and 1,813 lines equal. Thin spots: the short way for the other context was taken 11 times only, no run had a culling of its own and no two-layer skinned mesh (`skin_two`) was drawn; one-layer skinned runs: 2,540.
+## hw-dgn (2026-12-28): Egg Dragoon (0x57) split. NOT run in the game yet, gain estimated
+- c23b, two windows, cache model x 1.14: 68.5 / 71.3 ms without the checks. Against five other bosses of the same disc its own part was the effect models through the VU1 kernels (~3.5), the pointer bound
+  (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
+- Poses (`dc_motion.c`; 80 nodes, 318 played tracks an update): tracks read once and walked by a pointer, the "once" range without a call, a key's search and its reading in one loop, 16-bit angles out of line,
+  no walk over the last node's tracks for the nodes behind it. Estimate from the instructions -0.25 ms there; `th-motion` 0 differences in 200,000 calls, 9 controls fail as required.
