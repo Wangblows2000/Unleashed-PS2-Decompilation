@@ -196,6 +196,10 @@ One difference stays, so the script says FAIL (2 lines, frames 4 and 5, mesh 39)
 parser, the queue ends it at the second's PRIM (as the old path does too when a register write lies between). Only a GIF strip without a PRIM of its own directly behind would show it.
 Not reached: a queue of 7 or 8.
 
+**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c26 ac3c866f6 (`run_eq.sh` with `RUN_VFOG`, the game's pool, dr
+and three lit corpora, 48 frames): no frame differs, 650 of 3,624 meshes kept instead of 502, queues of 1 to 8; one `vq` line (frame 11, mesh 23: the strip is closed, the difference described above). Control: without the
+lights brought back 4 frames differ. In the game (0x18, c25) most queues end at a plain mesh that has no room, which hw-tproom (c26) changes.
+
 **Open**: the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
 `dc_strip_plain`, `keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.
 With statistics on, "VU1-GUARD kept mesh" says that a record was not drawn whole: that must never appear.
