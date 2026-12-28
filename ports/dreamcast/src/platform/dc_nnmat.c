@@ -34,8 +34,8 @@
 uint32_t func_00531770(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_00529DB0(uint32_t);
 uint32_t func_00529C50(float, float, float, float);
-uint32_t func_0052C090(void);
-uint32_t func_00523BC0(void);
+uint32_t func_00520B00(uint32_t);
+uint32_t func_00536940(void);
 uint32_t func_00536390(uint32_t);
 uint32_t func_005363A0(uint32_t);
 uint32_t func_005363C0(uint32_t);
@@ -67,7 +67,7 @@ uint32_t func_0052A450(uint32_t, uint32_t, float, float, float, float, float, fl
 /* The words above by a base register each (a load of an address constant less a word): g = 0x873D10, n = 0x89C910, l = 0x89C958 */
 typedef uint32_t __attribute__((may_alias)) nm_u;
 #define NM_BASE(v, a) nm_u *v = (nm_u *)(uintptr_t)(a); __asm__("" : "+r"(v))
-enum { gT, gM, gO, g1C, g24 = 5, gP = 12, gI, n910 = 0, n914, n91C = 3, n920, n924, n930 = 8, n938 = 10, n940 = 12, l958 = 0, l97C = 9, l980 };
+enum { gT, gM, gO, g1C, g24 = 5, gP = 12, gI, n910 = 0, n914, n91C = 3, n920, n924, n930 = 8, n938 = 10, n940 = 12, l958 = 0, l95C, l960, l97C = 9, l980 };
 /* The lines read later in a material's set-up, asked for early. The material: colours 0x00-0x2F, words 0x3C-0x48 and the texture block at 0x50
  * (0x5242A0 / 0x52AAC0, dc_nntex.c); then the texture's entry (80 bytes: registers at 0x10, flags at 0x4C). */
 #define NM_PREF(a) __builtin_prefetch((const void *)(uintptr_t)(a))
@@ -199,6 +199,22 @@ static __attribute__((noinline, cold)) void nm_two(const uint32_t s3, const uint
     func_0052A450(s3 + 0x50, s3 + 0xC0, NM_F);
     nm_send();
 }
+/* func_00523BC0 (src/game/asm_c/state_update_00523BC0.cpp) with func_00520A90 and 0x536370 in place: light 0x89C914 (sent: 0x89C960; its colour factors at 0x8A41D0: 1, or
+ * those at 0x89C688 without light), fog mode 0x89C91C (sent: 0x89C95C, only without light), the factors themselves (0x89C69C).  In 0x4E 95 an update, every other one a change of light */
+static __attribute__((noinline)) void nm_state(nm_u *const n) {
+    NM_BASE(l, N958);
+    uint32_t v = n[n914];
+    if (l[l960] != v) {
+        NM_BASE(f, 0x0089C688u); nm_u *const d = (nm_u *)(uintptr_t)0x008A41D0u;
+        uint32_t a = 0x3F800000u, b = a, c = a, e = a;
+        if (!v) { a = f[0]; b = f[1]; c = f[2]; e = f[3]; }
+        d[0] = a; d[1] = b; d[2] = c; d[3] = e;
+        f[5] = 1;                                                 /* 0x89C69C */
+        l[l960] = v;
+    }
+    if (!v && (v = n[n91C]) != l[l95C]) { func_00520B00(v); l[l95C] = n[n91C]; }
+    if (NM_W(0x0089C69Cu)) { func_00536940(); NM_W(0x0089C69Cu) = 0; }
+}
 /* 0x89C940 at the end of a material */
 static inline __attribute__((always_inline)) void nm_end(const nm_u *const g, nm_u *const n) {
     uint32_t v = 0;
@@ -238,8 +254,11 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
         }
     }
     if (s1 & 0x400) nm_tex_ahead(s2);
-    func_0052C090();
-    func_00523BC0();
+    {   NM_BASE(l, N958);                                         /* func_0052C090: the Z write state */
+        const uint32_t w = NM_W(0x0089C8F4u) ? 2u : NM_W(0x0089C8F0u) ? 0u : 1u;
+        if (l[l958] != w) { func_00536420(w); l[l958] = w; }
+    }
+    nm_state(n);
     if (__builtin_expect(s1 & 0x400, 1)) {
         {   NM_BASE(l, N958);
             const uint32_t c = ((NM_W(0x00873E24u) & ~(NM_W(s2 + 0x40) & 0x20)) | NM_W(s2 + 0x44) | n[n930]) & g[gM];
@@ -274,7 +293,7 @@ uint32_t __wrap_func_0052AF30(NM_ARGS) {
 /* func_005246B0 (obj): block = obj+0x1C, m = block+4, forced = obj+0x38 or m+0x40 & 0x40000000. m+0x40 & 0x10: returns 0; not forced and
  * obj+0 == obj+4: 1. Flags 0x800: func_00524A50 (two layers). Else the state word (written on a change), the colours (forced: 0x536390, else
  * 0x5363C0), packet {0x42, 0x47, 0x4E} at 0x89C9C0, with state bit 0x10 the texture func_005242A0 and the blend mode; sent.
- * Inlined besides the above: func_00523C60 (0x536420 (0 / 1) when the Z write state 0x89C958 changes). */
+ * Inlined besides the above, in both: func_00523BC0 (nm_state); in 0x52AF30 func_0052C090; here func_00523C60 (0x536420 (0 / 1) when the Z write state 0x89C958 changes). */
 #define PKT2   0x0089C9C0u
 uint32_t __wrap_func_005246B0(NM_ARGS) {
     uint32_t b[8] __attribute__((aligned(16)));   /* the original's sp+0x50 */
@@ -295,7 +314,7 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     n[n938] = NM_W(0x0089C6A0u + (n[n91C] << 5)) << 8;
     if (NM_W(0x0089C8F0u)) { if (l[l958]) { func_00536420(0); l[l958] = 0; } }
     else if (l[l958] != 1) { func_00536420(1); l[l958] = 1; }
-    func_00523BC0();
+    nm_state(n);
     if (__builtin_expect(fl & 0x800, 0)) { func_00524A50(a0, NM_F); return 1; }
     const uint32_t c = (NM_W(0x00873E24u) & ~(m40 & 0x20)) | NM_W(m + 0x44) | n[n930];
     if (c != l[l97C]) { nm_gs(b, c, 0); l[l97C] = c; l[l980] = 0; }
@@ -321,6 +340,41 @@ uint32_t __wrap_func_005246B0(NM_ARGS) {
     return 1;
 }
 
+/* ---- TEST and ZBUF of both contexts, set by the game's draw modes (0xDE2A0 .. 0xDE480, 0x3CAAA0, NeParticle_Model) ----
+ * func_00528130 (depth test): its two bits of the TEST word at 0x768CA8; func_00527F50 (alpha test on, how, reference, what where it fails): the 14 bits below; func_00527EB0 (i): ZBUF, i the
+ * place of its value in the table at 0x768C88.  Each: two registers of one value, a packet at 0x89EB00, sent.  About 90 an update in 0x4E. */
+#define PKT3   0x0089EB00u
+static __attribute__((noinline)) uint32_t nm_pair(uint32_t k, uint32_t a) {   /* a: where the value is */
+    nm_u *const w = (nm_u *)(uintptr_t)0x00873E40u;               /* pointer and index of this packet, words of its own */
+    const uint32_t lo = NM_W(a), hi = NM_W(a + 4), r = k == GP_K_TEST ? 0x47 : 0x4E;
+    w[0] = PKT3; w[1] = 2;
+#ifndef GP_NO_REC
+    dc_gp_begin();
+    dc_gp_put(k, r, lo, hi);
+    dc_gp_put(k + (GP_K_TEST2 - GP_K_TEST), r + 1, lo, hi);
+#else
+    nm_u *const t = (nm_u *)(uintptr_t)PKT3;
+    t[0] = 0x8002u; t[1] = 0x10000000u; t[2] = 0xE; t[3] = 0;
+    for (uint32_t i = 0; i < 2; i++) { nm_u *const e = t + 4 + 4 * i; e[0] = lo; e[1] = hi; e[2] = r + i; e[3] = 0; }
+    func_00538210(PKT3);
+#endif
+    return 0;
+}
+#define NM_TEST (*(volatile uint16_t *)(uintptr_t)0x00768CA8u)
+#define NM_TEST2 (*(volatile uint8_t *)(uintptr_t)0x00768CAAu)
+uint32_t __wrap_func_00528130(uint32_t a0) {
+    NM_TEST2 = (NM_TEST2 & ~6u) | (a0 & 3) << 1;
+    return nm_pair(GP_K_TEST, 0x00768CA8u);
+}
+uint32_t __wrap_func_00527F50(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    NM_TEST = (NM_TEST & 0xC000u) | (a0 & 1) | (a1 & 7) << 1 | (a2 & 0xFF) << 4 | (a3 & 3) << 12;
+    return nm_pair(GP_K_TEST, 0x00768CA8u);
+}
+uint32_t __wrap_func_00527EB0(uint32_t a0) {
+    NM_W(0x00768C84u) = a0;
+    return nm_pair(GP_K_ZBUF, TAB64 + (a0 << 3));
+}
+
 /* ---- the next mesh set of a list whose material is that of the last drawn one but for the texture (dc_meshcull.c mc_again) ----
  * About half of a stage's mesh sets.  Everything 0x52AF30 / 0x5246B0 works out and sends for it is there already (state words, colours, registers): only the
  * texture's part is made.  alike: m, q: material blocks (0x70 bytes) of table entries with 0x400.  Compared at run time, a material may move: all words but the wrap mode, the
@@ -340,6 +394,10 @@ uint32_t dc_nm_texture(uint32_t q, uint32_t flags) {
     const uint32_t u = NM_W(0x0089C974u), v = NM_W(0x0089C978u);
     dc_gp_begin();
     nx_tex(q + 0x50, flags != 0);
+    {   NM_BASE(g, G_T); NM_BASE(n, 0x0089C910u);                 /* 0x873D24 is the texture part's: 0x89C940 with it, and the program's bit that the kick adds for it */
+        nm_end(g, n);
+        if (!n[n940]) NM_W(0x0089C934u) &= ~0x2000u;
+    }
     return !((NM_W(0x0089C974u) ^ u) | (NM_W(0x0089C978u) ^ v));
 }
 #endif

@@ -13,8 +13,8 @@ TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_nnmat.XXXXXX); [ -n "$KEEP
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['0052AF30', '005246B0', '00523BC0']
-stub = {'00531770', '00529DB0', '00529C50', '0052C090', '00536420', '005242A0', '00524A50', '00520A90', '00520B00', '00536940', '00536390', '005363A0', '005363B0', '005363C0',
+todo = ['0052AF30', '005246B0', '00523BC0', '00528130', '00527F50', '00527EB0']
+stub = {'00531770', '00529DB0', '00529C50', '00536420', '005242A0', '00524A50', '00520B00', '00536940', '00536390', '005363A0', '005363B0', '005363C0',
         '005363D0', '00536410', '00538210', '0052AAC0', '0052A450'}   # recording stubs in the harness
 dsrc = {}
 while todo:
@@ -34,7 +34,7 @@ for f in $T/a_*.cpp; do
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-sed -i 's/func_00523BC0(void) {/orig_00523BC0(void) {/' $T/m_00523BC0.cpp   # the closure calls it through a stub; it has its own runs
+printf 'func_00536370 0 4 0 -\nfunc_00528130 1 0 0 -\nfunc_00527F50 4 0 0 -\nfunc_00527EB0 1 0 0 -\n' >> $T/masks.txt
 S=src/game/asm_c/state_update_00523BC0.cpp
 sed 's/func_00523BC0/nat_00523BC0/' $S > $T/s.cpp
 CXX="g++ -DGP_NO_REC -Isrc/platform -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
@@ -87,6 +87,14 @@ negs() {   # the same for func_00523BC0
   else echo "test_nnmat: negative control passed: the test cannot see a wrong $1"; exit 1; fi
   H=$H0
 }
-negs "523BC0 light read again after the call" 's/func_00520A90(v); v = W(0x0089C914u);/func_00520A90(v);/'
+neg "light kept as sent" 's/^        l\[l960\] = v;$//'
+neg "factors without light" 's/if (!v) { a = f\[0\];/if (v) { a = f[0];/'
+neg "the factors' third word" 's/c = f\[2\];/c = f[1];/'
+neg "fog only without light" 's/if (!v \&\& (v = n\[n91C\])/if ((v = n[n91C])/'
+neg "Z write state 2" 's/NM_W(0x0089C8F4u) ? 2u/NM_W(0x0089C8F4u) ? 0u/'
+neg "depth test bits" 's/(NM_TEST2 \& ~6u)/(NM_TEST2 \& ~7u)/'
+neg "alpha reference" 's/(a2 \& 0xFF) << 4/(a2 \& 0x7F) << 4/'
+neg "ZBUF table place" 's/nm_pair(GP_K_ZBUF, TAB64 + (a0 << 3))/nm_pair(GP_K_ZBUF, TAB64)/'
+neg "second context" 's/e\[2\] = r + i;/e[2] = r;/'
 negs "523BC0 fog only without light" 's/if (!v \&\& (v/if ((v/'
 negs "523BC0 flag cleared" 's/func_00536940(); W(0x0089C69Cu) = 0;/func_00536940();/'
