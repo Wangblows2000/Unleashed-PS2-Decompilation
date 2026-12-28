@@ -31,3 +31,4 @@ void rt_flush(void) { if (on) rt_write(obuf, on); on = 0; }
 void ps(const char *s) { while (*s) { if (on == sizeof obuf) rt_flush(); obuf[on++] = *s++; } }
 void pu(u32 v) { char b[12]; int i = 11; b[i] = 0; do { b[--i] = (char)('0' + v % 10); v /= 10; } while (v); ps(b + i); }
 void px(u32 v) { char b[9]; for (int i = 7; i >= 0; i--, v >>= 4) b[i] = "0123456789abcdef"[v & 15]; b[8] = 0; ps(b); }
+void dc_heaprel_empty(unsigned t) { (void)t; }   /* src/mem/dc_heaprel.c: no file loader here (heaprel_host tests it) */

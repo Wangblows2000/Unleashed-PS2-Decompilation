@@ -263,11 +263,14 @@ static void hs_relaid(uint32_t t) {
     if (dc_csdarena_relaid) dc_csdarena_relaid(t);
 }
 extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_csdmemo.c */
+extern void dc_heaprel_empty(uint32_t t);   /* src/mem/dc_heaprel.c: the file being read may live in this heap */
 void __wrap_func_000D5E20(uint32_t t, uint32_t base, uint32_t size) {
+    dc_heaprel_empty(t);
     if (dc_csdmemo_freed) dc_csdmemo_freed(base, base + size);   /* heap (re)initialised: its blocks are gone */
     __real_func_000D5E20(t, base, size); hs_relaid(t);
 }
 void __wrap_func_000D5F50(uint32_t t, uint32_t base, uint32_t size) {
+    dc_heaprel_empty(t);
     if (dc_csdmemo_freed) dc_csdmemo_freed(base, base + size);
     __real_func_000D5F50(t, base, size); hs_relaid(t);
 }
