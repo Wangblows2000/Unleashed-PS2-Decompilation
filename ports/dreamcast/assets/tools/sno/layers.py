@@ -1,7 +1,8 @@
 """Two-layer materials: the triangles that need only one of the layers get a one-layer material (build time; docs/PVR.md "Two-layer materials").
 
-An NN material with flag 0x800 draws its mesh twice.  split() finds, triangle by triangle from the textures' texels, where the second layer can change no pixel:
+An NN material with flag 0x800 draws its mesh twice.  split() finds, triangle by triangle from the textures' texels, where one of the layers can change no pixel:
   added      second layer Cs As + Cd (ALPHA 0x48) with a texture that is black all over the triangle: the first layer alone
+  masked     first layer Cs (FIX 0x80), second Cs (1 - Ad) + Cd Ad (ALPHA 0x11), the first one's texture alpha 0 all over the triangle: the second layer alone, drawn like the first
 They leave the mesh for one of their own behind it, with a material of 28 words made of the kept layer's.  -> the model file in the original format, or None.
 
 All over the triangle: each texel that a filtered look-up inside it can read, at the size the texture has on the disc (pvrtex.py diet_shift, 1/2 to 1/8 a side): the map is reduced to that (a
@@ -57,6 +58,8 @@ def kind(w, names):
     if not t[0] or not t[1]: return None
     if w[46] == 0x48 and w[45] & 0x60 == 0x40 and w[20] & 0xFF00 == w[48] & 0xFF00 == 0x100:                       # no fog; both by the vertices' u v
         return 0, [reach(x[:, :, :3].max(2) > 0, sh) for x, sh in t[1]]
+    if w[46] == 0x11 and w[18] == 0x8000A8 and w[45] & 0x60 == w[17] & 0x60 and w[20] & 0xFF00 == 0x100 and not w[15] & 1 and w[43] in (w[15], w[15] | 1, w[15] | 0xD) and all((x[:, :, 3] > 0).all() for x, _ in t[1]):
+        return 1, [reach(x[:, :, 3] > 0, sh) for x, sh in t[0]]
 
 def batches(w, flags, parse):
     """mesh packet -> strips of vertices (words that move together, position, u v), and how to write strips again; None: not such a packet"""

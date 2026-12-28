@@ -2186,7 +2186,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     static const uint8_t sknc[4] = { 146, 124, 136, 115 };        /* the no-clip programs' resume addresses */
     const uint32_t pc = v->tpc & 0x7FF, two = fam & (DC_STRIP_ENV | DC_STRIP_TWO), col = (fam & 7) >= DC_STRIP_SKINC2, nc = fam & DC_STRIP_SKNC, env = fam & DC_STRIP_SKENV, first = nc ? 47 : two ? 2 : col ? 23 : 33,
-        cont = env ? nc ? 135 : 180 : nc ? sknc[(fam & 7) - DC_STRIP_SKIN2] : two ? SKIN_CONT(fam) : col ? (fam & 7) == DC_STRIP_SKINC1 ? 120 : 141 : (fam & 7) == DC_STRIP_SKIN1 ? 170 : 196;
+        cont = env ? (fam & 7) == DC_STRIP_SKIN1 ? nc ? 135 : 180 : nc ? 157 : 206 : nc ? sknc[(fam & 7) - DC_STRIP_SKIN2] : two ? SKIN_CONT(fam) : col ? (fam & 7) == DC_STRIP_SKINC1 ? 120 : 141 : (fam & 7) == DC_STRIP_SKIN1 ? 170 : 196;
     int st = 0;
     if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
     if (!dc_vu1_ta_sopen && __builtin_expect((st = gs_pvr_vu_state(rt)) <= 0, 0)) {
