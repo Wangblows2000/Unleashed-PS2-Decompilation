@@ -383,18 +383,65 @@ static void test_one(void) {
         if (dd || dl) report(dl ? "00527500 calls" : "00527500", seed, dd, 0, 0);
     }
 }
+/* node after node of one or two poses, with every input changed now and then between two of them (0x527500 keeps the last way down) */
+long nm_steps;   /* counted by one build of test_drawsub.sh */
+static void test_way(void) {
+    long steps = 0;
+    for (u32 seed = 1; seed <= 6000; seed++) {
+        rs = seed * 0xD6E8FEB86659FD93ull + 9;
+        memset((void *)(uintptr_t)HEAP, 0, HSZ);
+        const u32 n = 2 + rnd() % 23, deep = rnd() % 2; nnodes = n;
+        rmem(NODES, 0x90 * 24); rmem(TRS, 0x30 * 48); rmem(SCR, 0x400); rmem(BB, 0x80);
+        /* no infinities, nothing that grows to one: which NaN comes out of two is the host compiler's choice */
+        for (u32 q = 0; q < 0x30 * 48 + 0x80; q += 4) { const u32 w = q < 0x80 ? BB + q : TRS + q - 0x80; if ((M32(w) >> 23 & 255) > 0x84) MF(w) = (f32)(int)(rnd() % 20001) / 1000.0f - 10.0f; }
+        for (u32 k = 0; k < n; k++) {
+            M32(NODES + 0x90 * k) = (rnd() & 0x00E00007u) | (rnd() % 24 == 0 ? 0x1000u : 0) | (rnd() % 24 == 0 ? 0x40000u << (rnd() % 3) : 0);
+            M16(NODES + 0x90 * k + 6) = !k ? -1 : deep || rnd() % 3 ? (s16)(k - 1) : (s16)(rnd() % k);
+        }
+        const u32 obj = SCR + 0x200, m = SCR + 0x80; u32 trs = TRS, i = n - 1;
+        M32(obj + 0x30) = NODES; M32(0x00873C7Cu) = NODES; M32(0x00873E20u) = BB;
+        for (int c = 0; c < 24; c++) {
+            const u32 j = rnd() % n;
+            switch (rnd() % 20) {
+            case 0: M32(trs + 0x30 * j + 4 * (rnd() % 3)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+            case 1: M32(trs + 0x30 * j + 0x10 + 4 * (rnd() % 4)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+            case 2: M32(trs + 0x30 * j + 0x20 + 4 * (rnd() % 3)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+            case 3: M32(M32(0x00873E20u) + 4 * (rnd() % 16)) ^= rnd() % 2 ? 0x80000000u : 1u << (rnd() % 23); break;
+            case 4: M32(0x00873E20u) ^= BB ^ (BB + 0x40); break;                       /* the other base matrix */
+            case 5: trs ^= TRS ^ (TRS + 0x480); break;                                 /* the other pose */
+            case 6: if (j) M16(NODES + 0x90 * j + 6) = (s16)(rnd() % j); break;        /* another parent */
+            case 7: M32(NODES + 0x90 * j) ^= 0x40000u; break;
+            case 8: M32(trs + 0x30 * j + (rnd() % 2 ? 0xC : 0x2C)) ^= 1; break;        /* words nobody reads */
+            }
+            if (rnd() % 4) i = rnd() % n;
+            for (int k = (int)i; k >= 0; k = M16(NODES + 0x90 * k + 6)) steps++;
+            rvu(); save(s0);
+            for (int p = 0; p < 2; p++) {
+                load(s0); h_sp = 0; pass_ = p; nlg[p] = 0; ps = seed * 0x2545F4914F6CDD1Dull + c;
+                (p ? __wrap_func_00527500 : func_00527500)(m, obj, i, trs);
+                save(p ? s1 : sref);
+            }
+            cases++;
+            const int dd = differ(sref, s1), dl = nlg[0] != nlg[1] || memcmp(lg[0], lg[1], sizeof lg[0][0] * nlg[0]);
+            if (dd || dl) report("00527500 way", seed, dd, 0, 0);
+            load(sref);
+        }
+    }
+    if (nm_steps) { printf("test_drawsub: %ld steps on the ways, %ld made\n", steps, nm_steps); if (nm_steps * 3 > steps * 2) { fails++; printf("test_drawsub: ways are not kept\n"); } }
+}
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { printf("test_drawsub: cannot map the PS2 window\n"); return 2; }
     {   FILE *f = fopen(getenv("SINE"), "rb");
         if (!f || fread((void *)(uintptr_t)0x00768BB0u, 1, 64, f) != 64 || fread((void *)(uintptr_t)0x00816C10u, 1, 4100, f) != 4100) { printf("test_drawsub: no sine table\n"); return 2; }
         fclose(f); }
+    if (getenv("WAY")) { test_way(); return fails != 0; }
     if (getenv("KEPT")) { test_kept(); return fails != 0; }
     test_helpers();
     const long hc = cases; cases = 0;
     test_walk(0); test_walk(1);
     const long wc = cases; test_one(); printf("test_drawsub: %ld single nodes, %ld trees with a bent arm or leg\n", cases - wc, nbent); cases = wc;
-    test_kept();
+    test_kept(); test_way();
     printf("test_drawsub: %ld helper calls, %ld node walks (stub calls: 51DE70 %ld, 51E0E0 %ld, 518AB0 %ld, 51A470 %ld, "
            "516C70 %ld, 5165D0 %ld; %ld walks end with another stack depth), %s (%ld mismatches)\n", hc, cases, ncall[1],
            ncall[2], ncall[3], ncall[4], ncall[5], ncall[6], npush, fails ? "FAIL" : "PASS", fails);
