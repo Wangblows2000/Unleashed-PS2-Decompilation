@@ -155,6 +155,8 @@ static uint32_t ovl_k0, ovl_n;                /* L2 keys of the resident enemy o
 static uint32_t next_pg, next_n;             /* pages of the next tier past the head: stage play code outside the pinned tiers (next_keep) */
 static uint32_t l2_ceded[FK_BASE / 32];       /* code pages whose slot went to the data pages in this play: the sweep reads them again only into a spare one */
 static uint32_t ev_pg, ev_n;                 /* pages of the event tier: play code that runs only when something happens (next_keep) */
+static uint32_t vm_pg, vm_n;                 /* pages behind the plays' microcode: ranked programs that some stages and bosses run (tier load); with the event tier, before it */
+static inline int ev_has(uint32_t pg) { return pg - ev_pg < ev_n || pg - vm_pg < vm_n; }
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
 static volatile uint32_t left;                /* a stage was played and nothing is loaded since (its heaps are about to be freed) */
@@ -188,7 +190,7 @@ static uint32_t l2_due(uint32_t pg) {
         if (pg - next_pg < next_n || (play_on && (pg - warm_pg < warm_n || pg - vu_pg < vu_n))) return DUE_NEXT;
         if (left && pg - vu_pg < vu_n) return 0;          /* the play's microcode after a play: a restart wants it at once (3 disc reads in its first updates, 0.13 s) */
         if (pg < L2_HEAD || pg - vu_pg < vu_n || pg - warm_pg < warm_n) return DUE_LAST;
-        if (play_on && pg - ev_pg < ev_n) return DUE_EVENT;
+        if (play_on && ev_has(pg)) return DUE_EVENT;
         if (play_on && pg - ovl_k0 < ovl_n) return DUE_AHEAD;   /* enemies that did not appear yet: in one update up to three of these pages came from the disc */
         return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? DUE_LAST : ~0u;
     }
@@ -1333,6 +1335,7 @@ extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
 extern char __cold_tier_menu[] __asm__("__cold_tier_menu") __attribute__((weak));
 extern char __cold_vu1_play[] __asm__("__cold_vu1_play") __attribute__((weak));          /* coldsplit.py: the VU1 */
 extern char __cold_vu1_play_end[] __asm__("__cold_vu1_play_end") __attribute__((weak));  /* microcode of the gameplay tiers */
+extern char __cold_vu1_more_end[] __asm__("__cold_vu1_more_end") __attribute__((weak));  /* end of the ranked programs behind them */
 extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((weak));   /* src/platform/dc_overlay.c */
 extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 extern unsigned dc_overlay_pages(uint32_t *key) __attribute__((weak));
@@ -1532,6 +1535,8 @@ static void tiers_init(void) {
     if (ev_n && ev_pg < warm_pg + warm_n) { ev_n -= warm_pg + warm_n - ev_pg; ev_pg = warm_pg + warm_n; }   /* the page both share is warm */
     tier_pages(__cold_tier_next, __cold_tier_warm, &next_pg, &next_n);
     tier_pages(__cold_vu1_play, __cold_vu1_play_end, &vu_pg, &vu_n);
+    tier_pages(__cold_vu1_play_end, __cold_vu1_more_end, &vm_pg, &vm_n);
+    if (vm_n && vm_pg < vu_pg + vu_n) { vm_n -= vu_pg + vu_n - vm_pg; vm_pg = vu_pg + vu_n; }   /* the page both share is the plays' */
 }
 /* In play, once the stage list is pinned: a page of the next or warm tier that neither a frame nor L2 holds (the load's own code or its textures
  * took the slot after warm_load) is read again, one at a time in disc order (the next as soon as one is in: one seek for all of them), while L2 has a slot for it that holds nothing worth as much. Nothing waits
@@ -1589,14 +1594,15 @@ static void next_keep(void) {
         return;
     }
     next_due = 0;
-    for (uint32_t k = 0; k < ev_n && k < sizeof ev_try; k++) {   /* then the event tier: gives way to a file page, and holds it back only while its own read runs */
+    for (uint32_t k = 0; k < vm_n + ev_n && k < sizeof ev_try; k++) {   /* then the event tier, the microcode first: gives way to a file page, and holds it back only while its own read runs */
         uint8_t *t = &ev_try[k];
-        if (*t >= 2 || !page_away(ev_pg + k)) continue;
-        const int spare = *t > 0 || (l2_ceded[(ev_pg + k) >> 5] >> ((ev_pg + k) & 31) & 1u);
-        if (!any_room(ev_pg + k, spare)) continue;
+        const uint32_t pg = k < vm_n ? vm_pg + k : ev_pg + (k - vm_n);
+        if (*t >= 2 || !page_away(pg)) continue;
+        const int spare = *t > 0 || (l2_ceded[pg >> 5] >> (pg & 31) & 1u);
+        if (!any_room(pg, spare)) continue;
         if ((uint32_t)timer_ms_gettime64() - next_t0 < EV_GAP_MS || (dc_disc_idle && !dc_disc_idle())) return;
         next_due = 1;                                     /* as above */
-        const int r = dc_vm_ahead_on && dc_vm_ahead_on() ? 0 : next_read(ev_pg + k, spare);
+        const int r = dc_vm_ahead_on && dc_vm_ahead_on() ? 0 : next_read(pg, spare);
         if (r > 0) ++*t;
         next_due = next_f != NULL;
         return;
@@ -1662,7 +1668,7 @@ static void sl_who(void) {
         if (!l2s[i]) continue;
         const uint32_t q = l2_page[i], k = q - FK_BASE;
         ++c[q == 0xFFFF ? 0 : L2_BIT(inf, q) || (q >= FK_BASE && fk_in[k]) ? 1 : q >= FK_BASE ? (fk_pl[k] > 1 ? 8 : 6 + fk_pl[k])
-            : q >= DC_OVL_L2KEY ? 5 : q - next_pg < next_n ? 2 : q - warm_pg < warm_n ? 3 : q - ev_pg < ev_n ? 9 : 4];
+            : q >= DC_OVL_L2KEY ? 5 : q - next_pg < next_n ? 2 : q - warm_pg < warm_n ? 3 : ev_has(q) ? 9 : 4];
     }
     printf("cold: slots of: empty %lu spare %lu | next %lu warm %lu event %lu other code %lu overlay %lu | file pages not asked %lu once %lu more %lu\n", (unsigned long)c[0],
            (unsigned long)c[1], (unsigned long)c[2], (unsigned long)c[3], (unsigned long)c[9], (unsigned long)c[4], (unsigned long)c[5], (unsigned long)c[6], (unsigned long)c[7], (unsigned long)c[8]);
