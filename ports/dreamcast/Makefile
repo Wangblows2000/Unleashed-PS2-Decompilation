@@ -351,6 +351,8 @@ GAME_WRAPS += func_00587280
 GAME_WRAPS += func_00611EC0 func_00587470 func_005F37A0
 # 0x1F2890 the game's closest-hit ray: misses proven from one box around the player's rays
 GAME_WRAPS += func_001F2890
+# 0xFE040 an animation by its name, without a regular expression (src/platform/dc_namefind.c, tests/asm_c/test_namefind.sh)
+GAME_WRAPS += func_000FE040
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
 # poses nobody reads: 0x39C150 marks its sample, the readers 0x51D960 / 0x529110 / 0x39C9E0 ask for it (dc_gamefast.c)
