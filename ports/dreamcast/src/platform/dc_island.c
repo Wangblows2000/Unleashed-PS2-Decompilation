@@ -39,7 +39,6 @@ uint32_t func_00636AB0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_006372C0(uint32_t, uint32_t, uint32_t);
 uint32_t func_005E36B0(uint32_t, uint32_t, uint32_t);
 uint32_t func_005483E0(uint32_t, uint32_t, uint32_t);
-uint32_t __real_func_005838C0(uint32_t, uint32_t);
 #define A32(p) ((uint32_t)(uintptr_t)(p))
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define F(a) (*(volatile float *)(uintptr_t)(a))
@@ -437,14 +436,53 @@ uint32_t __wrap_func_00636540(uint32_t sim, uint32_t step) {
     return 0;
 }
 
-/* The original compares every lost pair with every made one while one list has less than 32 (Lancer 0x28: about 154 x 170 an update, 4.3 ms); with 32
- * and more in both it has its hash table.  Here the shorter list goes into a small table and the longer one is read once.  A pair takes the first equal one that is
- * left, so in lists with equal pairs the same ones stay, in the same order; what lies behind the new ends is not the original's. */
+/* The original compares every lost pair with every made one while one list has less than 32 (Lancer 0x28: about 154 x 170 an update, 4.3 ms).  Here the shorter
+ * list goes into a small table and the longer one is read once.  A pair takes the first equal one that is left, so in lists with equal pairs the same ones stay, in
+ * the same order; what lies behind the new ends is not the original's. */
 static inline __attribute__((always_inline)) uint32_t ki_pkey(uint32_t x, uint32_t y) { const uint32_t h = x + y; return (h >> 4 ^ h >> 10) & 63; }   /* the same for (y, x) */
+/* 32 and more in both lists: another rule (the original's hash table, 0x5495C0 / 0x5496A0 / 0x549380).  Of equal made pairs the first stays with their number; a lost
+ * pair takes one from it and goes, and with the last one the made pair goes too.  The number: index of the first << 8 | how many, as there; 0 = used up.
+ * A made pair with 0 as its first body is dropped, as there. */
+static __attribute__((noinline)) void ki_many(const uint32_t made, const uint32_t lost, const uint32_t nm, const uint32_t nl) {
+    uint32_t m = 64;
+    while (m < nm && m < 1024) m *= 2;
+    uint32_t *const num = (uint32_t *)(uintptr_t)ki_get(6 * nm + 2 * m);
+    uint16_t *const next = (uint16_t *)(num + nm), *const at = next + nm;
+    uint32_t *const a = (uint32_t *)(uintptr_t)W(made), *const b = (uint32_t *)(uintptr_t)W(lost);
+    for (uint32_t i = 0; i < m; i++) at[i] = 0xFFFF;
+    for (uint32_t i = 0; i < nm; i++) {
+        const uint32_t x = a[2 * i], y = a[2 * i + 1], h = x + y;
+        uint16_t *const l = &at[(h >> 4 ^ h >> 10) & (m - 1)];
+        uint32_t c = *l;
+        for (; c != 0xFFFF; c = next[c]) if (a[2 * c] + a[2 * c + 1] == h && (a[2 * c] == x || a[2 * c] == y)) break;
+        if (c != 0xFFFF) { num[c]++; a[2 * i] = 0; continue; }
+        num[i] = i << 8 | 1; next[i] = *l; *l = (uint16_t)i;
+    }
+    uint32_t keep = 0;
+    for (uint32_t i = 0; i < nl; i++) {
+        const uint32_t x = b[2 * i], y = b[2 * i + 1], h = x + y;
+        uint32_t c = at[(h >> 4 ^ h >> 10) & (m - 1)];
+        for (; c != 0xFFFF; c = next[c]) if (num[c] && a[2 * c] + a[2 * c + 1] == h && (a[2 * c] == x || a[2 * c] == y)) break;
+        if (c != 0xFFFF) {
+            const uint32_t v = num[c];
+            if ((v & 0xFF) < 2) { num[c] = 0; a[2 * (v >> 8)] = 0; } else num[c] = v - 1;
+            continue;
+        }
+        b[2 * keep] = x; b[2 * keep + 1] = y; keep++;
+    }
+    const uint32_t cl = W(lost + 8) & 0x3FFFFFFFu, cm = W(made + 8) & 0x3FFFFFFFu;
+    if ((int32_t)cl < (int32_t)keep) func_005483E0(lost, keep < 2 * cl ? 2 * cl : keep, 8);
+    W(lost + 4) = keep;
+    uint32_t k = 0;
+    for (uint32_t i = 0; i < nm; i++) { const uint32_t x = a[2 * i], y = a[2 * i + 1]; if (x) { a[2 * k] = x; a[2 * k + 1] = y; k++; } }
+    if ((int32_t)cm < (int32_t)k) func_005483E0(made, k < 2 * cm ? 2 * cm : k, 8);
+    ki_put((uint32_t)(uintptr_t)num);
+    W(made + 4) = k;
+}
 uint32_t __wrap_func_005838C0(uint32_t made, uint32_t lost) {
     const uint32_t nl = W(lost + 4), nm = W(made + 4), swap = nl > nm, ns = swap ? nm : nl, nb = swap ? nl : nm;
     uint32_t keep = nl;
-    if ((int32_t)ns >= 32) return __real_func_005838C0(made, lost);
+    if ((int32_t)ns >= 32) { ki_many(made, lost, nm, nl); return 0; }
     if ((int32_t)ns > 0) {
         uint32_t *const s = (uint32_t *)(uintptr_t)W(swap ? made : lost), *const b = (uint32_t *)(uintptr_t)W(swap ? lost : made);
         uint32_t head[16], left = 0xFFFFFFFFu >> (32 - ns), k = 0;
