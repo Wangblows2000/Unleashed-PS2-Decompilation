@@ -1479,6 +1479,7 @@ static uint32_t unit_last[64];                                                  
  * valid entry (bound only when the search finds none, and binding invalidates the entries it overlaps), so a checked
  * hit is the entry the search over all 64 would return. */
 #define PBM_N 32u
+#define PAL_COLD 64u      /* frames */
 static uint8_t pbm[PBM_N];
 #define PU(f, cpsm) ((uint8_t)((f) + 1 + ((cpsm) != 0) * 128))   /* ub_t.pu: first unit, whether CPSM was a 16-bit one (clut_ok) */
 static inline unsigned pbm_slot(uint64_t id, uint32_t csa, unsigned ncol) {
@@ -1510,15 +1511,36 @@ static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t
     }
     uint32_t r = retired();
     int best = -1; uint32_t best_age = 0xFFFFFFFFu;
-    /* PAL8 from bank 0 upwards, PAL4 from unit 63 downwards (keeps 256-entry banks free as long as possible) */
+    /* A 256-colour palette needs a whole bank that this frame has not used. The 16-colour ones took the units in turn, every one of the 64 before any again: once 49 had been
+     * loaded since the boot a stage's 30 to 40 lay in all four banks, and a button prompt (PAL8) was not drawn, picture after picture (Moray: `full` 100). They keep out
+     * of bank p8_b while the others have a unit unused for PAL_COLD frames.  No bank free all the same: the one with the fewest units in use is emptied for the next frame,
+     * and until frame p8_to they stay out of it as long as the others have any that is not in use */
+    static uint32_t p8_to; static uint8_t p8_b;
+    int in = -1; uint32_t in_age = 0xFFFFFFFFu;       /* the oldest unit in p8_b */
+    /* PAL8 from bank 0 upwards, PAL4 from unit 63 downwards */
     for (int c = 0; c < 64; c += nunit) {
         int u = nunit == 16 ? c : 63 - c;
         uint32_t newest = 0;
         for (int k = 0; k < nunit; k++) if (unit_last[u + k] > newest) newest = unit_last[u + k];
         if (newest >= frame_no) continue;             /* used by the frame being built */
-        if (newest < best_age) { best_age = newest; best = u; if (!newest) break; }
+        if (nunit == 1 && u >> 4 == p8_b) { if (newest < in_age) { in_age = newest; in = u; } }
+        else if (newest < best_age) { best_age = newest; best = u; }
     }
-    if (best < 0) { TS.pal_full++; dc_perf_lost++; return -1; }
+    if (in_age < best_age && (best < 0 || best_age > r || (frame_no >= p8_to && frame_no - best_age < PAL_COLD))) { best = in; best_age = in_age; }
+    if (best < 0) {
+        int few = 17;
+        for (int q = 0; q < 4 && nunit == 16; q++) {
+            int n = 0;
+            for (int k = 0; k < 16; k++) n += unit_last[16 * q + k] >= frame_no;
+            if (n < few && !(pb[16 * q].valid && pb[16 * q].ncol == 256)) { few = n; p8_b = (uint8_t)q; }
+        }
+        if (few < 17) {                                /* (what this frame drew with them stays: only their keys go) */
+            p8_to = frame_no + PAL_COLD;
+            for (int k = 0; k < 16; k++) pb[16 * p8_b + k].valid = 0;
+            for (int i = 0; i < upl_hi; i++) if (ub[i].pu && !pb[(ub[i].pu & 127) - 1].valid) ub[i].pu = 0;
+        }
+        TS.pal_full++; dc_perf_lost++; return -1;
+    }
     if (best_age > r) { TS.pal_steal++; ta_wait_idle(); }   /* an earlier frame may still be drawn with these colours (a console reads them while it
                                                              * draws, Flycast when the render starts); once waited, at once for the rest of the frame */
     {

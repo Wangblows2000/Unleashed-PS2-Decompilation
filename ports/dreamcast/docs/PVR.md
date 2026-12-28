@@ -63,7 +63,9 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
   compares every record with it.
 - Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built, after a wait
-  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, release).
+  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, field N of the overlay). 16-colour palettes keep out of one
+  bank of 16 while the other 48 units have one unused for 64 frames, so that a 256-colour one finds a whole bank; if it finds none, the bank with
+  the fewest units in use is emptied for the next frame (one draw lost). Test: tests/pvr/inflight.sh.
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
@@ -973,8 +975,8 @@ Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of
 - Button prompt textures (class `btn`, never VQ): the 34 T8 ones are PAL8 (exact colours, 1 B/texel = the PS2 size;
   baked 16-bit doubled `ui_key_00` 33,824 -> 65,696 B and kept 4236 / 4328 / 4712 larger than PS2); the 2 CT32 ones
   are ARGB4444. Each PAL8 needs one of the four 256-entry palette banks while drawn (`ui_mainframe`: ui_key_00 +
-  ui_key_01 = 2 banks; PAL4 units fill from the top). In game: `pal full` must stay 0 (a full bank table leaves the
-  texture undrawn in release builds).
+  ui_key_01 = 2 banks; PAL4 units fill from the top and leave one bank free, see Palette RAM). In game: `pal full` at most 1 for each
+  new prompt (a texture without its palette is not drawn).
 - Live native-leaf VRAM (the GS copy of a texture still in GS memory) is not evictable: it is the only copy once the
   source buffer is reused, and the game never says it is done with it. It is freed when the game overwrites the GS
   blocks, so it is bounded by what the game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures

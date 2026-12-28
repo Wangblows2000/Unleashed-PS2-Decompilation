@@ -1532,3 +1532,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   the translucent list and was rendered as a scene. `emit_sprite` now drops the masks at the first column when the picture has been sampled since it was drawn.
 - Standing still evicts nothing play needs (0-2 stores a second); the first long update after it (367 ms) is six pages of entry 3059 asked for the first time there: in file_order.txt since 2a9b7d2a0.
 - Test: pvrtest_strm case 43. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
+## hw-palbank (2026-12-28): a 256-colour palette finds its bank. NOT run in the game yet
+- Overlay N rose in Moray, Keeper and Dragoon (c24 game disc). In the statistics run of Moray (boss23b) it is `pal full` 0 -> 100 in 364 frames and `no-tex` +100; no-tex, `zq force` and VRAM failures of all other logs looked at are 0.
+  A 16-colour palette took any never-used unit before an old one, so after 49 of them since the boot all four banks held some; a stage that draws with 30 to 40 kept every bank busy and the PAL8 button prompts were not drawn, one draw lost a frame.
+- Now one bank is left to the 256-colour ones, and emptied within a frame if the stage has filled it. Host: tests/pvr/inflight.sh, nine palette loads: at most 1 to 4 draws lost, 300 to 600 with the old source in five of them. No ms.
