@@ -66,7 +66,7 @@ u32 func_00281D40(FA); u32 func_00281290(FA); u32 func_002819A0(FA); u32 func_00
 /* the draw walk 0028C0A0 with its kept lists of shown nodes (native) against a plain walk over the same nodes */
 u32 nat_func_0028C0A0(u32, u32, u32, u32); static u32 shown[4096], nsh; static long nshown;
 u32 func_0028C2D0(u32, u32, u32, u32 n) { shown[nsh++] = n; return 0; } u32 func_0028C400(u32, u32, u32, u32, u32 n) { shown[nsh++] = n; return 0; }
-u32 func_0028CC20(u32) { return 0; } u32 func_0028CC60(u32) { return 0; } u32 __real_func_0028C810(void) { return 0; }
+u32 func_0028CC90(u32) { return 0; } u32 func_0028CCD0(u32) { return 0; } u32 __real_func_0028C810(void) { static u32 l[4]; return (u32)(uintptr_t)l; }
 static int walk(u32 an, u32 sc) {   /* 1: a node missing, too many or in the wrong order */
     nsh = 0; nat_func_0028C0A0(an, 0, 0, sc); u32 k = 0; int bad = 0;
     for (u32 e = 0; e < M32(an + 0x24); e++) for (u32 l = M32(an + 0x28) + 16 * e, i = 0; i < M32(l); i++) {
