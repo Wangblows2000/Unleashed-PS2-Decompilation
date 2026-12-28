@@ -195,14 +195,23 @@ static void strip(uint32_t n, int go) {
 /* the camera and the PRMODE of a mesh, for one kick */
 static uint32_t keep[18];
 static uint32_t *cs, mw, pw_;
+/* the matrix's w goes to w1, and its z with it: a projection's z row is the w row by a factor and a constant, so every depth of a frame lies on one line against 1 / w, as in the game.
+ * RUN_MIX: w alone and all corpora in a frame, as it was: other lines in one frame, and the depth fit refuses batches by the order they come in (a rising 1 / w with a falling z) */
+static void to_w(float *const m, const float w1) {
+#ifndef RUN_MIX
+    const float d = m[3] * m[3] + m[7] * m[7] + m[11] * m[11];
+    if (d > 0.0f) m[14] += (w1 - m[15]) * ((m[2] * m[3] + m[6] * m[7] + m[10] * m[11]) / d);
+#endif
+    m[15] = w1;
+}
 static void camera(vmc_t *v, uint32_t i, uint32_t how) {
     uint32_t n; cs = vmc_stream(v, v->m[i].s_const, &n); mw = v->m[i].mvp_word; pw_ = v->m[i].prmode_word;
     memcpy(keep, cs + mw, 64); keep[16] = cs[pw_]; keep[17] = cs[mw - 6]; cs[pw_] ^= cfix;
     float *const m = (float *)(void *)(cs + mw); const float w = m[15];
     if (how == 1) m[12] += w * (0.25f * (float)rn(9) - 1.0f);                          /* to the side */
-    else if (how == 2) m[15] -= w * 0.1f * (float)rn(11);                              /* nearer, to the near plane and through it */
+    else if (how == 2) to_w(m, w - w * 0.1f * (float)rn(11));                              /* nearer, to the near plane and through it */
     else if (how == 3 && w > 0.0f) { for (int c = 0; c < 4; c++) { for (int r = 0; r < 3; r++) m[4 * c + r] /= w; m[4 * c + 3] = c == 3 ? 1.0f : 0.0f; } m[-6] = 0.999f; }   /* (qword 506 w: the near limit, below the 1) */
-    else if (how == 4) m[15] += w * (float)(1 + rn(30));                               /* far: small strips */
+    else if (how == 4) to_w(m, w + w * (float)(1 + rn(30)));                               /* far: small strips */
 }
 #include "dc_nnmesh.h"
 #ifdef RUN_REC
@@ -265,7 +274,7 @@ static void rings(vmc_t *v, uint32_t i, uint32_t j) {
     if (!dc_nnmesh_is(w, n) || !(((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) return;
     for (; j; j--) {
         uint32_t a[24] __attribute__((aligned(16))) = { 0, 0, 0x01000404u, 0x6C0401FCu }, cl = 4, wl = 4;
-        float *const m = (float *)(void *)(cs + mw); m[12] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[13] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[15] *= 1.0f + 0.05f * (float)rn(4);
+        float *const m = (float *)(void *)(cs + mw); m[12] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[13] += m[15] * (0.1f * (float)rn(5) - 0.2f); to_w(m, m[15] * (1.0f + 0.05f * (float)rn(4)));
         memcpy(a + 4, m, 64); vmc_feed_vif(a, 20);
         uint32_t x, k; const uint32_t *const s = vmc_stream(v, v->m[i].s_const, &x);
         for (k = x - 3; k && !(s[k] == 0x03000000u && s[k + 1] >> 24 == 2 && s[k + 2] == 0x14000000u); k--) { }
@@ -375,7 +384,12 @@ int main(int argc, char **argv) {
                 for (uint32_t j = 0; j < 4; j++) if (j != (uint32_t)f % 2) v[j].cur_prog = ~0u;
                 row(&v[f % 2], 5 + rn(30)); VU_SCLOSE(); line(f, i, 0); continue;
             }
-            vmc_t *const c = &v[rn(nc)]; const uint32_t m = rn(c->h->nmesh), h = rn(12);
+#ifdef RUN_MIX
+            vmc_t *const c = &v[rn(nc)];
+#else
+            vmc_t *const c = &v[(rn(nc), (uint32_t)(f / 2) % nc)];                   /* one corpus a frame: each has its scene's projection */
+#endif
+            const uint32_t m = rn(c->h->nmesh), h = rn(12);
             if (rn(ch) == 0) { state(); if (rn(2)) state(); flush(); }
             if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
             if (rn(10) == 0) { strip(3 + rn(12), 0); if (rn(2)) { state(); flush(); } if (rn(2)) strip(1 + rn(4), 1); }
