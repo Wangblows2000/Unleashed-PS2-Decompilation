@@ -11263,6 +11263,34 @@ _func_003F0440
 _func_0041FF40
 _func_00420310
 _func_0024F100
+_func_003D6660
+_func_0067B090
+_func_0057D5C0
+_func_0065DB78
+_func_004C9760
+_func_003C6100
+_func_00465E40
+_func_0040BBA0
+_func_0067B4E8
+_func_0020EE70
+_func_001F8930
+_func_00430F60
+_func_00431A10
+_func_00230B90
+_func_00231650
+_CVector_Construct26
+_func_004353D0
+_CVector_Construct84
+_func_00400180
+_CPlayer2DNormalCameraNew_vfunc01
+_func_00185630
+_func_002746B0
+_func_0065CCC8
+__ZL19W13Release_0040BBA0PP9W13RefObj
+_func_00676EB8
+_func_00400800
+_func_002B0C50
+_func_001850F0
 #tier warm
 _func_005D7A40
 _func_001F9500
@@ -19716,7 +19744,6 @@ _func_00998300
 _func_009984C0
 __ZN11CD_003221C0D2Ev
 _func_0041D3E0
-_func_004C9760
 _func_00475160
 _func_00474FA0
 _func_004CC9D0
@@ -19816,7 +19843,6 @@ _func_0045F450
 _func_004DD850
 _func_0038AF50
 _func_004DD830
-_func_00430F60
 _func_00486BC0
 _func_004658E0
 _func_004658F0
@@ -20283,7 +20309,6 @@ _func_00231F10
 _func_00231F40
 _func_0022E860
 _func_00230B50
-_func_00230B90
 _func_00232D20
 _func_00233D40
 _func_00230B80
@@ -21363,8 +21388,6 @@ __ZN11CD_00194270D1Ev
 __ZN8Fn194380D1Ev
 __ZN8Fn194380D2Ev
 _func_00194380
-_func_00185630
-_func_001850F0
 _func_001C6650
 _func_001EBEE0
 _func_001E4FD0
@@ -21506,7 +21529,6 @@ _func_002BDBE0
 _func_002BD3D0
 _func_00274AF0
 _func_00272490
-_func_002746B0
 _func_002725B0
 _func_00327AD0
 _func_00327250
@@ -22662,11 +22684,9 @@ _func_004450E0
 _func_003A4260
 __ZN9SQWeakRefD1Ev
 _func_004C04D0
-_func_00400180
 __ZN16UnkVirt_004BF8607__mw_v3EPv
 _func_004BF860
 _func_004BF610
-_func_00400800
 _func_004BFBA0
 _func_004BFA00
 _func_004BF800
@@ -22702,7 +22722,6 @@ _func_0040C670
 _func_0040C510
 _func_0040BD10
 _func_0040B650
-_func_0040BBA0
 _func_003D1A10
 _func_003D14C0
 _func_003D1330
@@ -23621,7 +23640,6 @@ _func_001E8700
 _func_004D9B50
 _func_004D9DC0
 _func_004D9350
-_CVector_Construct26
 _CVector_Construct14
 _CVector_Construct81
 _func_000EEE40
@@ -23747,7 +23765,6 @@ _func_00312A80
 _CQuaternionSq_SqRotation
 _func_0031ACE0
 _func_00317550
-_func_001F8930
 _func_00312920
 _func_00312B00
 _CMatrix_SqCtor
@@ -24202,7 +24219,6 @@ _func_00207980
 _func_00433710
 _func_002A6590
 _func_00431C50
-_func_00431A10
 _func_00431950
 _func_00430DE0
 _func_002F6980
@@ -24253,7 +24269,6 @@ _func_0032FEC0
 _func_0032FE80
 _func_0032FA20
 _func_001E3400
-_func_0020EE70
 _func_0016B4C0
 _func_0016B4B0
 _func_0016B4A0
@@ -24663,8 +24678,6 @@ _func_00673328
 _func_0067B3C8
 _func_00159CD0
 _func_00159D30
-_func_0067B4E8
-_func_00676EB8
 _func_00676D64
 _func_0067B518
 _func_0015A070
@@ -25182,7 +25195,6 @@ _func_002B2510
 _GetStaticString_Player2DNormal
 _func_002B0B60
 _CPlayer2DNormalCameraNew_vfunc00
-_func_002B0C50
 _func_002B0BF0
 _func_002B0D00
 _func_000D8150
@@ -25862,7 +25874,6 @@ _func_0057E290
 _func_0057E5D0
 _func_0057E390
 _func_0057DD70
-_func_0057D5C0
 _func_0057D110
 _func_0057DCD0
 _func_0057DB80
@@ -25904,11 +25915,9 @@ _func_003C4740
 _func_003C4520
 _func_003C44E0
 _func_0018B3B0
-_func_003C6100
 _func_003C36D0
 _func_003C3380
 _CVector_Construct83
-_CVector_Construct84
 _CVector_Construct90
 _CVector_Construct89
 __ZN9AIXPlayerD1Ev
@@ -26337,7 +26346,6 @@ _func_001155A0
 _func_00115900
 _func_00115EE0
 _func_001133C0
-_func_004353D0
 _func_0032D280
 _func_0032D250
 _func_0032CD30
@@ -26732,7 +26740,6 @@ _func_004905A0
 _func_00395730
 _func_00395460
 _func_003948B0
-_func_003D6660
 _func_002ABCC0
 _func_002ABE00
 _func_002AC670
@@ -26789,7 +26796,6 @@ _func_00462BBC
 _func_00462BB4
 _func_003FDCE0
 _func_003FE5D0
-_func_00465E40
 _func_004667C0
 _func_002F1290
 _func_002F12B0
@@ -26944,7 +26950,6 @@ _func_004D4B70
 _func_005CFF00
 _func_005CFED0
 _func_005CFE30
-_func_00231650
 _func_00231560
 _func_00233680
 _func_00233830
