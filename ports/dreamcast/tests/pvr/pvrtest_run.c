@@ -63,7 +63,7 @@ static int again(uint32_t *o, const uint32_t *p) {
  * nothing and ta_none's strips do not count), fr_[l]; g: the same but for where the fog comes from (vertices or table: which one hangs on the first mesh of a scene and on an open batch); and all of them without order, list and depth, fall */
 static struct { uint32_t n, h, hd[4], cl[4], g; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
 #ifdef RUN_SEEN          /* triangles that could be seen: inside the picture and the clip, in front, not turned away, an area above 0.01 (and 0.5): how many, and their sum in any order; what the others are */
-static struct { uint32_t n, s, n5, s5, out, back, turn, area, px; } see;
+static struct { uint32_t n, s, n5, s5, out, back, turn, area, px, mask; } see;
 /* gs_pvr.c px_cell's rule: a triangle whose box holds no pixel centre's column or row draws nothing; ta_pack takes such ones off a strip's ends, which ones hangs on where chunks end */
 static int cell_(float v, int hi) { int a = v < 0 ? 0 : v > hi ? hi << 16 : (int)(v * 65536.0f + 32768.0f); if (a < 1) a = 1; if (a > hi << 16) a = hi << 16; return ((a - 1) >> 16) + (a >> 16); }
 #define SAME_(m, hi) (cell_(q[l][0].m, hi) == cell_(q[l][1].m, hi) && cell_(q[l][1].m, hi) == cell_(q[l][2].m, hi))
@@ -84,6 +84,8 @@ static void seen_tri(int l, const uint32_t *p) {
     if ((cu == 2 && a < 0) || (cu == 3 && a > 0)) { see.turn++; return; }
     if (!(a > 0.01f || a < -0.01f)) { see.area++; return; }
     if (SAME_(x, 640) || SAME_(y, 480)) { see.px++; return; }
+    /* ta_zkeep's depth masks: no texture, alpha blending, every colour word 0: no pixel changes its colour.  They are drawn once more after each cut of a scene, so how many there are hangs on where the pool ran full */
+    if (l == TA_TR && !(fr_[l].hd[0] & 8) && !fr_[l].hd[3] && fr_[l].hd[2] >> 26 == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) && !(p[6] | p[7])) { see.mask++; return; }
     h = FNV(FNV(FNV(q[l][0].h, q[l][1].h), q[l][2].h), fr_[l].hd[1] ^ fr_[l].hd[2]); h ^= h >> 15;
     see.n++; see.s += h; if (a > 0.5f || a < -0.5f) { see.n5++; see.s5 += h; }
 }
@@ -429,7 +431,7 @@ int main(int argc, char **argv) {
         printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
         printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
 #ifdef RUN_SEEN
-        printf("RW %d %lu %08lx %lu %08lx | out %lu back %lu turned %lu area %lu nopixel %lu\n", f, (unsigned long)see.n, (unsigned long)see.s, (unsigned long)see.n5, (unsigned long)see.s5, (unsigned long)see.out, (unsigned long)see.back, (unsigned long)see.turn, (unsigned long)see.area, (unsigned long)see.px); memset(&see, 0, sizeof see);
+        printf("RW %d %lu %08lx %lu %08lx | out %lu back %lu turned %lu area %lu nopixel %lu mask %lu\n", f, (unsigned long)see.n, (unsigned long)see.s, (unsigned long)see.n5, (unsigned long)see.s5, (unsigned long)see.out, (unsigned long)see.back, (unsigned long)see.turn, (unsigned long)see.area, (unsigned long)see.px, (unsigned long)see.mask); memset(&see, 0, sizeof see);
 #endif
         printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }

@@ -187,6 +187,7 @@ def unpack(addr, data):
     assert len(data) % 16 == 0 and 0 < n <= 256
     return struct.pack('<I', 0x6C000000 | ((n & 0xFF) << 16) | addr) + data
 
+MIRROR = False                                        # --bones-mirror
 def bone(rng, scale=1.0):
     """a test bone: rotation up to ~35 degrees about a random axis, translation up to 0.1 (--bones-seed); --bones-scale S: each scaled by 1 / S to S"""
     ax = norm([rng.uniform(-1, 1) for _ in range(3)]); t = rng.uniform(-0.6, 0.6); c, s_ = math.cos(t), math.sin(t)
@@ -196,6 +197,7 @@ def bone(rng, scale=1.0):
          [z * x * (1 - c) - y * s_, z * y * (1 - c) + x * s_, c + z * z * (1 - c)]]
     if scale != 1.0:
         k = scale ** rng.uniform(-1, 1); R = [[k * x for x in r] for r in R]
+    if MIRROR and rng.random() < 0.4: R = [[-r[0], r[1], r[2]] for r in R]
     return [R[0] + [rng.uniform(-0.1, 0.1)], R[1] + [rng.uniform(-0.1, 0.1)], R[2] + [rng.uniform(-0.1, 0.1)], [0.0, 0.0, 0.0, 1.0]]
 
 def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=None, scale=1.0):
@@ -256,10 +258,12 @@ def main():
                     '(D_0089C934; 0x10000: the extruded-silhouette programs, 8a6fabee for 2-bone skins)')
     ap.add_argument('--bones-seed', type=int, help='random test bones (rotation + translation) instead of the bind pose')
     ap.add_argument('--bones-scale', type=float, default=1.0, help='with --bones-seed: evenly scaled bones, 1 / S to S (the programs without the clip library light with the scaled normal)')
+    ap.add_argument('--bones-mirror', action='store_true', help='with --bones-seed: two of five bones mirrored (what faces the camera turns away)')
     ap.add_argument('--flags', type=lambda x: [int(k, 0) for k in x.split(',')], help='only vertex lists with these flags (0x12,0x32)')
     a = ap.parse_args()
     slus = Slus(a.slus)
     rng = None
+    global MIRROR; MIRROR = a.bones_mirror
     if a.bones_seed is not None:
         import random
         rng = random.Random(a.bones_seed)
