@@ -37,8 +37,9 @@ def act(tag, night, fields, full):
         if full and i == (n - 1) // 2:
             L += ['release', 'mark stab:pause ' + tag, 'press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 90', 'png %s_pause' % tag,
                   'press_until A mem 0x00873338 !& 4 every 120 timeout 900 soft', 'wait 60', 'mark stab:death ' + tag]
-            # by day a fall; at night the Werehog falls for ever: the pause menu's restart (its answers: tests/input/game/story_pause.pad)
-            L += ['press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 120', 'press DOWN 20 60', 'press A 20 240', 'press RIGHT 20 60', 'press A 20 0', 'wait 300'] if night else \
+            # by day a fall; at night the Werehog falls for ever: the pause menu's restart (its answers: tests/input/game/story_pause.pad). 0x0C as well: on
+            # the sled the player's own body rests, its page is in zram and a script cannot write there (28 Dec, twice)
+            L += ['press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 120', 'press DOWN 20 60', 'press A 20 240', 'press RIGHT 20 60', 'press A 20 0', 'wait 300'] if night or tag == 'u0C' else \
                  ['press_until B mem %s,0x54 != 0 every 60 timeout 600 soft' % PLY] + ['poke %s,0x%X 0xC53B8000' % (PLY, o) for o in (0x54, 0xB4)] + ['wait 300']
             L += ['press_until A mem 0x00872CAC,0x1C == 8 every 120 timeout 3000 soft', 'wait 100', 'mark stab:again ' + tag]
     return L + ['release', 'mark bench:run_end ' + tag, 'wait 30']
