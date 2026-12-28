@@ -978,6 +978,9 @@ NI const uint8_t *faces(const dc_nm1_t *const h, const dc_nnmesh_pk_t *const t, 
 /* the programs' entries for the first batch and the later ones: [NC, ITOF, ENV, LIT] */
 static const uint8_t PC[16][2] = { { 24, 96 }, { 34, 110 }, { 0, 0 }, { 34, 120 }, { 0, 0 }, { 34, 112 }, { 0, 0 }, { 34, 120 },
                                    { 47, 93 }, { 47, 96 }, { 0, 0 }, { 47, 107 }, { 0, 0 }, { 47, 98 }, { 0, 0 }, { 47, 110 } };
+/* whole()'s last answer for a mesh drawn next: r, gen: its rows, r NULL: not for another caller.  in; the depth range it was given with: strip_run's first layer for the second (the same rows, area and
+ * mesh; the range only grows, but in another scene (no room between the layers) it is that one's), dc_strip_rec's for dc_strip_run */
+static struct { uint32_t in; float lo, hi; const dc_rows_t *r; uint32_t gen, wgen; } L1;
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2], const uint32_t c0) {
     const float *const grid = h->grid;
     const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (h->fmt & ~DC_NM1_DIR) << 8 : fam, sw = lit ? 6 : 5;
@@ -1026,10 +1029,11 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
         int w = 1;
         if (__builtin_expect(st != 3, 0)) { r = r6; w = gs_pvr_vu_window(rt, r); S.qlo = 3.0e38f; S.qhi = -3.0e38f; if (w) { S.qlo = r[4]; S.qhi = r[5]; } }
         const u32a *const R = (const u32a *)r, *const Q = (const u32a *)S.win, *const N = (const u32a *)S.nw;
-        static struct { uint32_t in; float lo, hi; } L1;          /* the first layer's, and the depth range it was given with: the same rows, area and mesh; the range only grows, but in another scene (no room between the layers) it is that one's */
         in = 0;
         if ((fam & DC_STRIP_LAYER2) && S.qlo <= L1.lo && S.qhi >= L1.hi) in = L1.in;
-        else if (((uint32_t)w & (S.r->orth ^ 1)) && !((R[0] ^ N[0]) | (R[1] ^ N[1]) | (R[2] ^ N[2]) | (R[3] ^ N[3]))) in = whole(h, nc);
+        else if (((uint32_t)w & (S.r->orth ^ 1)) && !((R[0] ^ N[0]) | (R[1] ^ N[1]) | (R[2] ^ N[2]) | (R[3] ^ N[3])))
+            in = L1.r == S.r && !((L1.gen ^ S.r->gen) | (L1.wgen ^ S.wgen)) && S.qlo <= L1.lo && S.qhi >= L1.hi ? L1.in : whole(h, nc);
+        L1.r = NULL;
         L1.in = in; L1.lo = S.qlo; L1.hi = S.qhi;
         if ((in & W_OUT) && nt == h->nb) {                        /* (a part of it: batch by batch) */
             *pp += sw * h->nv;
@@ -1634,7 +1638,12 @@ uint32_t dc_strip_rec(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *con
     const uint32_t g = S.wgen; const float a = S.qlo, b = S.qhi;
     uint32_t in = whole(h, nc), c = h->nb;
     if (!(in & W_OUT)) {
-        if (lit) return dc_strip_run(v, fam, h, dc_nm1_batches(h), h->nb, pp, top);      /* (none is kept) */
+        if (lit) {                                                /* (none is kept) */
+            if (in) { L1.in = in; L1.lo = a; L1.hi = b; L1.r = r; L1.gen = r->gen; L1.wgen = g; }      /* (0: a wider range may say more) */
+            c = dc_strip_run(v, fam, h, dc_nm1_batches(h), h->nb, pp, top);
+            L1.r = NULL;
+            return c;
+        }
         if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
         int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
         rows_are(r);
