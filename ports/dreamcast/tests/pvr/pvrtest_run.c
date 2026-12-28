@@ -174,18 +174,22 @@ static void camera(vmc_t *v, uint32_t i, uint32_t how) {
     else if (how == 3 && w > 0.0f) { for (int c = 0; c < 4; c++) { for (int r = 0; r < 3; r++) m[4 * c + r] /= w; m[4 * c + 3] = c == 3 ? 1.0f : 0.0f; } m[-6] = 0.999f; }   /* (qword 506 w: the near limit, below the 1) */
     else if (how == 4) m[15] += w * (float)(1 + rn(30));                               /* far: small strips */
 }
-#ifdef RUN_REC
 #include "dc_nnmesh.h"
-static uint32_t nrec, nrec2, nold;
-static int rec(const uint32_t *w, uint32_t n) {
+#ifdef RUN_REC
+static uint32_t nrec, nrec2, nold, nlit, nlitd, nlits;      /* nlit: lit ones behind an init call (new constants); nlitd: of these drawn, nlits: in the same program as the mesh before */
+static int rec(const uint32_t *w, uint32_t n, int anew_) {
+    static uint32_t lastp; const uint32_t c0 = ta_cnt[0] + ta_cnt[1] + ta_cnt[2];
     static unsigned vc[0x80], ub, mb; uint32_t cl = 4, wl = 4;
     if (!dc_nnmesh_is(w, n) || (dirty & ~(D_TEX | D_LOOK | D_ZB))) return 0;      /* the walk's mark: the target is the same */
     if (!dc_nnmesh_next(w, n, vc, &ub, &mb, &cl, &wl)) { nold++; return 0; }
-    nrec++; return 1;
+    nrec++;
+    const uint32_t same = lastp == dc_vu1_cur_prog; lastp = dc_vu1_cur_prog;
+    if (anew_ && (((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) { nlit++; nlits += same; nlitd += dc_vu1_ta_sopen || ta_cnt[0] + ta_cnt[1] + ta_cnt[2] != c0; }
+    return 1;
 }
 #endif
 #ifdef RUN_DUMP          /* that frame's meshes one by one */
-#define KT(w, i) do { if (curf == RUN_DUMP / 1000) printf("RT %s %lu dirty %lx open %lu fgen %lu kept %lu list %d avmin %lu cnt %lu %lu %lu tpc %lu tops %lx rs2 %lx\n", w, (unsigned long)(i), (unsigned long)dirty, (unsigned long)dc_vu1_ta_sopen, \
+#define KT(w, i) do { if (curf == RUN_DUMP / 1000) printf("RT %s %lu vn %d so %d last %08lx tri %lu dirty %lx open %lu fgen %lu kept %lu list %d avmin %lu cnt %lu %lu %lu tpc %lu tops %lx rs2 %lx\n", w, (unsigned long)(i), vn, strip_open, (unsigned long)strip_last[0], (unsigned long)frame_prims, (unsigned long)dirty, (unsigned long)dc_vu1_ta_sopen, \
     (unsigned long)gs_pvr_vu_fgen, (unsigned long)dc_tp_n, (int)cur.list, (unsigned long)cur.avmin, (unsigned long)ta_cnt[0], (unsigned long)ta_cnt[1], (unsigned long)ta_cnt[2], (unsigned long)dc_vu1.tpc, (unsigned long)dc_vu1.tops, (unsigned long)rs2 >> 30); } while (0)
 #else
 #define KT(w, i) ((void)0)
@@ -203,7 +207,7 @@ static void kick(vmc_t *v, uint32_t i) {
     if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
     w = vmc_stream(v, m->s_mesh, &n);
 #ifdef RUN_REC           /* as the walk does it at a marked mesh: dc_nnmesh_next first */
-    if (rec(w, n)) return;
+    if (rec(w, n, 1)) return;
 #endif
     vmc_feed_vif(w, n);
 }
@@ -211,9 +215,30 @@ static void kick(vmc_t *v, uint32_t i) {
 static void kick2(vmc_t *v, uint32_t i) {
 #ifdef RUN_REC
     uint32_t n; const uint32_t *w = vmc_stream(v, v->m[i].s_mesh, &n);
-    if (rec(w, n)) { nrec2++; return; }
+    if (rec(w, n, 0)) { nrec2++; return; }
 #endif
     kick(v, i);
+}
+/* a lit mesh again and again as the rings are drawn: the same rotation, another place.  Only the matrix (0x1FC) and the init call go before each */
+static uint32_t nring;
+static void rings(vmc_t *v, uint32_t i, uint32_t j) {
+    uint32_t n; const uint32_t *const w = vmc_stream(v, v->m[i].s_mesh, &n);
+    if (!dc_nnmesh_is(w, n) || !(((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) return;
+    for (; j; j--) {
+        uint32_t a[24] __attribute__((aligned(16))) = { 0, 0, 0x01000404u, 0x6C0401FCu }, cl = 4, wl = 4;
+        float *const m = (float *)(void *)(cs + mw); m[12] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[13] += m[15] * (0.1f * (float)rn(5) - 0.2f); m[15] *= 1.0f + 0.05f * (float)rn(4);
+        memcpy(a + 4, m, 64); vmc_feed_vif(a, 20);
+        uint32_t x, k; const uint32_t *const s = vmc_stream(v, v->m[i].s_const, &x);
+        for (k = x - 3; k && !(s[k] == 0x03000000u && s[k + 1] >> 24 == 2 && s[k + 2] == 0x14000000u); k--) { }
+        if (!k) return;
+        const uint32_t c[4] __attribute__((aligned(16))) = { s[k], s[k + 1], s[k + 2], 0 };
+        if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
+        nring++;
+#ifdef RUN_REC
+        if (rec(w, n, 1)) continue;
+#endif
+        vmc_feed_vif(w, n);
+    }
 }
 static void uncamera(void) { memcpy(cs + mw, keep, 64); cs[pw_] = keep[16]; cs[mw - 6] = keep[17]; }
 
@@ -303,6 +328,7 @@ int main(int argc, char **argv) {
             camera(c, m, h < 5 ? h : 0); rs2 = rs2 * 1664525u + 1013904223u;
             KT("one", i); kick(c, m); KT("two", i);
             for (uint32_t j = rn(4) == 0 ? 1 + rn(3) : 0; j; j--) { if (rn(3)) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); } kick2(c, m); KT("again", i); }
+            rings(c, m, 1 + rn(6)); KT("rings", i);
             uncamera();
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
@@ -319,6 +345,7 @@ int main(int argc, char **argv) {
         printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
         printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
+    printf("PVRNEW: lit meshes again at another place %lu\n", (unsigned long)nring);
     printf("PVRRUN: frames %d meshes %lu hash %08lx lists sent %lu\n", RUN_FRAMES, (unsigned long)meshes, (unsigned long)hsent, (unsigned long)nsent);
     printf("PVRNEW: runs %lu, left to the old calls %lu, opened %lu: culled %lu, clipped %lu, alpha table %lu, lowest alpha %lu, streaming %lu, orthographic %lu, untextured %lu, the screen's copy %lu; meshes behind a stream %lu, flushes %lu, headers twice %lu\n", (unsigned long)took,
            (unsigned long)left_, (unsigned long)copen, (unsigned long)ccull, (unsigned long)cclip, (unsigned long)ctab, (unsigned long)cavm, (unsigned long)cgone, (unsigned long)corth, (unsigned long)cflat, (unsigned long)cread, (unsigned long)streams, (unsigned long)(S.flush_scn + S.flush_pool + S.flush_opb + S.flush_vb + S.flush_vram), (unsigned long)ntwice);
@@ -330,7 +357,7 @@ int main(int argc, char **argv) {
     printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
 #endif
 #ifdef RUN_REC
-    printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold);
+    printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu; lit behind an init call %lu, drawn %lu, program of the mesh taken before %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold, (unsigned long)nlit, (unsigned long)nlitd, (unsigned long)nlits);
 #endif
     dc_strip_report();
     printf("PVRRUN: done\n");
