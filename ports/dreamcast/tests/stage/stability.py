@@ -121,6 +121,9 @@ def judge(runs, elf):
         ps = [f for f, s in ser if s.startswith('cold: play start')]
         note.append('%s: overlay pages before the play %d of %d times; read from the disc in the first 60 fields of play: %d' % (os.path.basename(d), sum(s.startswith('cold: before the play') for _, s in ser), len(ps),
                     sum(s.startswith('OVL: pi ') and any(p <= f < p + 60 for p in ps) for f, s in ser)))
+        pf = [t['pause'] for t in m.values() if 'pause' in t]; up = [f for f, _ in tr.get('updates', [])]
+        if pf: note.append('%s: opening the pause: fields without an update %s; code pages from the disc %s' % (os.path.basename(d), ' '.join(str(max([y - x for x, y in zip(up, up[1:]) if p <= x < p + 60] or [0])) for p in pf),
+                                                                                                             ' '.join(str(sum(s.startswith('cold: pi ') and p <= f < p + 75 for f, s in ser)) for p in pf)))
         got = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
         for i, u in enumerate(got):
             t = m['u%02X' % u]; b = t['poke']; e = m['u%02X' % got[i + 1]]['poke'] if i + 1 < len(got) else last; no, area, night, typ = stage(u); bad = []
