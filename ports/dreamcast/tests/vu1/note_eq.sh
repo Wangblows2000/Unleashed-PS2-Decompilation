@@ -32,6 +32,8 @@ neg "no registers before a plain UNPACK" dc_vu1.c 's/if (kc_hit(addr, last)) NOT
 neg "a program's second part not loaded" dc_vu1.c 's/if (n2 \&\& ((pm_n < 2) | (pm\[1\].idx != pq\[j\].idx2)))/if (0)/'
 neg "221 not watched" dc_vu1.c 's/(addr <= 221 ||/(addr <= 220 ||/;s/HIT(218, 221)/HIT(218, 220)/'
 neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 28 : 24/fog = 24/'
+neg "word 221 of the skinned ones with colours" dc_vu1.c 's/ & (uint32_t)(kind != 6)//'
+neg "their batch entry" dc_vu1.c 's/34, 36, 23 }/34, 36, 24 }/'
 neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'
 neg "far limit" dc_strip.c 's/hi = m\[507\].f\[3\]/hi = m[506].f[3] * 2/'
 neg "colour factors" dc_strip.c 's/c0\[12\] \* fa\[0\]/c0[12] * fc[0]/'
