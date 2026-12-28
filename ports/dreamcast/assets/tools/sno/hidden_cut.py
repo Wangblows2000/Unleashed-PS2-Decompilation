@@ -48,9 +48,12 @@ for turn in range(first, first + rounds):
     bad = [x for x in bad if x[0] >= 1]
     if not bad and not wallc: break
 if rounds: print('CLEAN' if not bad and not wallc else 'NOT CLEAN: the last round still cut cells', len(R), 'records', os.path.getsize(sys.argv[3]), 'bytes', flush=True)
-# planted faults: one mesh that shows from the cell by eyes of their own goes into its list; the round has to find it
-J = jobs(100); rng = np.random.default_rng(5); J = [J[k] for k in rng.permutation(len(J))[:40]]; o = pool([(j[0], j[1], np.ones(nm, bool)) for j in J]); K2 = []
+# planted faults: a mesh that shows from inside the cell goes into its list; only the 27 inside places of another round look for it
+IN = slice(-53, -26); J = jobs(100); rng = np.random.default_rng(5); J = [J[k] for k in rng.permutation(len(J))[:40]]; o = pool([(j[0][IN], j[1], np.ones(nm, bool)) for j in J]); K2 = []
 for x, j in zip(o, J):
     m = np.flatnonzero(x[0] & ~j[2])
     if len(m): h = j[2].copy(); h[rng.choice(m)] = True; K2.append((j, h))
-Z = jobs(101); Z = {(j[3], j[4]): j[0] for j in Z}; o = pool([(Z[j[3], j[4]], j[1], h) for j, h in K2]); print('planted', len(K2), 'found', sum(bool(x[0].any()) for x in o), '| %.0f s' % (time.time() - t0))
+Z = {(j[3], j[4]): j[0] for j in jobs(101)}; o = pool([(Z[j[3], j[4]][IN], j[1], h) for j, h in K2]); miss = [k for k, x in enumerate(o) if not x[0].any()]
+print('planted', len(K2), 'found', len(K2) - len(miss), 'by the inside places of another round | %.0f s' % (time.time() - t0), flush=True)
+if miss:
+    o = pool([(K2[k][0][0][IN], K2[k][0][1], K2[k][1]) for k in miss]); print('   not found, pixels where it showed:', sorted(x[2] for x in o))
