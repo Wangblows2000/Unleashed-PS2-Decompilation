@@ -1384,6 +1384,15 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Counted in the display lists of three real 0x06 frames (RAM images, not a run of this code): 12, 8 and 12 rings of 113 vertices sent, one behind the other with equal constants, so 10, 6 and 10 are copied (1,130 / 678 / 1,130 vertices):
   about -0.24 / -0.14 / -0.24 ms at 0.024 a ring. The -0.45 above needs 20 rings in view. The first ring of a picture sets the key, the second is kept.
 - Test: tests/vu1/light_memo.sh (host): 519,838 batches, 91,470 from the kept colours, 0 differ; 9 negative controls fail. The assembly loops are stand-ins there; real rings not compared.
+
+## hw-ringrow (2026-12-28): rings one behind the other are drawn in one go. ms NOT measured, not run in the game yet
+- Kept lit meshes (dc_tp_t) whose records differ in the matrix alone (dc_strip.c in_row: mesh, state, lights by content, every batch wholly inside) are marked DC_TP_MORE and drawn by lit_row: one header and one run;
+  each ring has its matrix (gs_pvr_vu_run_mat) and its batches turned away. dc_lit_m writes positions and light()'s kept words in one pass, 16 cycles a vertex by count.
+- Before: 85 us a ring in the strip stage, 39 us on the state side (c27s trace of 0x4E, measured). ESTIMATE with the loop: 45-50 us in the strip stage, 0.35-0.9 ms an update with 11-25 rings.
+- run_eq on 865979121, 52 frames, 1,308 meshes in rows: the number of visible triangles is the same in all of them, another sum in 7, 14 and 15. 7: the fog word under a header without one, which the PVR does not read.
+  14 / 15: 100 triangles with another depth: a mesh that changes the drawing path half way, in the old program as well; where depends on how full the pool is. A copy of the draft without the comparison of the lights failed in 10 frames.
+  NOT covered: batches turned away (the corpora have no directions of faces). pvrtest_run.c rounds u v to 16 bits before its sums: ta_pack does so or not by how full the vertex memory was.
+
 ## hw-kos21 (2026-12-27): cold code that runs all the time on one page, 48 functions resident. Host replay only, NOT run in the game yet, ms NOT measured
 - Replay of c20 block logs, 25 frames, one pass, page copies in play, old -> new cold_order.txt: boss 0x2E (104 s) 7,233 -> 502; stage 0x11 section 2 (5 tries) 7,855 -> 1,703. Disc page-ins: play 2 -> 0, loads 24 -> 3. The order was learned from these logs.
 - Learned without them: stage 0x11 7,367 -> 6,943, the boss 14,846 -> 20,666 (worse; mean of 6 settings). 0x18 area C has a serial but no block log: not replayed.

@@ -145,6 +145,34 @@ __asm__(
     SEC(dc_lit_n)
     "	STRIP _dc_lit_n, 0, 1\n"
     END(dc_lit_n)
+/* void dc_lit_m(const uint32_t *m, const uint32_t *rec, uint32_t *d, const uint32_t *ends): dc_lit_n with words 4 to 6 (u v, colour) from m, three words a vertex, in place of the record's uv and
+ * dc_skin_c's pass: 16 cycles a vertex for both.  r1 ends  r2 0  r8 m; one vertex more than the batches have is read, of rec and of m */
+    ".macro HALFM a, b, c, q, na, nb, nc, nq, nv, d, end, next\n"
+    "	add	#60,\\d\n	fmul	\\q,\\q\n	movca.l	r0,@\\d\n	add	#24,\\d\n"
+    "	fmov.s	fr5,@-\\d\n	shlr	r6\n	fmov.s	fr4,@-\\d\n	fsrra	\\q\n"
+    "	fmov.s	@r4+,\\na\n	fldi1	\\nq\n	fmov.s	@r4+,\\nb\n	pref	@r13\n"
+    "	fmov.s	@r4+,\\nc\n	add	#24,r13\n	fmov.s	\\q,@-\\d\n	fmul	\\q,\\a\n"
+    "	mov.l	r2,@(16,\\d)\n	fmul	\\q,\\b\n	fmov.s	@r8+,fr4\n	ftrv	xmtrx,\\nv\n"
+    "	fmov.s	@r8+,fr5\n	add	#12,r4\n	mov.l	r3,@(12,\\d)\n	mov.l	@r8+,r3\n"
+    "	fmov.s	\\b,@-\\d\n	\\end	\\next\n	fmov.s	\\a,@-\\d\n"
+    ".endm\n"
+    SEC(dc_lit_m)
+    "	.align 5\n"
+    "	.global _dc_lit_m\n"
+    "_dc_lit_m:\n"
+    "	mov.l	r8,@-r15\n	mov	r4,r8\n	mov.l	r13,@-r15\n	mov	r5,r4\n	mov.l	r14,@-r15\n	mov	r5,r13\n"
+    "	mov	r6,r14\n	mov	r7,r1\n	mov	r6,r7\n	mov	#-32,r0\n	mov	#-16,r5\n	shll8	r0\n	shll8	r5\n	shll16	r0\n	shll16	r5\n"
+    "	add	#4,r4\n	fmov.s	@r4+,fr0\n	add	#88,r13\n	fmov.s	@r4+,fr1\n	add	#-60,r7\n	fmov.s	@r4+,fr2\n	add	#-28,r14\n	fldi1	fr3\n	add	#12,r4\n"
+    "	fmov.s	@r8+,fr4\n	mov	#0,r2\n	fmov.s	@r8+,fr5\n	ftrv	xmtrx,fv0\n	mov.l	@r8+,r3\n	mov.l	@r1+,r6\n"
+    "	.align	2\n"
+    "1:	HALFM fr0, fr1, fr2, fr3, fr8, fr9, fr10, fr11, fv8, r7, bt/s, 3f\n"
+    "2:	HALFM fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, bf/s, 1b\n"
+    "	mov.l	r5,@-r14\n	tst	r6,r6\n	bf/s	1b\n	add	#4,r14\n"
+    "	mov.l	@r1+,r6\n	tst	r6,r6\n	bf	1b\n"                /* the next batch */
+    "4:	mov.l	@r15+,r14\n	mov.l	@r15+,r13\n	rts\n	mov.l	@r15+,r8\n"
+    "3:	mov.l	r5,@-r7\n	tst	r6,r6\n	bf/s	2b\n	add	#4,r7\n"
+    "	mov.l	@r1+,r6\n	tst	r6,r6\n	bf	2b\n	bra	4b\n	nop\n"
+    END(dc_lit_m)
     SEC(dc_near_k)
     "	.align 5\n"
     "	.global _dc_near_k\n"
