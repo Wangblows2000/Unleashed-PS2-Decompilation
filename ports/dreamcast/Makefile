@@ -720,6 +720,8 @@ th-places: ; sh tests/asm_c/test_places.sh
 test-host: th-places
 th-modeldraw: ; sh tests/asm_c/test_modeldraw.sh
 test-host: th-modeldraw
+th-bvcast: ; sh tests/asm_c/test_bvcast.sh
+test-host: th-bvcast
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
