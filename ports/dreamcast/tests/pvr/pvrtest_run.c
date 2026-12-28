@@ -51,6 +51,11 @@ static int again(uint32_t *o, const uint32_t *p) {
 static struct { uint32_t n, h, hd[4], cl[4]; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
 static void shown(int l, const uint32_t *p) {
     const uint32_t c = p[0] >> 29;
+#ifdef RUN_NOFOG         /* fog from the PVR's table or in the vertices is the same: a run that goes on with an open batch has the vertices', one of its own the table's */
+    uint32_t nf[8];
+    if (c == 4) { memcpy(fr_[l].hd, p, 16); if ((p[2] >> 22 & 3) != 2) fr_[l].hd[2] = (p[2] & ~(3u << 22)) | 1u << 22; return; }
+    if (c == 7) { memcpy(nf, p, 32); nf[7] = 0; p = nf; }
+#endif
     if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
     if (c == 1) { memcpy(fr_[l].cl, p + 4, 16); return; }
     if (fr_[l].hd[1] >> 29 == 0) return;                       /* (PVR_DEPTHCMP_NEVER) */
