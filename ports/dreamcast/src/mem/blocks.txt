@@ -362,8 +362,8 @@ ___wrap_func_0051D960 52 946e9435 f7ffffffffff4 f7fffffff8000
 ___wrap_func_0051EDE0 3 661f7274 4
 ___wrap_func_00521160 13 87333156 1ffc c00
 ___wrap_func_00521B10 13 ecef79a8 ffc 8
-___wrap_func_00522D50 10 417d48fd 3fc e0
-___wrap_func_00522D90 10 417d48fd 21c
+___wrap_func_00522D50 12 85b3b1df ffc 380
+___wrap_func_00522D90 12 85b3b1df 87c
 ___wrap_func_00522E50 11 6243384e 1fc
 ___wrap_func_00523060 3 661f7274 4
 ___wrap_func_00523300 3 661f7274 4
@@ -713,8 +713,8 @@ _dc_mat4_near 5 8c6b7baa 1c
 _dc_memfast_cpy 23 cff23128 7ffffc 780000
 _dc_memfast_set 11 5869e0b3 7fc 400
 _dc_meshcull_report 11 de8a658c 7fc
-_dc_meshcull_skin_test 28 cafe2b6c fabbfec 7010000
-_dc_meshcull_test 25 0dec1232 1fdf7fc 30a000
+_dc_meshcull_skin_test 27 15440f50 7abbfec 7010000
+_dc_meshcull_test 24 ecdadb4b fdf7fc 30a000
 _dc_near_k 0 0 0
 _dc_near_m 0 0 0
 _dc_near_p 0 0 0
@@ -2497,12 +2497,13 @@ _maple_queue_flush 0 0 0
 _mc_again 15 4df56856 7ffc 8
 _mc_box 14 9b170a18 3ffc
 _mc_cam_build 52 da8dfb8e fe01ffffffffc
-_mc_cam_get 9 d568dd22 1fc 20
+_mc_cam_get 7 7a9e2338 7c
+_mc_cam_look 9 d568dd22 1fc 20
 _mc_consts 20 b71a0f9f f7b7c
-_mc_draw 55 7da0da12 7c7ffff1000c3c c500000000000
-_mc_loop 53 64dd7deb 1ffffffffffffc 1000100038c1c0
+_mc_draw 55 7da0da12 7c7ffff1000c3c 100000000000
+_mc_loop 54 dcfe0f00 3ffffffffffffc 2000200038c1c0
 _mc_next 56 f2a5f655 dffc9fff7ffffc
-_mc_object 69 0e2c2a4f 1fffffe7fffdfffffc c80000100e000
+_mc_object 69 0e2c2a4f 1fffffe7fffffffffc c800000006000
 _mc_reset_a 8 42324184 fc
 _mc_reset_b 15 1e52339d 6f8c 400
 _mc_skin_decide 39 a314417a 6d7ffffbf4 4000608010
