@@ -21,6 +21,7 @@ typedef u32 (*fn_t)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, 
 #define ARGS u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19
 #define F8 0, 0, 0, 0, 0, 0, 0, 0
 extern "C" {
+void dc_body_place(uint32_t) {}   /* dc_island.c */
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i;
 static u8 h_stack[16 << 20] __attribute__((aligned(16))); u32 h_sp;
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }

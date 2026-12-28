@@ -28,7 +28,7 @@ for a in $FNS; do
 done
 $CXX -I$T -c -o $T/h.o tests/asm_c/test_proxy.cpp
 $CXX -o $T/ref $T/h.o $T/m_*.o
-W=""; for f in $(grep -oE "PX_(ANY|EDIT)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
+W=""; for f in $(grep -oE "PX_(ANY|EDIT|BODY)\(func_\w+\)" src/platform/dc_proxy.c | grep -oE "func_\w+") func_005DA130 func_005DAE10 func_005DAD30 \
   func_006093C0 func_0060A860 func_00611EC0 func_00587280 func_001EF830 func_001FF1D0 func_001F3260 func_001F2890 func_00630FE0 func_0062F5E0 func_0060C890 func_0060CB60; do W="$W -Wl,--wrap=$f"; done
 $CXX -x c -ffunction-sections -fdata-sections -c -o $T/gf.o src/platform/dc_gamefast.c
 # the native tree walks stand in for the translated ones, like the rest, through --wrap
@@ -76,8 +76,9 @@ neg "still phantom with trips noted" 's/ || dc_px_on == ph || (S32/ || (S32/'
 neg "side of equal keys" 's/^        px_ties(sap, ph, &wk, &nk);//'
 neg "body that comes to a key of the parked proxy" 's/^    if (t) dc_px_flush();//'
 neg "other access" 's/{ if (dc_px_on) dc_px_flush(); return __real_/{ return __real_/'
-neg "layer set between move and cast" 's/^PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)$/#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\nPX_THRU(func_001FAF80) PX_THRU(func_001FBF60) PX_THRU(func_001EFD40)/'
-neg "layer set by func_001EFD40 alone" 's/^PX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_ANY(func_001EFD40)$/#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\nPX_ANY(func_001FAF80) PX_ANY(func_001FBF60) PX_THRU(func_001EFD40)/'
+THRU='#define PX_THRU(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { return __real_##f(GF_PASS); }\n'
+neg "layer set between move and cast" "s/^PX_ANY(func_001FAF80)\$/${THRU}PX_THRU(func_001FAF80)/; s/^PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)\$/PX_THRU(func_001FBF60) PX_THRU(func_001EFD40)/"
+neg "layer set by func_001EFD40 alone" "s/^PX_BODY(func_001FBF60) PX_BODY(func_001EFD40)\$/${THRU}PX_BODY(func_001FBF60) PX_THRU(func_001EFD40)/"
 neg "world gone under the noted moves" 's/^    if (S32(ph) != PX_VT .*$//'
 neg "marks kept over an added or removed handle" 's/{ dc_sw_key = 0; if (dc_px_on)/{ if (dc_px_on)/'
 neg "marks kept over a moved handle" 's/^    dc_sw_key = 0;   .*$//' dc_gamefast

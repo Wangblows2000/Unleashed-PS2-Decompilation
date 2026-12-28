@@ -285,9 +285,44 @@ typedef uint32_t __attribute__((may_alias)) gf_u32a;
  * the vector grow func_005484A0). Flycast's cost model (first 3 memory accesses of a block 5 cycles each with the MMU,
  * the rest their issue cycles) then charges one block a step instead of 2-3 (b196p DR: 0x6093C0 2.4 ms/frame). */
 #define SAP_PEND 64u
+/* Pairs that come to nothing do not enter the lists. Bodies that hang on something fast (Lancer 0x28: 64) are placed one after another, each out of the boxes of
+ * those that wait and into those of the ones before it: ~780 pairs lost and ~790 made an update, all of them refused by the filter. The two callers whose lists end
+ * in func_005838C0, func_00583840 (lost) and func_00583770 (made) set dc_sap_w to their world for the call; a pair of two bodies that the world's filter
+ * (0x1F32E0: func_001EF830 of the two layers) refuses, one of them without any contact entry (so 0x5E0A90 has nothing to end), has no effect there: left
+ * out on both sides, the others stay in their order. Not the original: the memory asked for ahead (640 or 1024 bytes a pair made) is less by the
+ * refused ones. Test: tests/asm_c/test_sift.sh. */
+uint32_t dc_sap_w;
+#ifdef __sh__
+uint32_t func_001F32E0(GF_ARGS), func_005E0A90(GF_ARGS);
+#define SAP_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
+#else
+#define SAP_IS(word, fn, ps2) ((word) == (ps2))
+#endif
+#define SAP_S8(a) ((int32_t)*(const int8_t *)(uintptr_t)(a))
+static __attribute__((noinline)) uint32_t sap_no(uint32_t la, uint32_t lb) { return lb < S32(S32(KT_TABLE) + 4) && !(uint8_t)__wrap_func_001EF830(0, la, lb); }
+static __attribute__((noinline)) uint32_t sap_sift(const uint32_t h, uint32_t *const q, const uint32_t n) {
+    const uint32_t f = S32(dc_sap_w + 0x70), c = S32(h + 0xC);
+    if (!f || (c & 1u) || SAP_S8(c + 4) != 1) return n;
+    if (!SAP_IS(S32(S32(f + 8) + 0xC), func_001F32E0, 0x001F32E0u)) return n;
+    if (!SAP_IS(S32(S32(S32(S32(dc_sap_w + 0x58) + 36)) + 16), func_005E0A90, 0x005E0A90u)) return n;
+    const uint32_t a = c + (uint32_t)SAP_S8(c + 5), la = S32(a + 0x1C);
+    const int32_t na = (int32_t)S32(a + 0x50);
+    if (la >= S32(S32(KT_TABLE) + 4)) return n;
+    uint32_t last = 1, no = 1, *k = q;   /* layer 1 meets nothing */
+    for (const uint32_t *p = q, *const z = q + n; p < z;) {
+        const uint32_t o = *p++, b = S32(o + 0xC);
+        *k++ = o;
+        if ((b & 1u) || SAP_S8(b + 4) != 1) continue;
+        const uint32_t e = b + (uint32_t)SAP_S8(b + 5), lb = S32(e + 0x1C);
+        if (lb != last) no = sap_no(la, last = lb);
+        if (no && (na <= 0 || (int32_t)S32(e + 0x50) <= 0)) k--;
+    }
+    return (uint32_t)(k - q);
+}
 static inline __attribute__((always_inline)) uint32_t sap_calls(const int ax, const int rem, const uint32_t a0, const uint32_t h,
                                                                 const uint32_t id, const uint32_t t0, const uint32_t t1,
-                                                                const uint32_t *q, const uint32_t n, uint32_t v0) {
+                                                                uint32_t *q, uint32_t n, uint32_t v0) {
+    if (dc_sap_w) n = sap_sift(h, q, n);
     for (uint32_t i = 0; i < n; i++) {
         if (ax == 0) v0 = rem ? func_00609290(S32(a0 + 0xD8), h, id, q[i], t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
                               : func_006091A0(S32(a0 + 0xD8), h, id, q[i], t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -2328,7 +2363,9 @@ uint32_t __wrap_func_00636AB0(GF_ARGS) {
     ra0 = S32(s3 + 0x54);
     if ((v0 = S32(ra0 + 0x10)) != 0) v0 = func_006153C0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
     ra0 = S32(s3 + 0x54); ra1 = s5; ra2 = s2; ra3 = s4; rt0 = ad; rt1 = rm;
+    dc_sap_w = s3;   /* sap_sift */
     v0 = gf_rm(S32(S32(ra0) + 0x34))(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    dc_sap_w = 0;
     ra0 = S32(s3 + 0x54);
     if (S32(ra0 + 0x10)) v0 = func_006153D0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
     BU_FREE(s5);
