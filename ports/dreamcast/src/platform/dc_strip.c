@@ -940,12 +940,14 @@ enum { KEPT = 1 << 28 };                                          /* fr of a kep
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 /* a batch near the eye, records of sw words at pos, tests() without the far limit's bit, in an open run of a program that cuts: 1 nothing of it can be seen; 2 it goes like any other, every vertex in front and
- * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's */
+ * inside the drawn area, its depths in the range known; 0 plain_rare's (near_batch: with this answer).  Leaves XMTRX to the caller: *xm 1 = NQ.E's.
+ * xm NULL: no run open yet, only 1 for a sphere wholly behind */
 NI uint32_t near_look(const dc_nnmesh_pk_t *const t, const uint32_t *const pos, const float *const grid, const uint32_t sw, uint32_t *const xm) {
     const uint32_t ns = t->ns, n = ns >> 26, all = (1u << n) - 1u;
     const float w = ((S.G[2][0] * (float)t->q[0] + S.G[2][1] * (float)t->q[1]) + S.G[2][2] * (float)t->q[2]) + S.G[2][3], e = (float)t->r * S.n + S.e, w1 = w + e;
     float w0 = w - e;
     if (w1 < S.r->lo) return 1;
+    if (!xm) return 0;
     if (!(w0 > S.r->lo)) w0 = S.r->lo;
     else if (!(w0 < S.gk * (float)t->r) || inwin(t, grid)) return 0;
     if (n < 3) return 0;
@@ -1392,8 +1394,8 @@ NI const dc_nnmesh_pk_t *scan(chain_t *const q, plain_t *const L, const uint8_t 
             o = pe ? over(t, pe) : tests(t);
             if (o != 1 && !(o == 5 && close_by(t))) {
                 if (!((uint32_t)(o > 7) & (uint32_t)!(o & stop))) {
-                    if ((o & 6) != 4 || stop != 2 || !d) break;
-                    const uint32_t l = near_look(t, q->r + 5 * ((uint32_t)(d - q->d) >> 3), grid, 5, &xm);
+                    if ((o & 6) != 4 || stop != 2) break;
+                    const uint32_t l = near_look(t, q->r + 5 * ((uint32_t)(d - q->d) >> 3), grid, 5, d ? &xm : NULL);
                     if (l == 2) goto take;
                     if (!l) break;
                 }
