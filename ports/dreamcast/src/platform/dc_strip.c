@@ -2151,26 +2151,54 @@ AI void eols(uint32_t *const o, const uint32_t n, uint32_t st) {
     o[8 * (n - 1)] = EOL;
     for (; __builtin_expect(st != 0, 0); st &= st - 1) o[8 * top1(st & -st) - 8] = EOL;
 }
-/* the same where the entries of the batches ns[q .. nb - 1] go out in pieces that a chunk's end cuts anywhere: the ends of strips in the piece [p, p + c) of that row, at d1 and at d2 unless
- * NULL.  less(), summed: 40 entries - (vs g + 12 u); g the vertices of the triangles, two again per unit, u the units */
-typedef struct { uint32_t q, b0, st, v0, g, u; } ends_t;          /* b0: where batch q begins in the row; st: its ends to come; v0: the last one */
-AI uint32_t ends_of(const uint32_t n) { return (n & 0x3FFFFFFu) | 1u << (n >> 26); }
-AI void ends(ends_t *const E, const uint32_t *const ns, const uint32_t nb, const uint32_t p, const uint32_t c, uint32_t *const d1, uint32_t *const d2) {
-    ends_t e = *E;
-    while (e.q < nb) {
+/* A row: the strips of the batches ns[0 .. nb - 1] that go out in one go, from the records r on (vertices of U, all of them inside), as pieces: s[k].n records from r + s[k].at.  e: where each
+ * strip ends in what goes out, t entries; ns_, ne: how many.  A one-sided mesh's strips that are turned away are left out, whole or their first triangles (an even number, from four on): the PVR
+ * takes them all, works out the same cross product and throws them away (measured: a quarter of a boss's entries, and an eighth in such beginnings).  A triangle is turned away if the
+ * culling's sign says so by more than a quarter of a pixel's square; so what a rounding could decide otherwise goes out as before.  The row's last strip always goes out: its last vertices and
+ * colour are the registers' behind the mesh (k->last, LR), and a strip may go on from them.  Nothing is said about a vertex's matrix: a mirrored bone turns the
+ * sign on the screen as it does for the PVR.  g, u: less(), summed: 40 t - (vs g + 12 u); g the vertices of the triangles, two again per unit, u the units */
+enum { ROW_MOST = 1152 };                                         /* entries of a row at most (a row is one part's; two_more's WIDE is not above it) */
+static struct { uint32_t t, g, u, np, ne; struct { uint16_t at, n; } s[ROW_MOST / 3 + 2]; uint16_t e[ROW_MOST / 3 + 2]; } RO;
+static __attribute__((noinline, optimize("O2"))) void row(const dc_nm1_ev_t *const r, const uint32_t *ns, const uint32_t nb, const uint32_t cull) {
+    const float side = cull == PVR_CULLING_CW ? 1.0f : -1.0f, eps = 0.25f;   /* CW: positive ones are culled */
+    uint32_t at = 0, t = 0, g = 0, u = 0, np = 0, ne = 0, end = ~0u;  /* end: the record behind the last piece */
+    for (const uint32_t *const nz = ns + nb; ns < nz; ns++) {
+        uint32_t st = (*ns & 0x3FFFFFFu) | 1u << (*ns >> 26), v0 = 0;
         do {
-            const uint32_t b = e.st & -e.st, x = top1(b), y = e.b0 + x - 1 - p;
-            if (y >= c) goto out;
-            d1[8 * y] = EOL;
-            if (d2) d2[8 * y] = EOL;
-            const uint32_t z = (x - e.v0 + 3) * 43 >> 8;
-            e.u += z; e.g += x - e.v0 - 2 + 2 * z; e.v0 = x; e.st ^= b;
-        } while (e.st);
-        e.b0 += ns[e.q++] >> 26; e.v0 = 0;
-        if (e.q < nb) e.st = ends_of(ns[e.q]);
+            const uint32_t b = st & -st, x = top1(b); st ^= b;
+            uint32_t a = at + v0, n = x - v0; v0 = x;
+            if (cull != PVR_CULLING_SMALL) {
+                const dc_nm1_ev_t *q = r + a; const char *const U1 = (const char *)(U + 1);
+                const f32a *p = (const f32a *)(U1 + q[0].o);
+                float x1 = p[0], y1 = p[1]; p = (const f32a *)(U1 + q[1].o);
+                float x2 = p[0], y2 = p[1], dx = x2 - x1, dy = y2 - y1, s = side;
+                uint32_t j = n - 2;
+                q += 2;
+                do {
+                    p = (const f32a *)(U1 + q->o); q++;
+                    x1 = p[0]; y1 = p[1];
+                    const float ex = x1 - x2, ey = y1 - y2, c = (dx * ey - dy * ex) * s;
+                    if (!(c > eps)) break;
+                    x2 = x1; y2 = y1; dx = ex; dy = ey; s = -s;
+                } while (--j);
+                if (!j) { if (st | (uint32_t)(nz - ns - 1)) { ST(dc_skin_stats.skaway += n); continue; } j = n - 2; }   /* (the row's last strip goes out whole) */
+                j = (n - 2 - j) & ~1u;
+                if (j >= 4) { a += j; n -= j; ST(dc_skin_stats.skaway += j); }
+            }
+            if (a != end) { RO.s[np].at = (uint16_t)a; RO.s[np].n = 0; np++; }
+            RO.s[np - 1].n = (uint16_t)(RO.s[np - 1].n + n); end = a + n;
+            t += n; RO.e[ne++] = (uint16_t)t;
+            const uint32_t z = (n + 3) * 43 >> 8;
+            u += z; g += n - 2 + 2 * z;
+        } while (st);
+        at += *ns >> 26;
     }
-out:
-    *E = e;
+    RO.t = t; RO.g = g; RO.u = u; RO.np = np; RO.ne = ne;
+}
+/* the ends of strips in the piece [p, p + c) of that row, at d1 and at d2 unless NULL; e: the first one to come, returned for the next piece */
+AI uint32_t row_ends(uint32_t e, const uint32_t p, const uint32_t c, uint32_t *const d1, uint32_t *const d2) {
+    for (uint32_t y; e < RO.ne && (y = RO.e[e] - p) <= c; e++) { d1[8 * y - 8] = EOL; if (d2) d2[8 * y - 8] = EOL; }
+    return e;
 }
 /* 16-bit texture coordinates: 24 bytes of the scene's vertex buffer a vertex instead of 28 (16-bit floats, u in the upper half).  Where a picture needs them, gs_pvr.c takes every vertex into
  * the cache again for that (uv16: 8 ms an update at a boss of 21,000 vertices, and what it saves was not known before, so all entries were read); here they are made of
@@ -2346,21 +2374,26 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             /* nothing left to ask: the batches that fit into this chunk and the free ones that are known, in one go, in pieces up to a chunk's end */
             const uint32_t w = (uint32_t)(dend - d) / 8u + ((uint32_t)fr & ~(TA_CHUNK - 1));
             uint32_t j = i + 1, t = 0;
-            for (uint32_t x; j < nb && t + (x = ns[j] >> 26) <= w; j++) t += x;
+            for (uint32_t x; j < nb && t + (x = ns[j] >> 26) <= (w < ROW_MOST ? w : ROW_MOST); j++) t += x;
             if (!t) break;
-            ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
-            for (uint32_t p = 0, c; p < t; p += c, r += c) {
-                if (d == dend) { k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend; fr -= (int32_t)TA_CHUNK; }
-                c = (uint32_t)(dend - d) / 8u;
-                if (c > t - p) c = t - p;
-                if (__builtin_expect(env != 0, 0)) U_ENV(r, U, d, c); else dc_skin_e(r, U, d, c, uv);
-                if (uvs) uv_pack(d, c);
-                ends(&e, ns, j, p, c, d, NULL);
-                d += 8 * c;
+            row(r, ns + i + 1, j - i - 1, S.r->cull);
+            uint32_t p = 0, z = 0;
+            for (uint32_t s = 0; s < RO.np; s++) {
+                const dc_nm1_ev_t *q = r + RO.s[s].at;
+                for (uint32_t n = RO.s[s].n, c; n; n -= c, q += c, p += c) {
+                    if (d == dend) { k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend; fr -= (int32_t)TA_CHUNK; }
+                    c = (uint32_t)(dend - d) / 8u;
+                    if (c > n) c = n;
+                    if (__builtin_expect(env != 0, 0)) U_ENV(q, U, d, c); else dc_skin_e(q, U, d, c, uv);
+                    if (uvs) uv_pack(d, c);
+                    z = row_ends(z, p, c, d, NULL);
+                    d += 8 * c;
+                }
             }
-            *k->less += 40 * t - (k->vs * e.g + 12 * e.u);
-            nt += t - 2 * (j - i - 1); ne += t;
-            ST(dc_skin_stats.skrow += t);
+            r += t;
+            *k->less += 40 * p - (k->vs * RO.g + 12 * RO.u);
+            nt += p - 2 * RO.ne; ne += p;
+            ST(dc_skin_stats.skrow += p);
             i = j - 1;                                            /* (the loop's own step) */
             if (j == nb) break;
         }
@@ -2387,6 +2420,7 @@ full:
  * them.  Asked once this part's own room is made: a list that goes for it leaves room for the others */
 NI uint32_t two_more(const dc_nm1_part_t **const next, uint32_t *const nv, const uint32_t more) {
     enum { WIDE = 1152 };                                         /* 22 of the pool's chunks */
+    _Static_assert((int)WIDE <= (int)ROW_MOST, "row() writes behind RO");      /* (a part alone may be as long) */
     uint32_t parts = 0;
     while (parts < more) {
         const dc_nm1_part_t *const q = (const dc_nm1_part_t *)((const uint32_t *)*next + (*next)->words);
@@ -2572,29 +2606,32 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (chk || i + 1 == nb) continue;
         /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk */
         const uint32_t both = (uint32_t)(s1 > 0) & (uint32_t)(p1 != 0) & (uint32_t)(p2 != 0);
-        uint32_t p = 0, t = 0;
-        for (uint32_t j = i + 1; j < nb; j++) t += ns[j] >> 26;
-        ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
-        for (uint32_t c; p < t; p += c, r += c) {
-            if (k->d == k->dend) gs_pvr_vu_grow(k);
-            if (s1 > 0 && A.d == A.dend) gs_pvr_vu_two_grow(&A);
-            uint32_t *const d2 = k->d, *const d1 = s1 > 0 ? A.d : NULL;
-            const uint32_t w2 = (uint32_t)(k->dend - d2) >> 3, w1 = s1 > 0 ? (uint32_t)(A.dend - d1) >> 3 : w2;
-            c = t - p;
-            if (c > w2) c = w2;
-            if (c > w1) c = w1;
-            if (both) { if (env) U_ENV2P(r, U, d1, d2, c, uv1); else dc_skin_e13p(r, U, d1, d2, c, uv1, m2); }   /* (pack them too) */
-            else if (env) { if (s1 > 0) U_ENV2(r, U, d1, d2, c, uv1); else U_ENV(r, U, d2, c); }
-            else if (s1 > 0) dc_skin_e13(r, U, d1, d2, c, uv1, m2);
-            else dc_skin_e3(r, U, d2, c, m2);
-            if ((p2 != 0) & (both ^ 1)) uv_pack(d2, c);
-            k->d = d2 + 8 * c;
-            if (s1 > 0) { if ((p1 != 0) & (both ^ 1)) uv_pack(d1, c); A.d = d1 + 8 * c; }
-            ends(&e, ns, nb, p, c, d2, d1);
+        uint32_t p = 0, z = 0;
+        row(r, ns + i + 1, nb - i - 1, S.r->cull);
+        for (uint32_t s = 0; s < RO.np; s++) {
+            const dc_nm1_ev_t *q = r + RO.s[s].at;
+            for (uint32_t n = RO.s[s].n, c; n; n -= c, q += c, p += c) {
+                if (k->d == k->dend) gs_pvr_vu_grow(k);
+                if (s1 > 0 && A.d == A.dend) gs_pvr_vu_two_grow(&A);
+                uint32_t *const d2 = k->d, *const d1 = s1 > 0 ? A.d : NULL;
+                const uint32_t w2 = (uint32_t)(k->dend - d2) >> 3, w1 = s1 > 0 ? (uint32_t)(A.dend - d1) >> 3 : w2;
+                c = n;
+                if (c > w2) c = w2;
+                if (c > w1) c = w1;
+                if (both) { if (env) U_ENV2P(q, U, d1, d2, c, uv1); else dc_skin_e13p(q, U, d1, d2, c, uv1, m2); }   /* (pack them too) */
+                else if (env) { if (s1 > 0) U_ENV2(q, U, d1, d2, c, uv1); else U_ENV(q, U, d2, c); }
+                else if (s1 > 0) dc_skin_e13(q, U, d1, d2, c, uv1, m2);
+                else dc_skin_e3(q, U, d2, c, m2);
+                if ((p2 != 0) & (both ^ 1)) uv_pack(d2, c);
+                k->d = d2 + 8 * c;
+                if (s1 > 0) { if ((p1 != 0) & (both ^ 1)) uv_pack(d1, c); A.d = d1 + 8 * c; }
+                z = row_ends(z, p, c, d2, d1);
+            }
         }
-        *k->less += 40 * p - (k->vs * e.g + 12 * e.u);
-        if (s1 > 0) *k1.less += 40 * p - (k1.vs * e.g + 12 * e.u);
-        ne += p; nt += p - 2 * (nb - i - 1);
+        for (uint32_t j = i + 1; j < nb; j++) r += ns[j] >> 26;
+        *k->less += 40 * p - (k->vs * RO.g + 12 * RO.u);
+        if (s1 > 0) *k1.less += 40 * p - (k1.vs * RO.g + 12 * RO.u);
+        ne += p; nt += p - 2 * RO.ne;
         ST(dc_skin_stats.skrow += 2 * p);
         i = nb;
         break;
@@ -2668,7 +2705,7 @@ void dc_strip_report(void) {
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
     printf("lit strips: runs %lu, batches %lu, vertices %lu, of them coloured without lights %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts, (unsigned long)s->lflat);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
-    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, without lights %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skflat, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
+    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, without lights %lu, entries turned away %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skflat, (unsigned long)dc_skin_stats.skaway, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
     static const char *const why[10] = { "no depth range", "far limit", "near plane", "depth line", "room", "first of its list", "depth fit", "state / rows / orthographic", "alpha", "reads" };

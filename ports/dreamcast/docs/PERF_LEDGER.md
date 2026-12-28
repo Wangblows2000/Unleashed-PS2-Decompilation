@@ -1632,3 +1632,15 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - One DC_QUADS packet an emitter instead of one a node (dc_particle.c pt_from / pt_to): the game sends nothing between two nodes of an emitter. About 900 cycles a packet saved: 0.15 ms in 0x4E and Moray.
 - dc_quads_draw: corners by FTRV, constants and u v once a group, the window's test only if the first corner is beyond it, entries by MOVCA.L. 3,666 -> 3,004 instructions a quad drawn on tests/sh4/quad_many.sh's quads (-18 %).
 - Together 0.3 to 0.4 ms in 0x4E, 0.2 to 0.3 in Moray, about 0.1 to 0.2 elsewhere. A larger group is more often refused for its depth range (then a quad at a time): not counted.
+
+## hw-strips27 (2026-12-28): Skinned one-sided meshes: strips that are turned away are not sent. NOT run in the game, gain estimated
+- c25s traces: the skinned runs of Gaia 1 and Moray are nearly all drawn from one side (the cull bits change in 110 of 112 and 117 of 137 calls). Bind pose seen from 14 directions: 25 % (DarkGaia1_h), 20 % (DarkGaia2_h) of the strips'
+  entries lie in strips wholly turned away, 14-18 % more at the ends of the others; whole batches only 7-15 %, as the converter does not sort skinned strips by direction.
+- `row()` (dc_strip.c) walks a row's strips once, takes the sign from the screen positions in U (as the PVR does, so a mirrored bone needs no case of its own) and gives the pieces to send, the strips' ends and ta_less's sums
+  (`ends()` is gone). Only where every vertex of the part is known to lie inside. A row's last strip always goes out: k->last and LR are the mesh's last vertex. Estimate: -0.5..-0.9 ms in Gaia 1 and Moray.
+- gs_pvr.c ta_pack takes such triangles off the strips' ends too, but only when it makes room, after they have been written.
+- Checked: `tests/pvr/run_eq.sh seen` on 1b5198b86, 36 frames in Flycast: the same number of visible triangles in every frame; turned away and sent 420,788 -> 404,028 (on 43cafd340). A planted wrong sign lost 167 to 3,537
+  triangles in each of the 18 frames it ran. `two_rest.sh`: 3,000 slices, 0 differ, its eight broken copies fail.
+  What differs, and why: fewer entries, so the pool runs full elsewhere. ta_zkeep's depth masks (alpha 0) are drawn again after other cuts (28 in frame 14; counted apart now, `mask`), and other slices go to the translated
+  program, whose positions are 0.0002 to 0.04 pixels off the native ones: frame 30 has one triangle fewer above 0.5 pixel, frame 34 another sum. The build without the patch differs from itself in the same way (frames 30 and 31, one input:
+  74,988 and 74,993 above 0.5 pixel). Other sums come from headers: list, depth test and culling are part of them.
