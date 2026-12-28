@@ -175,7 +175,8 @@ static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     }
     return 0;
 }
-static void play_count(uint32_t pg) { (void)pg; }
+static void pu_use(uint32_t);
+static void play_count(uint32_t pg) { pu_use(pg); }
 static void pl_add(uint32_t pg, uint32_t va) { (void)pg; (void)va; }
 static int qprintf(const char *f, ...) { (void)f; return 0; }
 #define printf qprintf
@@ -257,8 +258,8 @@ static void check(const char *w) {
         if (vtag[b] != want && vtag[b] != 0xC0220000u) FAIL("%s: slot %u for page %u holds %08x", w, s, pg, vtag[b]);
     }
     for (uint32_t s = 0; s < L2_MAX; s++) {
-        copies += l2_busy[s];
         if (l2_hurt[s] > 1) { if (l2_busy[s] != 1 || l2_page[s] != 0xFFFF) FAIL("%s: retired slot %u in use", w, s); continue; }
+        copies += l2_busy[s];
         if (l2_busy[s] > 5) FAIL("%s: slot %u busy %u", w, s, l2_busy[s]);
         if (s >= L2_HEAD) nv += l2s[s] != NULL;
         if (!l2s[s] && (l2_page[s] != 0xFFFF || l2_busy[s])) FAIL("%s: slot %u without a block holds %u busy %u", w, s, l2_page[s], l2_busy[s]);
@@ -461,9 +462,9 @@ static void run(uint32_t seed) {
     for (uint32_t s = 0; s < L2_MAX; s++) if (l2_busy[s] && l2_hurt[s] < 2) FAIL("seed %u: slot %u left busy %u", seed, s, l2_busy[s]);
     for (uint32_t i = 0; i < PK_PG; i++) if (pk_e[i].busy || pk_e[i].dead) FAIL("seed %u: packed entry %u left busy", seed, i);
     for (uint32_t k = 0; k < FK_N; k++) if (fk_busy[k]) FAIL("seed %u: key %u left busy", seed, k);
-    for (int i = 0; i < 200 && (playing || l2_lent || held_pg); i++) { if (playing) { while (playing) rep_op(); } else { l2_reclaim(held_pg != 0); uint32_t keep = lend_pg & l2_lent; for (uint32_t p = 0; p < L2_HEAD; p++) if (!(keep >> p & 1u)) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0); held_pg = lend_pg = keep; } }
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2_hurt[s] > 1) { n_out++; l2_busy[s] = 0; pvr_mem_free(l2s[s]); l2s[s] = NULL; }   /* retired: the rest of the test has good memory */
     memset(l2_hurt, 0, sizeof l2_hurt);
+    for (int i = 0; i < 200 && (playing || l2_lent || held_pg); i++) { if (playing) { while (playing) rep_op(); } else { l2_reclaim(held_pg != 0); uint32_t keep = lend_pg & l2_lent; for (uint32_t p = 0; p < L2_HEAD; p++) if (!(keep >> p & 1u)) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0); held_pg = lend_pg = keep; } }
     if (l2_lent) FAIL("seed %u: slots still lent %x", seed, l2_lent);
     for (uint32_t k = 0; k < NFR; k++) fpinned[k] = 0;
     for (uint32_t p = 0; p < L2_HEAD; p++) page_in(p);
@@ -519,7 +520,6 @@ static void moves(void) {                                 /* policy() has set pl
     if (!l2_move(hs, skip) || !l2_of[25] || vtag[blk(l2s[l2_of[25] - 1])] != PTAG(25) || l2_sum[l2_of[25] - 1] != PTAG(25)) FAIL("moves: a misread lost the page");
     hs = six(25, 50); vtag[blk(l2s[hs])] = 0xC0220000u;
     if (l2_move(hs, skip) || l2_of[25] || l2_page[hs] != 0xFFFF || l2_bad_r != bad + 1) FAIL("moves: a damaged page was handed on");
-    /* release_span: the page to keep stands second in the run; the first slot is the cheapest of all, but goes too: not a place for it */
     /* memory that stays wrong: the second page it spoils is its last. Nobody takes, frees or counts the slot any more, and L2 takes another block */
     {
         const uint32_t out0 = l2_nout; l2_nout = 0;
@@ -536,6 +536,7 @@ static void moves(void) {                                 /* policy() has set pl
         if (l2s[hs] != at || l2_busy[hs] != 1) FAIL("bad slot: its memory given away");
         l2_hurt[hs] = l2_busy[hs] = 0; l2_nv++; l2_nout = out0;
     }
+    /* release_span: the page to keep stands second in the run; the first slot is the cheapest of all, but goes too: not a place for it */
     uint32_t o[12], n = 0, pg = 45;
     six(50, 51);
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 12; s++) { if (!l2s[s]) { l2s[s] = vm_alloc(); l2_nv++; } l2_drop(s); o[n++] = s; }
@@ -716,17 +717,28 @@ static void rawslots(void) {
     if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
     /* dropped in play it would come back from the disc: no slot holds it, none is worth less (dc_vmem.c then compresses it) */
     {   /* slots the play leaves over: less one for each page asked for past the head, and for a file page asked for that is out of RAM */
-        uint8_t sp[sizeof play_pi]; memcpy(sp, play_pi, sizeof sp); memset(play_pi, 0, sizeof play_pi); fk_pl[1] = 0;
-        const int a = dc_cold_l2_spare(~0u); play_pi[3] = 1; const int b = dc_cold_l2_spare(~0u); play_pi[50] = 9; const int c = dc_cold_l2_spare(~0u);
-        fk_pl[1] = 1; const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
+        memset(pu_now, 0, sizeof pu_now); memset(pu_was, 0, sizeof pu_was); fk_pl[1] = 0;
+        const int a = dc_cold_l2_spare(~0u); pu_now[0] |= 8u; const int b = dc_cold_l2_spare(~0u); pu_now[1] |= 1u << 18; const int c = dc_cold_l2_spare(~0u);
+        fk_pl[1] = 1; pu_use(FK_BASE + 1); const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
         if (a != (int)l2_nv - L2_SPARE || b != a || c != a - 1 || d != a - 2 || e != a - 1) FAIL("spare: %d %d %d %d %d of %u", a, b, c, d, e, l2_nv);
         {   const uint32_t c0 = l2_cap[0], c1 = l2_cap[1];                                /* short, but the code cache could not take one: none comes back */
-            memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u;
+            memset(pu_now, 255, sizeof pu_now); l2_cap[0] = l2_cap[1] = ~0u;
             const int f = dc_cold_l2_spare(l2_keep), g = dc_cold_l2_spare(l2_keep - 1u); l2_cap[1] = l2_nv; const int h = dc_cold_l2_spare(~0u);
             l2_cap[0] = c0; l2_cap[1] = c1;
             if (f >= 0 || g || h) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);
         }
-        memcpy(play_pi, sp, sizeof sp);
+        /* a page asked for once counts for PU_FLIPS to 2 PU_FLIPS flips, one asked for again all the time */
+        memset(pu_now, 0, sizeof pu_now); memset(pu_was, 0, sizeof pu_was); play_on = 1;
+        { uint32_t gone = 0;
+          play_count(60); play_count(61);
+          for (uint32_t i = 1; i <= 3 * PU_FLIPS; i++) {
+              dc_cold_l2_grow(0); if (i % 100 == 0) play_count(61);
+              const int o1 = pu_now[1] >> 28 & 1u || pu_was[1] >> 28 & 1u, o2 = pu_now[1] >> 29 & 1u || pu_was[1] >> 29 & 1u;
+              if (!o1 && !gone) gone = i;
+              if (!o2) FAIL("spare: a page in use no longer counts after %u flips", i);
+          }
+          if (gone < PU_FLIPS || gone > 2 * PU_FLIPS) FAIL("spare: a page asked for once counts for %u flips", gone);
+        }
     }
     #define KEEP(sa) dc_cold_file_keep(sa, 0, dc_cold_file_far())
     if (!KEEP(777)) FAIL("keep: no slot, but the page may go");
@@ -899,9 +911,9 @@ int main(int argc, char **argv) {
     if (n_orphan > n_part / 1000) FAIL("%u parts lost: a slot went before its frame was filled up", n_orphan);   /* damaged slots, a drop during the page-in */
     printf("l2file_host: packed pages: %u put, %u refused, %u gone, %u read (%u of them damaged), %u blocks taken, %u given back\n", pk_puts, pk_ref, pk_drops, pk_hits, n_pkbad, pk_ins, pk_outs);
     if (!pk_puts || !pk_drops || !pk_hits || !n_pkbad || !pk_outs || !n_ovread || !n_ovpk) FAIL("a way of the packed pages was not taken");
+    printf("l2file_host: %u slots with bad memory retired\n", n_out);
     printf("l2file_host: overlay pages: %u read ahead, %u from their packed copy\n", n_ovread, n_ovpk);
     printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, given %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
            n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, n_give, l2_moved, n_next, n_read, n_lost, fails || !n_vu || !n_give ? "FAILED" : "all pass");
     return fails != 0;
 }
-    printf("l2file_host: %u slots with bad memory retired\n", n_out);

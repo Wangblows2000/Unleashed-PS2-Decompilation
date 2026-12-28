@@ -50,7 +50,8 @@ static uint32_t pk_n, pk_short;
 static struct { uint16_t pg; uint8_t n, dead, hits; } pk_e[PK_PG];
 static uint8_t *pk_shrink(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return NULL; }
 static void pk_grow(void) { }
-static uint8_t l2_hurt[L2_MAX];                        /* damaged slots: l2file_host.c */
+static uint8_t l2_hurt[L2_MAX];                        /* damaged slots, pages in use: l2file_host.c */
+static void pu_turn(uint32_t f) { (void)f; }
 #include "l2policy_body.inc"
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
