@@ -5798,6 +5798,7 @@ static int strm_known(void) {
  * two was cut with room to spare. The TA's register says what is stored: it takes the count's place. 1: room was gained. (VB_REG: strips on their way through the TA.) */
 #define VB_REG 1024u
 static int strm_reg(void) {
+    return 0;                                   /* off: no console has run it yet, and in the emulator the register never moves */
     if (strm < 0) return 0;
     const uint32_t v = ta_vb_sent();
     if (!v || v + 2u * VB_REG > strm_vram) return 0;
