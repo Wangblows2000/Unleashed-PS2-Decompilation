@@ -46,9 +46,11 @@ negm "a material's texture: TEX1" 's/NX_PUT(GP_K_TEX1, 0x14, x0l, x0h)/NX_PUT(GP
 neg "the old value back, by its lower half" 's/ && o\[0\] == lo && o\[1\] == hi)/ \&\& o[0] == lo)/'
 neg "the old value back, never sent" 's/} else if ((gp_l.sent \& b) \&\& /} else if (/'
 neg "a new chain, tags of others" 's/gp_vu.ok = 0; gp_gs_off(); }/gp_vu.ok = 0; }/'
-neg "a pair of two values" 's/ \&\& gp_gs.v\[k2\]\[0\] == lo//'
-neg "a pair's second register" 's/ \&\& (p >> k2 \& 1)//'
+neg "a pair of two values" 's/ \& (gp_gs.v\[k2\]\[0\] == lo)//'
+neg "a pair's second register" 's/ \& (more == 1u << k2)//'
 neg "a value of more than 40 bits" 's/if (hi <= 0xFF) {/if (1) {/'
+neg "registers together: the second value" 's/GP_W(d + 4) = gp_gs.v\[k\]\[1\];/GP_W(d + 4) = 0;/'
+neg "registers together: the last one" 's/if (!(p >> k >> 1)) break;/if (!(p >> k >> 2)) break;/'
 neg "its top byte" 's/| r << 8 | hi >> 24;/| r << 8;/'
 neg "registers with effects" 's/^            all = 1;$//'
 neg "TEX2, which writes a part of TEX0" 's/if (r - 0x16 < 2) gp_gs_off();//'
@@ -105,6 +107,14 @@ static void gs_prim(uint32_t v) { abort(); }
   if (!p && rand() % 2) gs_pvr_reg(lo, hi, r); else gs_pvr_regs(lo, 8u << 24 | hi << 16 | p << 8 | r); const int ch = memcmp(&g0, &g1, sizeof g0) != 0;
   bad += memcmp(&g1, &gs, sizeof g1) || d0 != dirty || l0 != pt_lock || (ch && !closed && !gif_left); }
  printf("gs_pvr_regs: %d of 2000000 differ\\n", bad);
+ /* gs_pvr_regset against the single writes, in the same order */
+ static const uint8_t at[0x50] = GP_REG_AT; uint8_t reg[GP_REGS + 1]; reg[GP_REGS] = 0x1B; for (int r = 0; r < 0x50; r++) if (at[r]) reg[at[r] - 1] = r; int bs = 0, nc = 0;
+ for (int i = 0; i < 1000000; i++) { uint32_t p = 0, w[44], n = 0; for (int m = 1 + rand() % 6; m; m--) p |= 1u << rand() % (GP_REGS + 1);
+  __typeof__(gs) g0 = gs, g1; static uint64_t w0[32], w1[32]; memcpy(w0, gw_was, sizeof w0); if (rand() % 4 == 0) dirty = rand() % 2; pt_lock = rand() % 8 == 0; gif_left = rand() % 16 == 0; const uint32_t d = dirty; const int l = pt_lock;
+  for (int k = 0; k <= GP_REGS; k++) if (p >> k & 1) { const uint32_t lo = rand() % 3 & (reg[k] == 0x1A ? 1 : 3), hi = reg[k] == 0x1A || reg[k] == 0x1B || rand() % 3 ? 0 : 1 + rand() % 2; w[n++] = lo; w[n++] = hi; gs_write_ad(reg[k], (uint64_t)hi << 32 | lo); }
+  g1 = gs; memcpy(w1, gw_was, sizeof w1); const uint32_t d0 = dirty; const int l0 = pt_lock; gs = g0; dirty = d; pt_lock = l; memcpy(gw_was, w0, sizeof w0); closed = 0; gs_pvr_regset(p, w);
+  const int ch = memcmp(&g0, &g1, sizeof g0) != 0; nc += ch; bs += memcmp(&g1, &gs, sizeof g1) || memcmp(w1, gw_was, sizeof w1) || d0 != dirty || l0 != pt_lock || (!gif_left && ch != closed); }
+ printf("gs_pvr_regset: %d of 1000000 differ (%d changed something)\\n", bs, nc); bad += bs;
  /* gw_set: a word's bit is set exactly while it differs from its value at the last build; a lock that ends, or anything else, asks for a build whatever comes */
  static const uint8_t D[] = { 0x06, 0x14, 0x42, 0x47, 0x4E, 0x4F, 0x1A, 0x1B, 0x18, 0x40 }; int wrong = 0, back = 0; uint64_t bl[32]; uint32_t all = 0; dirty = 0; pt_lock = 0; gif_left = 0; memcpy(bl, &gs, sizeof bl);
  for (int i = 0; i < 2000000; i++) { if (rand() % 6 == 0) { dirty = 0; all = 0; pt_lock = rand() % 5 == 0; memcpy(bl, &gs, sizeof bl); } if (rand() % 40 == 0) { dirty = 1; all = 1; }

@@ -337,6 +337,7 @@ typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
 #define GS_REC_CODE 0x08u          /* second VIFcode of a register record, 0x08-0x0A: dc_gspacket.c gp_regs */
 void gs_pvr_regs(uint32_t lo, uint32_t rec);
 void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r);
+void gs_pvr_regset(uint32_t p, const uint32_t *w);
 void gs_pvr_kept(uint32_t sum, uint32_t which);
 static inline __attribute__((always_inline)) void gs_rec(uint32_t t0, uint32_t v, uint32_t c1) {
 #ifndef DC_NOSTATS
@@ -390,6 +391,12 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
         tex_list((const uint32_t *)dma_ptr(next), tag[3] & 0xFFFF);
         return next + qwc * 16;
     }
+    if (tag[3] >> 24 == GP_REGS_CODE && id == 1) {
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        gs_pvr_regset(tag[3] & 0xFFFFFF, (const uint32_t *)dma_ptr(next));
+        return next + qwc * 16;
+    }
     vif1_tag(tag);
     switch (id) {
     case 0: dma_data(1, addr, qwc); cs->done = 1; return tadr;                       /* refe */
@@ -434,14 +441,14 @@ static __attribute__((noinline)) void tex_list(const uint32_t *pic, uint32_t n) 
 /* The game's VIF1 chains (TTE), in the normal state (no DIRECT owed, no payload pending, VU1 set up).  Nearly all of its tags are of these forms, taken as vif1_tag + dma_data +
  * vif1_data take them:
  *  - ref / refs / cnt, count-only + DIRECT / DIRECTHL n = QWC > 0: the packet to the GIF in place;
- *  - ref: a register record (GS_REC_CODE), constants (GP_CONST_CODE), a material (UNPACK V4-32 of its data);
+ *  - cnt: registers (GP_REGS_CODE); ref: one of them (GS_REC_CODE), constants (GP_CONST_CODE), a material (UNPACK V4-32 of its data);
  *  - ref / refs / cnt, two count-only codes or a program start (GP_CALL_CODE): the packet to VU1, mostly a mesh;
  *  - call without data: a texture's upload, taken whole; cnt: a model's list of them (GP_TEX_CODE).
  * They are read by rows: row_read looks at up to ROW tags in one go, row_run draws them.  Tag by tag, every consumer (a mesh, a state) threw the reader's code out of the
  * instruction cache: 40 % of 1.1-2.2 ms an update in the bosses (cache model, c23ks).  Nothing changes a chain while it runs, so reading ahead sees the same tags.
  * Everything else, a tag with its IRQ bit set too, ends a row and goes through tag1_slow.  Same consumer calls, state and HW counters as the generic walk (tests/vu1/sd.mk walkeq). */
 #define ROW 12
-enum { R_GIF, R_REC, R_CONST, R_VU, R_MAT, R_UPL, R_TEX };
+enum { R_GIF, R_REC, R_CONST, R_VU, R_MAT, R_UPL, R_TEX, R_SET };
 typedef struct { const uint32_t *tag; uint32_t w; } row_t;                            /* w: the data's address | R_x */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
@@ -463,7 +470,7 @@ static __attribute__((noinline)) uint32_t row_read(uint32_t *const at, row_t *e)
             if (__builtin_expect(!qwc || ((c1 ^ qwc) & 0xFFFF), 0)) break;
             op = R_GIF;
         } else if (vif1_count_only(m1) || m1 == GP_CALL_CODE) op = R_VU;
-        else if (m1 == GP_TEX_CODE) { if (id != 1) break; op = R_TEX; }
+        else if (m1 - GP_TEX_CODE < 2) { if (id != 1) break; op = R_TEX + (m1 - GP_TEX_CODE); }
         else if (id != 3) break;
         else if (m1 - GS_REC_CODE < 3) op = R_REC;
         else if (m1 == GP_CONST_CODE) op = R_CONST;
@@ -491,6 +498,9 @@ static __attribute__((noinline)) uint32_t row_run(const row_t *e, const uint32_t
         } else if (op == R_REC) {                                                     /* QWC is no length */
             DC_STAT(st.vif[c1 >> 24]++);
             gs_rec(t0, tag[1], c1);
+        } else if (op == R_SET) {
+            DC_STAT(st.bytes[1] += qwc * 16);
+            gs_pvr_regset(c1 & 0xFFFFFF, w);
         } else if (op == R_CONST) {
             DC_STAT(st.bytes[1] += qwc * 16);
             vu_const(c1, w);

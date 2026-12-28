@@ -177,6 +177,13 @@ static int run_all(void) {
             else if (id == 3 && !q && !c1 && c0) ;                    /* the waiting code alone */
             else if (id == 5) printf("call %08x\n", a);
             else if (c1 >> 24 == GP_TEX_CODE) { const uint32_t n = c1 & 0xFFFF; if (id != 1 || a || n < 2 || q != (n + 3) / 4) return 1; nr++; for (uint32_t i = 0; i < n; i++) printf("call %08x\n", W(t + 16 + 4 * i)); t += 16 * q; }
+            else if (c1 >> 24 == GP_REGS_CODE) {                      /* registers together, by place */
+                static const uint8_t at[0x50] = GP_REG_AT; uint32_t v = t + 16, n = 0;
+                if (id != 1 || a || c1 >> 22 & 3) return 1;
+                nr++;
+                for (uint32_t k = 0; k <= GP_REGS; k++) if (c1 >> k & 1) { uint32_t r = 0x1B; for (uint32_t x = 0; x < 0x50; x++) if (at[x] == k + 1) r = x;
+                    if (!memchr(ok, r, sizeof ok)) return 1; ad(r, (uint64_t)W(v + 4) << 32 | W(v)); v += 8; n++; }
+                if (n < 2 || q != (n + 1) / 2) return 1; t += 16 * q; }
             else if (c1 >> 24 == 0x51) { if ((c1 & 0xFFFF) != q) return 1; packet(a, q); }
             else if (c1 >> 24 == GP_CONST_CODE) {                     /* constants: as the packet with STCYCL and UNPACK in front */
                 nk++;
