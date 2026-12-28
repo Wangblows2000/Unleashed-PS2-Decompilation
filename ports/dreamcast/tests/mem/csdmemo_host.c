@@ -180,7 +180,7 @@ static int map_test(long iters) {
     tree[MT - 2] = CA_VA + 0x80000u; memset(S(tree[MT - 2]), 0, 16);  /* in the CSD arena: memoised */
     /* GetSceneByKey keys: constant name pointers (the HUD's .rodata names), a second copy of every name at other
      * pointers, and in-place rewrites of a key (same pointer, other bytes: must miss) */
-    const uint32_t kp0 = 0x01D00000u, kp1 = 0x01D10000u;
+    const uint32_t kp0 = 0x00820000u, kp1 = 0x01D10000u;   /* the first ones in the game's data (found by pointer), the others by their text */
     for (int v = 0; v < 120; v++) { strcpy(S(kp0 + v * 64), S(names + v * 64)); strcpy(S(kp1 + v * 64), S(names + v * 64)); }
     for (uint32_t i = 0; i < 1024; i++) {
         uint32_t o = 0x01B00000u + i * 0xC0;
@@ -267,6 +267,13 @@ static int map_test(long iters) {
     dc_csdmemo_report();
     printf("csdmemo_host scene map: %ld bounds (%ld not end), %u walks, %s (%ld mismatches)\n", q, found, mreals,
            fails ? "FAIL" : "PASS", fails);
+    {   /* eight names one after the other in one buffer: the second round finds them all */
+        const uint32_t tr = tree[0], kb = 0x01D18000u; uint32_t h = 0;
+        if (!W(tr)) bst_insert(tr, names);
+        mm_flush();
+        for (int z = 0; z < 2; z++) { h = ps.hits; for (int v = 0; v < 8; v++) { uint32_t ref; strcpy(S(kb), S(names + v * 64)); pk_look(tr - 0x10, kb, &ref); } }
+        if (ps.hits - h != 8) { printf("SCENE FAIL names in one buffer: %u of 8 found again\n", ps.hits - h); gfails++; }
+    }
     printf("csdmemo_host scene key: %ld GetSceneByKey (%u original, %ld arena hits), %s (%ld mismatches)\n", gq, greals,
            arena_hits, gfails || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq ? "FAIL" : "PASS", gfails);
     printf("csdmemo_host scene questions: %ld, %s (%ld mismatches)\n", qq, qfails ? "FAIL" : "PASS", qfails);

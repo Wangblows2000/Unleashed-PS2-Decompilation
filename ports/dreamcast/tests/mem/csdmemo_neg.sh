@@ -23,3 +23,4 @@ neg "frees: a layout keeps the bsearch entries" 's/for (uint32_t s = 0; s < IX_S
 neg "frees: a tree put out keeps its entries" 's/^    if (o) tr_drop(o);$/    (void)o;/'
 neg "frees: a freed tree keeps its entries" 's/^    if (s >= IX_T0) { tr_drop(a); return; }/    if (s >= IX_T0) return;/'
 neg "scene key last word not compared" 's/ \&\& !((a\[i\] ^ b\[i\]) \& x->last)//'
+neg "scene key of a text buffer kept by its pointer" 's/if (key - CSDM_LIT >= CSDM_LITN) for/if (0) for/'
