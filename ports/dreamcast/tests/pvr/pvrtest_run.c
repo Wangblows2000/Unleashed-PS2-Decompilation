@@ -178,10 +178,15 @@ static void camera(vmc_t *v, uint32_t i, uint32_t how) {
 #ifdef RUN_REC
 static uint32_t nrec, nrec2, nold, nlit, nlitd, nlits;      /* nlit: lit ones behind an init call (new constants); nlitd: of these drawn, nlits: in the same program as the mesh before */
 static uint32_t nxtra;                                      /* extra ones of vmc_light.py taken */
+static uint32_t ncall;
 static int rec(const uint32_t *w, uint32_t n, int anew_) {
     static uint32_t lastp; const uint32_t c0 = ta_cnt[0] + ta_cnt[1] + ta_cnt[2];
     static unsigned vc[0x80], ub, mb; uint32_t cl = 4, wl = 4;
     if (!dc_nnmesh_is(w, n) || (dirty & ~(D_TEX | D_LOOK | D_ZB))) return 0;      /* the walk's mark: the target is the same */
+#ifdef RUN_CALL          /* the program start and the mesh as one, as the walk does it at a mark (GP_CALL_NEXTM).  RUN_CALL for the new tree alone: against a build with the start and dc_nnmesh_next */
+    if (anew_ == 2) { if (!dc_nnmesh_call(w, n, vc, &ub, &mb, &cl, &wl, 4)) return 0; ncall++; }
+    else
+#endif
     if (!dc_nnmesh_next(w, n, vc, &ub, &mb, &cl, &wl)) { nold++; return 0; }
     nrec++;
     const uint32_t same = lastp == dc_vu1_cur_prog; lastp = dc_vu1_cur_prog;
@@ -213,6 +218,9 @@ static void kick(vmc_t *v, uint32_t i) {
     if (v->cur_prog != m->s_prog) { uint32_t x; const uint32_t *l = vmc_stream(v, m->s_prog, &x); vmc_feed_vif(l, x); v->cur_prog = m->s_prog; }
     vmc_feed_vif(w, k);
     const uint32_t c[4] __attribute__((aligned(16))) = { w[k], w[k + 1], w[k + 2], 0 };
+#ifdef RUN_CALL
+    { uint32_t x; const uint32_t *const l = vmc_stream(v, m->s_mesh, &x); if (rec(l, x, 2)) return; }
+#endif
     if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
     w = vmc_stream(v, m->s_mesh, &n);
 #ifdef RUN_REC           /* as the walk does it at a marked mesh: dc_nnmesh_next first */
@@ -241,6 +249,9 @@ static void rings(vmc_t *v, uint32_t i, uint32_t j) {
         for (k = x - 3; k && !(s[k] == 0x03000000u && s[k + 1] >> 24 == 2 && s[k + 2] == 0x14000000u); k--) { }
         if (!k) return;
         const uint32_t c[4] __attribute__((aligned(16))) = { s[k], s[k + 1], s[k + 2], 0 };
+#ifdef RUN_CALL
+        if (rec(w, n, 2)) { nring++; continue; }
+#endif
         if (!dc_vu1_packet(c, 1, &cl, &wl)) printf("PVRRUN: init call refused\n");
         nring++;
 #ifdef RUN_REC
@@ -382,6 +393,7 @@ int main(int argc, char **argv) {
     printf("PVRNEW: contexts changed on the short way %lu\n", (unsigned long)run_flips);
 #endif
 #ifdef RUN_REC
+    printf("PVRNEW: start and mesh as one %lu\n", (unsigned long)ncall);
     printf("PVRNEW: extra lit ones by dc_nnmesh_next %lu\n", (unsigned long)nxtra);
     printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu; lit behind an init call %lu, drawn %lu, program of the mesh taken before %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold, (unsigned long)nlit, (unsigned long)nlitd, (unsigned long)nlits);
 #endif

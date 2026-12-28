@@ -507,18 +507,15 @@ static __attribute__((noinline)) uint32_t row_run(const row_t *e, const uint32_t
         } else if (op == R_VU) {
             DC_STAT(st.vif[c1 >> 24]++; st.bytes[1] += qwc * 16);
             if (c1 >> 24 == GP_CALL_CODE) {                                           /* a program start, mostly in its mesh's tag, or a mask */
-                if (c1 & (GP_CALL_NEXT | GP_CALL_NEXTM)) {                            /* a mesh like the one before but for its texture (no start needed) or its matrix (behind the start) */
-                    if (c1 & GP_CALL_NEXTM) vu_call(c1);
-                    if (qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_next(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)) continue;
-                    if (c1 & GP_CALL_NEXTM) goto called;
-                }
-                if (!(c1 & 1) && qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_call(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)) {
+                if ((c1 & GP_CALL_NEXT) && qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_next(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl))
+                    continue;                                                         /* a mesh like the one before but for its texture: no start needed */
+                if (!(c1 & 1) && qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_call(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl, c1 & GP_CALL_NEXTM)) {
                     DC_STAT(st.vif[3]++; st.vif[2]++; st.vif[0x14]++);                /* both in one piece; the call's codes as vu_call counts them */
                     continue;
                 }
                 vu_call(c1);
+                if ((c1 & GP_CALL_NEXTM) && qwc && dc_nnmesh_is(w, qwc * 4) && dc_nnmesh_next(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)) continue;
             }
-called:
             if (!qwc) continue;
             if (dc_nnmesh_is(w, qwc * 4)) {                                           /* a native mesh packet: all of it, as vif1_packet does in this state */
                 dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);

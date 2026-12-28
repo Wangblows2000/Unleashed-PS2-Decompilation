@@ -66,7 +66,7 @@ static inline __attribute__((always_inline)) int dc_nnmesh_is(   /* asked for ev
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                        uint32_t *cl, uint32_t *wl);
 /* dc_vu1_call(0), then that; 0: nothing done, both are to be called */
-uint32_t dc_nnmesh_call(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl);
+uint32_t dc_nnmesh_call(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl, uint32_t rec);
 /* A mesh behind one of the same program and target: since then only texture registers were written (no init call: this stands for it too), or constants and then the init call.
  * 1: done, the state is dc_nnmesh_run's behind that call; 0: nothing drawn: that call (again) and dc_nnmesh_run */
 uint32_t dc_nnmesh_next(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl);
