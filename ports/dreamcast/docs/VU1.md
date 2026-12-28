@@ -1262,12 +1262,34 @@ The four suggested cuts, against the kernels:
   beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
 - Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
   replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface. Store queues into the RAM
-  pool (2026-12-14, not done): with the MMU on, the SQ target is KOS's wired UTLB entry (`sq_lock`: SQ mutex +
-  `mmu_set_sq_addr` per lock, shared with pvr_prim / pvr_txr_load / spu_memload_sq), and pool lines left in the
-  operand cache by the parser's movca.l path would need OCBI first (a stale dirty line written back later
-  overwrites the SQ data). On flycast (no cache model) that is ~7 instructions per entry more than movca.l; the
-  hardware gain (no allocation / eviction in the 16 KiB operand cache, no write-back before the TA DMA) needs a
-  private wired SQ window for the pool and a measurement on real hardware.
+  pool: "Strip entries through the store queues" below.
+
+### Strip entries through the store queues (design of 2026-12-28, nothing written)
+**Why.** The strip loops write their 32-byte entries with MOVCA.L into `ta_pool` (128 KiB). Each entry takes a line of the direct mapped operand cache from other data and is written back later. Replay of the
+c25 data traces (eight windows, counted as `stk.c` does): pool lines are 24-44 % of all misses; without them the other data would miss 5-17 % less, about 0.7-0.9 ms an update in most scenes, 1.7 in Gaia 1
+(0x2E). That is an upper bound: it takes every access to the pool out, and only the loops below would move. Placement cannot get it: one page colour for the whole pool gives 1-3 %.
+
+**What moves.** Only loops that write whole entries in order and whose entries nobody touches again before the DMA: `dc_strip_n` / `_f` / `_h`, `dc_skin_e`, `_e1`, `_e2`, `_e3`, `_e12`, `_e13p`. Not (they read or change entries
+afterwards, so they keep MOVCA.L): lit meshes (`light()` writes the colour into finished entries), near batches, `post()` where the loop does not pack u v itself, `zdep`, a depth check on the entries (skin_two's first batch), headers, chunk ends (`d[-8]`, `eols`: the end of a strip must be in the first word before the entry leaves).
+An entry: OCBI of its cached line, eight words to `sq | (address & 0xFFFE0)`, PREF. The two queues take turns by address bit 5.
+
+**Address.** The MMU is on, so PREF to 0xE0000000.. goes through the UTLB. KOS wires slots 62 / 63 (0xE0000000, 0xE0100000) and `mmu_set_sq_addr` turns them to each user's target. The pool gets its own
+wired slot 61: 0xE0200000 -> the pool's megabyte, 1 MiB page, never turned again. `MMUCR.URB` goes down by one, in the start code (dc_vmem's flush keeps every slot from URB on; its refills get one slot less).
+The link check must refuse a pool that crosses a megabyte. Stores into the queues need no translation; a missing entry shows as a TLB exception at the PREF, not as wrong data.
+
+**Lock.** There is one pair of queues and no thread switch saves it. Users: TA bursts and list ends, `pvr_txr_load`, `sq_cpy`, `spu_memload_sq` (sound thread), all inside `sq_lock` (dc_sqmmu.c). A switch between an entry's
+first word and its PREF mixes two users' data. So the run of loops holds KOS's `sq_mutex` (try-lock once a run of batches, no `mmu_set_sq_addr`); if it is taken, the MOVCA.L loop runs instead: never wait. To check first:
+no interrupt handler writes the queues (dc_dma.c takes the lock in `dc_dma_sq`'s callers; the DMA end's handler must not burst), and the wait it causes the sound thread (a run is under 0.1 ms).
+Before the lock is given back both queues must have left: a dummy store to each queue waits for that.
+
+**Stale lines.** (1) A dirty line of the pool in the cache (a cancelled run, a header, a chunk used by the MOVCA.L loops before) is written back later over the queue's data: a wrong triangle once in a while, on the console only. The OCBI before each
+entry removes it; it may drop only a line whose 32 bytes this loop writes whole. (2) A clean line left by the flush before the last DMA (OCBWB keeps it) gives old data to whoever reads the entry through the cache: the same OCBI. (3) The flush before the DMA stays as it is
+(OCBWB of a line that is not there costs a cycle or two and does nothing); its cost can go later, chunk by chunk.
+
+**Proof.** The emulator has queues and MMU but no cache: it shows wrong addresses, wrong order and a missing lock, never a stale line. Host: each loop against its MOVCA.L twin on `tests/sh4/sh4run.c`, which needs the queues, and a cache with
+dirty lines so that a copy without the OCBI FAILs. Console, a test build: (a) every 16th run is made again by the MOVCA.L loop into a buffer beside the pool and compared with the RAM read through P2 just before the DMA starts; differences by kind on the screen: whole entry old (stale line),
+halves mixed (lock), entry elsewhere (TLB, bit 5); (b) the same with the sound thread streaming and textures loading by store queue all the time, 10 minutes; (c) planted faults (no OCBI, no lock) must be counted, or the test proves nothing; (d) then the bench, both loops in turn on one disc.
+Way back: one constant that makes the try-lock fail.
 
 Exact cuts:
 1. UNPACK mesh entry (dc_vu1.c `dc_vu1_vifcode`, "UNPACK fast path" above): 448 -> 294 ns/v. What is left is the copy
