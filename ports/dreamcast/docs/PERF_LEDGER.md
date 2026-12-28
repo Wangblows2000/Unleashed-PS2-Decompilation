@@ -1584,6 +1584,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   depth step still to apply. On Lancer's c25 trace 57 of 125 batches an update ended there. `late_tr` and `run_ended` are called only when the state's own list has ended, their first question (Lancer: 117 and 131 calls an update that did nothing).
   Estimate -0.2..-0.3 ms where a list ends early, less elsewhere; not traced.
 - hw-stopen, second patch (1ebdde84a, `build_state`'s short way for the other GS context, `geo.same`): taken out of hw-c26 again. `run_eq.sh` 41cdcc5f9 against 3f10c51b5 with two-layer meshes and culling: 5 of 48 frames differ; cause open.
+- hw-stopen2: it is back with the remembered headers (`lh`) dropped at a change of context, as `state_full` does. That was the whole difference: without it a layer's
+  header could be left out as the list's last one, so lists were cut elsewhere. `run_eq.sh` on the same corpora against 41cdcc5f9: 48 frames, 2,596 lines, 0 differ.
+  Estimate -0.3 ms in Gaia 1 and Moray (63 to 76 `state_full` calls an update on c25), not traced. Whether leaving the header out is right too: open.
 ## hw-dgn (2026-12-28): Egg Dragoon (0x57) split. NOT run in the game yet, gain estimated
 - c23b, two windows, cache model x 1.14: 68.5 / 71.3 ms without the checks. Against five other bosses of the same disc its own part was the effect models through the VU1 kernels (~3.5), the pointer bound
   (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
