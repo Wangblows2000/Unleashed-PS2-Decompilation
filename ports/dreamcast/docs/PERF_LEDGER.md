@@ -1517,3 +1517,6 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Estimate, from instructions and misses in that trace: -0.3..-0.5 ms late in 0x42, -0.15..-0.3 elsewhere.
 - Host: tests/pvr/upl_view.c sends rows: results equal to the byte with and without them (-DONE=1); tests/asm_c/gp_rec.sh: the chain with the record does what the call tags do.
   upl_view.c ends with "FAIL table size" for some seeds, in hw-c25's own form of the test too (2 of 18 runs of 40,000 steps); with -DCALM=1 one seed in three ends with a wrong texture, the same with single packets: open.
+
+## hw-nep (2026-12-28): effect models as native mesh packets. NOT run in the game yet, gain estimated
+- Egg Dragoon (0x57, c23ks, cache model, 5 updates): 28 lit and 12 unlit batches an update ran from VIF codes, about 2.5 ms; their addresses in the data trace lead to `efct_mdl_eggboss_barrier*` in `ef_boss_common_ps2.nep`. Estimate: -1.5 to -2 ms there, less wherever effects draw models.
