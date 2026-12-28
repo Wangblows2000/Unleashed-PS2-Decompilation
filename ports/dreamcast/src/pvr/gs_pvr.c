@@ -2256,7 +2256,7 @@ static void masks_put(scn_t *s, const uint32_t *e, uint32_t n) {
 }
 static void batch_flush(int pool);
 static void pool_short(uint32_t need, int all);
-static void late_tr(void), late_end(void), late_off(void), strm_flush(void);
+static void late_tr(void), late_end(void), strm_flush(void);
 static int late_ok(void), rs_late;
 static __attribute__((noinline)) void strm_order(void);
 /* rs_n: depth steps in the streamed scene (strm_order); rs_z: what they make of the current state's depths: every writer of vertices multiplies by it */
@@ -2662,7 +2662,8 @@ static __attribute__((noinline)) void never_state(const uint32_t te, const uint6
            (unsigned long)(fr & 0x1FF), (unsigned long)(fr >> 24 & 0x3F), (unsigned long)(fr >> 32), (unsigned long)(zb >> 32 & 1), (unsigned long)(pa & 0x7FF));
 }
 static inline __attribute__((always_inline)) void cur_new(void) { gs_pvr_hot.kl = NULL; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0; }
-static __attribute__((noinline)) void state_off(void) { cur.ok = 0; cur_new(); }   /* not drawn */
+static void late_off(void);
+static __attribute__((noinline)) void state_off(void) { if (__builtin_expect(cur.late, 0)) late_off(); cur.ok = 0; cur_new(); }   /* not drawn */
 /* a state not in kt, or none of its kind: V its upload's view (NULL: no texture, a target's, or gk), e: where it goes, with key K (NULL: nowhere) */
 static __attribute__((noinline)) void state_make(tgt_t *const T, const view_t *const V, const int gk, const int si, const unsigned tex_lv, kst_t *const e, const uint32_t *const K) {
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
@@ -2827,6 +2828,7 @@ static inline __attribute__((always_inline)) void state_again(const kst_t *const
  * CT16 texels / CLUTs: level of the converted alpha (bit 15 -> 255, else 0; TEXA is not applied by this
  * backend), i.e. what the PVR draws and PT-tests: the promotion keeps the PT output exactly. */
 static __attribute__((noinline)) void state_key(const view_t *const V, const uint32_t kb) {
+    if (__builtin_expect(cur.late, 0)) late_off();
     const int c = cur.ctx;
     const uint32_t cont = (uint32_t)gs.prmodecont, pa = (uint32_t)(cont ? gs.prim : gs.prmode);      /* PRMODECONT: 0 or 1 (gs_write) */
     const __typeof__(gs.c[0]) *g = &gs.c[c]; HIDE(g);
@@ -2872,6 +2874,7 @@ static inline __attribute__((always_inline)) int geo_zmsk(const uint64_t zb) {
 }
 /* everything looked at; ch: dirty */
 static __attribute__((noinline)) void state_full(const uint32_t ch) {
+    if (__builtin_expect(cur.late, 0)) late_off();
     const uint32_t pa = (uint32_t)(gs.prmodecont ? gs.prim : gs.prmode);
     /* with PRMODECONT 0 the attributes are PRMODE's, CTXT among them: a two-layer material's second layer (NN 0x800) has registers of its own */
     const int c = cur.ctx = (pa >> 9) & 1, tme = (pa >> 4) & 1;
@@ -2920,7 +2923,9 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC, wrap modes and filter
  * (the LOD words of TEX1 and the clamp rectangles differ from one material to the next, nobody asks for them) and the order bits are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked (one that late_tr moved to another list comes back first: late_off).
  * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok).  The other context too
- * (the second layer of a two-layer material, NN 0x800), if its FRAME, SCISSOR and XYOFFSET were found to be the target's since one of them was written (geo.same). */
+ * (the second layer of a two-layer material, NN 0x800), if its FRAME, SCISSOR and XYOFFSET were found to be the target's since one of them was written (geo.same).
+ * A state that late_tr has moved to the translucent list stays there while only the texture changes (every draw behind the list's end asked for both moves); state_off, state_key and
+ * state_full put it back first. */
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = gs_pvr_hot.kl;
@@ -2930,7 +2935,7 @@ static void build_state(void) {
         L->e = e; L->serial = cur.serial; L->h[0] = h0; L->h[1] = h1; L->h[2] = h2; L->h[3] = h3;
     }
     dirty = 0; cur.serial = ++serial_ctr;
-    if (__builtin_expect(cur.late, 0)) late_off();
+    if (__builtin_expect(cur.late, 0) && (ch & (D_LOOK | D_ZB))) late_off();
     if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_WRAP | D_LOOK | D_ZB)) | gs_pvr_hot.odd, 0)) goto full;
     int c = cur.ctx;
     uint32_t zb = ch & D_ZB;
