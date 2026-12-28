@@ -131,8 +131,8 @@ static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint3
         for (int j = 0; j < 2; j++) {
             const uint32_t *pp = f == 1 ? fl : fp; sd = sg;
             H.h.fmt = j ? h.fmt | DC_NM1_BOX : h.fmt; kl = l0; kh = h0; anew(at0); v->tpc = f == 0 ? 24 : f == 1 ? 34 : 36; S.r->fam = F; S.r->wok = 0; LK.base = NULL;
-            cc[j] = f ? strip_run(v, F, &H.h, pk, nt, &pp, top, 0) : plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0);
-            for (uint32_t m = 1; m && cc[j] < nt; cc[j] += m) m = strip_run(v, F, &H.h, pk + cc[j], nt - cc[j], &pp, top, 0);     /* (a batch taken whole has more entries than a trimmed one: the run's room ends earlier, the next run has the rest) */
+            cc[j] = f ? strip_run(v, F, &H.h, pk, nt, &pp, top, 0, NULL) : plain_go(&H.h, gs_pvr_vu_run(0x1C, &S, 0), &pp, 0);
+            for (uint32_t m = 1; m && cc[j] < nt; cc[j] += m) m = strip_run(v, F, &H.h, pk + cc[j], nt - cc[j], &pp, top, 0, NULL);     /* (a batch taken whole has more entries than a trimmed one: the run's room ends earlier, the next run has the rest) */
             const uint32_t e = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3); n[j] = seen(pool, at0, e, &w[j]);
             memset(pool + 8 * at0, 0xA5, 32 * (e - at0));
         }
@@ -219,7 +219,7 @@ int main(int argc, char **argv) {
                 }
                 {   /* batch by batch, a call each: none is looked at (near_look asks for an open run), so near_batch has all those near the eye: the same triangles, word for word */
                     H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; kl = l1; kh = h1; anew(at0); v.tpc = 36; pp = rec; S.r->fam = F2; S.r->wok = 0;
-                    uint32_t cc = 0, w1, w2; while (cc < nt && strip_run(&v, F2, &H.h, pk + cc, 1, &pp, top, cc)) cc++;
+                    uint32_t cc = 0, w1, w2; while (cc < nt && strip_run(&v, F2, &H.h, pk + cc, 1, &pp, top, cc, NULL)) cc++;
                     const uint32_t ee = ta_cnt[0] + ((uint32_t)(k->d - ta_wp[0]) >> 3), n1 = seen(pool, at0, ee, &w1), n2 = seen(pool3, at0, er, &w2);
                     if (eye && cc == cr) teye += n1;
                     if (cc == cr && (n1 != n2 || w1 != w2)) if (tbad++ < 6) printf("FAR_EQ case %d: second layer batch by batch: %lu triangles, in one call %lu\n", c, (unsigned long)n1, (unsigned long)n2);
