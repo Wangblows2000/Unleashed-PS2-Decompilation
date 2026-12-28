@@ -44,6 +44,7 @@ static __attribute__((noinline)) int quad_cut(qcut_t *q, const uint32_t *in, con
         v->s = p[8]; v->t = p[9]; v->fog = clampf(lo < v->w ? fg[0] + fg[4] / v->w : nfog);
         for (int j = 0; j < 4; j++) v->c[j] = (float)(int32_t)((const uint32_t *)p)[4 + j];
     }
+    for (int k = 0, i = 0; k < 5; k++, i = 0) { while (i < 4 && !(cut_d(&c[i], k, A, B, lo) > 0.0f)) i++; if (i == 4) return 0; }   /* wholly outside: no cut to find it out */
     for (int h = 0; h < 2; h++) {
         qv_t *o = q->v + all;
         int n = 3;
@@ -128,7 +129,7 @@ static __attribute__((noinline)) int quad_one(dc_vu1_t *v, const uint32_t *in, c
     int nv = 4;
     const float *p = (const float *)in + 8;
     if (!((lo > 1.0e-6f) & (hi > lo))) { dc_quad_stats.other++; return 0; }
-    uint32_t far = 0, back = 0;
+    uint32_t far = 0, back = 0, side = 15;                       /* far: a corner beyond the window; side: an edge that all are beyond */
     for (int i = 0; i < 4; i++, p += 12) {
         const float w = ((M[3] * p[0] + M[7] * p[1]) + M[11] * p[2]) + M[15];
         if (!(w < hi)) { dc_quad_stats.near++; return 0; }
@@ -137,9 +138,10 @@ static __attribute__((noinline)) int quad_one(dc_vu1_t *v, const uint32_t *in, c
         const float c0 = ((M[0] * p[0] + M[4] * p[1]) + M[8] * p[2]) + M[12], c1 = ((M[1] * p[0] + M[5] * p[1]) + M[9] * p[2]) + M[13];
         q[i] = r;
         x[i] = c0 * A[0] * r + B[0]; y[i] = c1 * A[1] * r + B[1];
-        far |= (uint32_t)!((x[i] > 8.0f) & (x[i] < 4088.0f) & (y[i] > 8.0f) & (y[i] < 4088.0f));   /* (the clipper's window: beyond it the library cuts) */
+        const uint32_t o = (uint32_t)!(x[i] > 8.0f) | (uint32_t)!(x[i] < 4088.0f) << 1 | (uint32_t)!(y[i] > 8.0f) << 2 | (uint32_t)!(y[i] < 4088.0f) << 3;   /* (the clipper's window: beyond it the library cuts) */
+        far |= o; side &= o;
     }
-    if (back == 4) { dc_quad_stats.out++; goto done; }
+    if ((back == 4) | ((back == 0) & (side != 0))) { dc_quad_stats.out++; goto done; }
     if (__builtin_expect(far | back, 0)) {
         nv = quad_cut(&cut, in, M, A, B, lo, g[2], &f24[3], m[220].f[3]);
         if (!nv) { dc_quad_stats.out++; goto done; }
