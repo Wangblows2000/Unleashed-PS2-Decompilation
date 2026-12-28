@@ -236,7 +236,12 @@ int main(int c, char **v) {
         for (int i = 0; i < n; i++) dc_quads_one(mw, i, q1 + 88 * i);
         material(r, cull); const uint32_t mn = seen(D, run(q, n, 4, D, S2)); mdrawn += dc_quad_stats.drawn - dr4;
         material(r, cull); const uint32_t sn = seen(E, run(q1, n, 1, E, S3));
-        if (mn != sn || memcmp(D, E, 32 * mn) || memcmp(S2, S3, sizeof S2)) { if (mbad++ < 5) { printf("round %d kind %d cull %d n %d: one packet a node: entries %u %u, state %d\n", r, kind, cull, n, sn, mn, memcmp(S2, S3, sizeof S2));
+        int em = mn != sn || memcmp(S2, S3, sizeof S2);
+        for (uint32_t i = 0; !em && i < 8 * mn; i++) {                                       /* u v: summed in another order */
+            if ((i & 7) != 4 && (i & 7) != 5) em = D[i] != E[i];
+            else { const float x = ((float *)E)[i], y = ((float *)D)[i], d = fabsf(x - y); if (d > du) du = d; em = !(d <= 2e-6f * (1 + fabsf(x))); }
+        }
+        if (em) { if (mbad++ < 5) { printf("round %d kind %d cull %d n %d: one packet a node: entries %u %u, state %d\n", r, kind, cull, n, sn, mn, memcmp(S2, S3, sizeof S2));
             for (int i = 0; i < 64; i++) if (S2[i] != S3[i]) printf("  S %d %08x %08x\n", i, S3[i], S2[i]); } }
         for (uint32_t i = 0; !es && i < 8 * b; i++) { float y; memcpy(&y, &B[i], 4); y *= 1.0f + 8.0f / 32768.0f; es = (i & 7) == 3 ? memcmp(&C[i], &y, 4) : C[i] != B[i]; }
         if (es && stepbad++ < 3) printf("round %d: entries %u %u behind the steps differ\n", r, b, c);

@@ -255,13 +255,38 @@ void dc_quads_one(const uint32_t *w, uint32_t i, uint32_t *o) {
 /* quads i.. of the packet; the number of the first one that is left to the kernels (the packet's count: none).  As dc_quad_draw: the program's init noted.
  * A quad that has to be cut, or a group whose depth range is refused, goes through quad_one. */
 enum { GROUP = 15 };                                              /* 60 entries: inside ROOM */
+/* a quad's matrix in the matrix unit; a corner through it: x, y and w (z is asked for two corners of a group only) */
+#if defined(__sh__)
+static inline void qm_load(const float *m) {   /* 16 byte aligned */
+    __asm__ __volatile__("fschg\n\tfmov.d @%0+,xd0\n\tfmov.d @%0+,xd2\n\tfmov.d @%0+,xd4\n\tfmov.d @%0+,xd6\n\tfmov.d @%0+,xd8\n\tfmov.d @%0+,xd10\n\t"
+                         "fmov.d @%0+,xd12\n\tfmov.d @%0+,xd14\n\tfschg" : "+r"(m) : "m"(*(const float (*)[16])m));
+}
+static inline float qm_put(const float *p, float *cx, float *cy) {
+    register float x __asm__("fr0") = p[0], y __asm__("fr1") = p[1], z __asm__("fr2") = p[2], w __asm__("fr3") = 1.0f;
+    __asm__ __volatile__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+    *cx = x; *cy = y;
+    return w;
+}
+static inline void line_first(uint32_t *o, uint32_t v) {   /* all 8 words of the line are written: it need not be read */
+    register uint32_t a __asm__("r0") = v;
+    __asm__ __volatile__("movca.l %1,@%2" : "=m"(*o) : "z"(a), "r"(o));
+}
+#else
+static const float *qm;
+static inline void qm_load(const float *m) { qm = m; }
+static inline float qm_put(const float *p, float *cx, float *cy) {
+    *cx = ((qm[0] * p[0] + qm[4] * p[1]) + qm[8] * p[2]) + qm[12]; *cy = ((qm[1] * p[0] + qm[5] * p[1]) + qm[9] * p[2]) + qm[13];
+    return ((qm[3] * p[0] + qm[7] * p[1]) + qm[11] * p[2]) + qm[15];
+}
+static inline void line_first(uint32_t *o, uint32_t v) { *o = v; }
+#endif
 uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
     DC_TP_SYNC();
     static const uint32_t rt[4] = { 0x8004u, 0x30024000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x30024000u, 0x412u, 0 };
     const uint32_t n = w[1];
     const dc_vq_t *const m = v->mem;
     const float *const A = m[730].f, *const B = m[731].f, *const f24 = m[218].f, *const f25 = m[219].f, *const g = m[506].f;
-    const float lo = g[3], hi = m[507].f[3], side = g[2];
+    const float lo = g[3], hi = m[507].f[3], side = g[2], ax = A[0], ay = A[1], bx = B[0], by = B[1];
     if (!(m[220].u[0] & m[221].u[0] & 0xFFFF) || A[3] != 1.0f || !dc_vu1_ta_on || !((lo > 1.0e-6f) & (hi > lo))) return i;
     const float *const c = (const float *)w + 4, *const uv = c + 12;
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -284,20 +309,20 @@ uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
         const int win = gs_pvr_vu_window(rt, r);
         for (; j < n && cnt < GROUP; j++) {
             const uint32_t *const e = w + DC_QUADS_HEAD + DC_QUADS_EACH * j;
-            const float *const M = (const float *)e, *p = c;
+            const float *p = c;
             float *const X = x + 4 * cnt, *const Y = y + 4 * cnt, *const Q = q + 4 * cnt;
             uint32_t bad = 0;
             __builtin_prefetch(e + DC_QUADS_EACH); __builtin_prefetch(e + DC_QUADS_EACH + 8);
+            qm_load((const float *)e);
             for (int a = 0; a < 4; a++, p += 3) {
-                const float z = ((M[3] * p[0] + M[7] * p[1]) + M[11] * p[2]) + M[15], t = 1.0f / z;
-                const float c0 = ((M[0] * p[0] + M[4] * p[1]) + M[8] * p[2]) + M[12], c1 = ((M[1] * p[0] + M[5] * p[1]) + M[9] * p[2]) + M[13];
-                const float xx = c0 * A[0] * t + B[0], yy = c1 * A[1] * t + B[1];
+                float c0, c1;
+                const float z = qm_put(p, &c0, &c1), t = 1.0f / z, xx = c0 * ax * t + bx, yy = c1 * ay * t + by;
                 Q[a] = t; X[a] = xx; Y[a] = yy;
-                bad |= (uint32_t)!((lo < z) & (z < hi) & (xx > 8.0f) & (xx < 4088.0f) & (yy > 8.0f) & (yy < 4088.0f));
+                bad |= (uint32_t)!(lo < z) | (uint32_t)!(z < hi) | (uint32_t)!(__builtin_fabsf(xx - 2048.0f) < 2040.0f) | (uint32_t)!(__builtin_fabsf(yy - 2048.0f) < 2040.0f);   /* 8 .. 4088 */
             }
             const float c2 = ((X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0])) * -side, c3 = ((X[2] - X[1]) * (Y[3] - Y[1]) - (X[3] - X[1]) * (Y[2] - Y[1])) * side;
             if (bad | (uint32_t)(c2 >= __FLT_MIN__) | (uint32_t)(c3 >= __FLT_MIN__)) { alone = 1; break; }
-            if (win) {                                            /* beyond one edge, the depth fit left alone: not drawn */
+            if (win && ((X[0] < r[0]) | (X[0] > r[1]) | (Y[0] < r[2]) | (Y[0] > r[3]))) {   /* beyond one edge, the depth fit left alone: not drawn */
                 uint32_t o = 15;
                 for (int a = 0; a < 4; a++) o &= (uint32_t)(X[a] < r[0]) | (uint32_t)(X[a] > r[1]) << 1 | (uint32_t)(Y[a] < r[2]) << 2 | (uint32_t)(Y[a] > r[3]) << 3;
                 for (int a = 0; a < 4; a++) o &= -(uint32_t)((Q[a] > r[4]) & (Q[a] < r[5]));
@@ -325,8 +350,13 @@ uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
                 if (st) gs_pvr_vu_cancel();
                 for (; i < j; i++) { dc_quads_one(w, i, o); if (!quad_one(v, o + 28, (const float *)o + 4)) return i; }
             } else {
+                /* (copies: what is written into the entries could be any of them, for all the compiler knows) */
                 const uint8_t *const c8 = k->c8, *const al = k->alut;
+                const uint32_t fm = k->fogmask, near = k->qlo >= 1.0f / TA_FAR_W;
+                const float kx = k->kx, ky = k->ky, ox = k->ofx, oy = k->ofy, fa = f24[3], fb = f25[3], du = f25[0] * k->ua, dv = f25[1] * k->va;
+                float us[4], vs[4];
                 uint32_t t = 0;
+                for (int h = 0; h < 4; h++) { us[h] = (uv[h] * f25[0] + f24[0]) * k->ua + k->ub; vs[h] = (uv[4 + h] * f25[1] + f24[1]) * k->va + k->vb; }
                 for (uint32_t b = 0; b < cnt; b++) {
                     uint32_t e[32] __attribute__((aligned(32)));
                     const int over = k->d + 32 > k->dend;
@@ -334,17 +364,17 @@ uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
                     const float *const X = x + 4 * b, *const Y = y + 4 * b, *const Q = q + 4 * b, *const d = (const float *)of[b] + 17;
                     const uint32_t rgba = of[b][16], a = al[rgba >> 24];
                     const uint32_t col = a << 24 | k->rgbor | (uint32_t)c8[rgba & 255] << 16 | (uint32_t)c8[rgba >> 8 & 255] << 8 | c8[rgba >> 16 & 255];
-                    uint32_t near = 0;
+                    const float d0 = d[0] * du, d1 = d[1] * dv;
                     for (int h = 0; h < 4; h++) {
-                        float *const f = (float *)(o + 8 * h);
-                        const float fog = clampf(f24[3] + f25[3] * Q[h]);
-                        o[8 * h] = h == 3 ? EOL : VTX;
-                        f[1] = ((float)(int32_t)(X[h] * 16.0f) - k->ofx) * k->kx; f[2] = ((float)(int32_t)(Y[h] * 16.0f) - k->ofy) * k->ky;
-                        f[3] = Q[h];
-                        f[4] = ((d[0] + uv[h]) * f25[0] + f24[0]) * k->ua + k->ub; f[5] = ((uv[4 + h] + d[1]) * f25[1] + f24[1]) * k->va + k->vb;
-                        o[8 * h + 6] = col;
-                        o[8 * h + 7] = (255u - (uint32_t)(int32_t)fog) << 24 & k->fogmask;
-                        near |= (uint32_t)(Q[h] >= 1.0f / TA_FAR_W);
+                        uint32_t *const w8 = o + 8 * h;
+                        float *const f = (float *)w8;
+                        const float qa = Q[h];
+                        line_first(w8, h == 3 ? EOL : VTX);
+                        f[1] = ((float)(int32_t)(X[h] * 16.0f) - ox) * kx; f[2] = ((float)(int32_t)(Y[h] * 16.0f) - oy) * ky;
+                        f[3] = qa;
+                        f[4] = us[h] + d0; f[5] = vs[h] + d1;
+                        w8[6] = col;
+                        w8[7] = fm ? (255u - (uint32_t)(int32_t)clampf(fa + fb * qa)) << 24 & fm : 0;
                     }
                     if (over) {
                         t = (uint32_t)(k->dend - k->d);
@@ -352,7 +382,7 @@ uint32_t dc_quads_draw(dc_vu1_t *v, const uint32_t *w, uint32_t i) {
                         memcpy(k->d, e + t, 4 * (32 - t)); k->d += 32 - t;
                     } else k->d += 32;
                     *k->less += 160 - (4 * k->vs + 12);
-                    if (!near) ta_far(k->less, k->d, 4, ~(a - 1u) >> 31);
+                    if (!near && !((Q[0] >= 1.0f / TA_FAR_W) | (Q[1] >= 1.0f / TA_FAR_W) | (Q[2] >= 1.0f / TA_FAR_W) | (Q[3] >= 1.0f / TA_FAR_W))) ta_far(k->less, k->d, 4, ~(a - 1u) >> 31);
                 }
                 k->last = k->d - 8; k->pre = 3; k->nput += nv; k->ntri += 2 * cnt;
                 {
