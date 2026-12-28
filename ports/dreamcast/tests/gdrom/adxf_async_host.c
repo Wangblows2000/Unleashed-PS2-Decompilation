@@ -56,6 +56,7 @@ int dc_disc_read_lba(uint32_t lba, uint32_t n, void *b) { dc_disc_req r; memset(
 int dc_disc_read(const dc_disc_file *f, uint32_t s, uint32_t n, void *b) { return dc_disc_read_lba(f->lba + s, n, b); }
 int dc_disc_open(const char *p, dc_disc_file *o) { (void)p; o->lba = BASE; o->size = disc_n; return 0; }
 int dc_disc_read_on(uint32_t l, uint32_t n, void *b, int s) { (void)l; (void)n; (void)b; (void)s; return 1; }
+void dc_disc_hold(int on) { (void)on; }
 /* ---- memory: no ANON pool ---- */
 volatile uint32_t dc_vm_ahead_asked, dc_vm_ahead_stop; int dc_vm_ahead_pause(void) { return 1; }
 void *dc_vm_anon_carve(uint32_t n) { (void)n; return NULL; } int dc_vm_anon_uncarve(void *p) { (void)p; return 0; }

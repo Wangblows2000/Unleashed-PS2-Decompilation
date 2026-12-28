@@ -610,6 +610,7 @@ th-vmu:
 th-gdrom:
 	$(MAKE) -f tests/gdrom/Makefile host
 	sh tests/gdrom/ovlstream_host.sh
+	sh tests/gdrom/dischold_host.sh
 # the M1V decoder check needs a real converted movie (MOVIES=1 conversion); MOVIES=0-only trees print SKIP
 th-movie:
 	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \

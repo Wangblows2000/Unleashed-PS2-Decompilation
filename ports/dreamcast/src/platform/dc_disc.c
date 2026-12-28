@@ -323,6 +323,16 @@ static volatile int g_phase;
 static volatile uint32_t g_cur_lba, g_cur_n;
 static dc_disc_req *volatile g_cur;
 static int g_run;                           /* a request is with the reader (g_q) */
+static int g_hold;                          /* dc_disc_hold calls that are on (g_q) */
+static dc_disc_req *q_take(void) {          /* the first request that may run now, out of the queue; g_q held */
+    dc_disc_req *p = 0, *r = g_head;
+    while (r && r->ahead && g_hold) { p = r; r = r->next; }
+    if (!r) return 0;
+    if (p) p->next = r->next; else g_head = r->next;
+    if (g_tail == r) g_tail = p;
+    r->next = 0; g_run = 1;
+    return r;
+}
 
 static void *reader(void *arg) {
     (void)arg;
@@ -332,8 +342,7 @@ static void *reader(void *arg) {
         g_phase = 0;
         if (sem_wait_timed(&g_qsem, 250) < 0) { io_tick(timer_ms_gettime64()); continue; }   /* idle: burst end, [io] */
         mutex_lock(&g_q);
-        r = g_head;
-        if (r) { g_head = r->next; if (!g_head) g_tail = 0; r->next = 0; g_run = 1; }
+        r = q_take();
         mutex_unlock(&g_q);
         if (!r) continue;
         g_cur = r; g_cur_lba = r->lba; g_cur_n = r->nsct; g_phase = 2; g_opt = r->opt;
@@ -406,12 +415,23 @@ int dc_disc_submit(dc_disc_req *r, int front) {
     if (dc_vm_disc_asked) dc_vm_disc_asked();
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
-    r->next = 0;
-    if (front) { r->next = g_head; g_head = r; if (!g_tail) g_tail = r; }
+    r->next = 0; r->ahead = front < 0;
+    if (front > 0) { r->next = g_head; g_head = r; if (!g_tail) g_tail = r; }
     else { if (g_tail) g_tail->next = r; else g_head = r; g_tail = r; }
     mutex_unlock(&g_q);
     sem_signal(&g_qsem);
     return 0;
+}
+
+void dc_disc_hold(int on) {
+    unsigned n = 0;
+    if (!g_reader) start_reader();
+    if (!g_reader) return;
+    mutex_lock(&g_q);
+    g_hold += on ? 1 : -1;
+    if (!g_hold) for (const dc_disc_req *r = g_head; r; r = r->next) n += r->ahead;
+    mutex_unlock(&g_q);
+    while (n--) sem_signal(&g_qsem);        /* the reader may have passed them over: once more for each (it takes nothing from an empty queue) */
 }
 
 static int pending(const dc_disc_req *r) {
@@ -470,7 +490,7 @@ int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
     memset(&r, 0, sizeof r);
     r.lba = lba; r.nsct = nsct; r.buf = buf; r.opt = 1;
     mutex_lock(&g_q);
-    if (g_head || g_run || (!seek && g_at != lba)) { mutex_unlock(&g_q); return 1; }
+    if (g_head || g_run || g_hold || (!seek && g_at != lba)) { mutex_unlock(&g_q); return 1; }
     r.state = DC_DISC_REQ_QUEUED;
     g_head = g_tail = &r;
     mutex_unlock(&g_q);
@@ -480,7 +500,7 @@ int dc_disc_read_on(uint32_t lba, uint32_t nsct, void *buf, int seek) {
 
 int dc_disc_idle(void) {
     mutex_lock(&g_q);
-    const int idle = !g_head && !g_run;
+    const int idle = !g_head && !g_run && !g_hold;
     mutex_unlock(&g_q);
     return idle;
 }

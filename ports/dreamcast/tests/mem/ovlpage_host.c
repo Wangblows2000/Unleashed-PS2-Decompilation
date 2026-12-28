@@ -11,6 +11,7 @@
 #define DC_VM_FRAME 65536u
 typedef struct { uint32_t lba, size; } dc_disc_file;
 typedef struct { uint32_t lba, nsct; void *buf; int opt; } dc_disc_req;
+#define DC_DISC_AHEAD (-1)
 #include "ovlhdr_body.inc"
 static struct { dc_ovl_hdr h; dc_disc_file f; volatile int on; } res[2];
 static dc_disc_req last;
