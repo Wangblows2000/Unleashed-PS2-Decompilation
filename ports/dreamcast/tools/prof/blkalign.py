@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """src/mem/blocks.txt carried over to changed functions, translated ones too, by comparing machine code.
 
-usage: blkalign.py OLD.elf NEW.elf PREFIX [PREFIX...] [--share 0.25] [--keep FILE] [--check] [-o src/mem/blocks.txt]
+usage: blkalign.py OLD.elf NEW.elf PREFIX [PREFIX...] [--share 0.25] [--keep FILE] [--check] [--add] [-o src/mem/blocks.txt]
 OLD.elf: the program that was traced (PREFIX.trc, tools/prof/cachesim); NEW.elf: any later link whose list named the function, with that line or another (its blocks are in .debug_blk).
 A function of NEW without a valid line (blkmiss.py) is laid beside the one of the same name in OLD, registers and distances left out, what is over a second time (blocks OLD's own list
 had moved): a block of NEW gets the share of the calls that ran the matching instructions, and counts as run where more than half of it is new.
-Functions that ran often and have no line get an open one (name 0 0 0: GCC's order), so that the next link has their blocks.
+Functions that ran often and have no line, hot ones of text_order.txt and new ones get an open line (name 0 0 0: GCC's order), so that the next link has their blocks.
+--add: traces of other scenes (bosses) to a list that has the stages: a function with a valid line keeps it, and the blocks that run here join: often if often in either, few if they
+ran in either.  A block of NEW that OLD does not have adds nothing.
 --keep: OLD's counts, kept for the next call.  --check: takes the functions that did not change and those whose line is known, and prints how often the comparison says the same as the list.
 Only the layout depends on it: a wrong guess costs time, never correctness."""
 import argparse, bisect, collections, difflib, os, pickle, struct, sys
@@ -80,7 +82,7 @@ class Code:
         return out
 
 
-def carry(old, new, fo, ran, w):
+def carry(old, new, fo, ran, w, fresh=1.0):
     """{block of NEW's function w: share of the calls that ran it}, part of its instructions that OLD's function at fo has"""
     a = old.tokens(fo, [(0, 0)]); b = new.tokens(w[0], w[3]); c = [None] * len(b); calls, at = ran
     x, y = list(range(len(a))), list(range(len(b)))
@@ -94,13 +96,13 @@ def carry(old, new, fo, ran, w):
     by = collections.defaultdict(list); share = {}
     for (_, k, _), v in zip(b, c): by[k].append(v)
     for k in by:
-        s = sorted(v for v in by[k] if v is not None); share[k] = 1.0 if len(s) * 2 < len(by[k]) else s[len(s) // 2]
+        s = sorted(v for v in by[k] if v is not None); share[k] = fresh if len(s) * 2 < len(by[k]) else s[len(s) // 2]
     return share, sum(v is not None for v in c) / max(len(c), 1)
 
 
 def main():
     ap = argparse.ArgumentParser(usage=__doc__); ap.add_argument('old'); ap.add_argument('new'); ap.add_argument('runs', nargs='+'); ap.add_argument('--share', type=float, default=0.25)
-    ap.add_argument('--keep'); ap.add_argument('--check', action='store_true'); ap.add_argument('-o', default=os.path.join(blocks.PORT, 'src/mem/blocks.txt')); o = ap.parse_args()
+    ap.add_argument('--keep'); ap.add_argument('--check', action='store_true'); ap.add_argument('--add', action='store_true'); ap.add_argument('-o', default=os.path.join(blocks.PORT, 'src/mem/blocks.txt')); o = ap.parse_args()
     if o.keep and os.path.exists(o.keep): ran = pickle.load(open(o.keep, 'rb'))
     else:
         ran = counts(o.old, o.runs)
@@ -111,11 +113,11 @@ def main():
     for name, ws in sorted(new.rec.items()):
         os_ = old.at.get(name, [])
         ok = [h for h in have[name] for w in ws if (w[2], w[1]) == h[:2]]
-        if o.check != bool(ok): continue
+        if o.check != bool(ok) and not o.add: continue
         if len(ws) != 1 or len(os_) != 1: stat['several of the name, or none in OLD'] += 1; continue
         w, v = ws[0], os_[0]
         if ran.get(v, (0,))[0] < 4: stat['did not run'] += 1; continue
-        share, known = carry(old, new, v, ran[v], w); part.append(known)
+        share, known = carry(old, new, v, ran[v], w, 0.0 if ok and o.add else 1.0); part.append(known)
         m1 = sum(1 << b for b, s in share.items() if b < w[2] and s > 0); m2 = sum(1 << b for b, s in share.items() if b < w[2] and 0 < s < o.share)
         if o.check:
             end = [x for x, _ in w[3][1:]] + [new.size[w[0]]]
@@ -123,17 +125,32 @@ def main():
                 cl = lambda p, q: 'few' if q >> b & 1 else 'often' if p >> b & 1 else 'never'
                 err[('same size, ' if old.size[v] == new.size[w[0]] else 'other size, ') + cl(*ok[0][2:]) + ' -> ' + cl(m1, m2)] += y - x
             continue
+        if ok and o.add:
+            if known < 0.6 or len(set(ok)) != 1: stat['line stays: too little in common'] += 1; continue
+            a1, a2 = ok[0][2:]; any_ = a1 | m1; few = any_ & ~(a1 & ~a2) & ~(m1 & ~m2); end = [x for x, _ in w[3][1:]] + [new.size[w[0]]]
+            if (any_, few) == (a1, a2): stat['line stays as it is'] += 1; continue
+            for (x, b), y in zip(w[3], end):
+                n = ran[v][0] * share.get(b, 0) * (y - x)
+                if any_ >> b & 1 and not a1 >> b & 1: err['bytes that joined, ' + ('few' if few >> b & 1 else 'often')] += y - x; err['bytes run in them'] += int(n)
+                elif a2 >> b & 1 and not few >> b & 1: err['bytes from few to often'] += y - x; err['bytes run in them'] += int(n)
+            stat['blocks joined'] += 1; put[name] = '%s %d %08x %x' % (name, w[2], w[1], any_) + (' %x' % few if few else ''); continue
         if known < 0.4: stat['too little in common'] += 1; continue
         stat['carried over'] += 1; stat['blocks'] += len(share); stat['never ran'] += sum(s == 0 for s in share.values())
         put[name] = '%s %d %08x %x' % (name, w[2], w[1], m1) + (' %x' % m2 if m2 else '')
     print('blkalign:', dict(stat), '| instructions found again: %.0f %%' % (100 * sum(part) / max(len(part), 1)))
+    if o.add: print('blkalign: added:', dict(err), '| bytes run in all:', sum(2 * c for f, (n, d) in ran.items() for c in d.values()))
     if o.check:
         for k, v in sorted(err.items()): print('  %-32s %8d bytes' % (k, v))
         return
     # functions without a line that ran often and have a part that never ran: open ones, so that the next link gives their blocks
     more = ['%s 0 0 0' % n for n, v in sorted(old.at.items()) if n not in have and len(v) == 1 and n in new.at and '.' not in n
             and ran.get(v[0], (0,))[0] >= 100 and old.size[v[0]] - 2 * len(ran[v[0]][1]) >= 64]
-    print('blkalign: %d functions that ran often are new on the list: open, their layout comes with the next list' % len(more)); lines += more
+    print('blkalign: %d functions that ran often are new on the list: open, their layout comes with the next list' % len(more)); lines += more; have.update({l.split()[0]: [] for l in more})
+    # and those the traces cannot know: hot by the text order, or in NEW's hot part and not in OLD
+    hot = {'_' + l.split()[0].lstrip('+').split(':')[-1] for l in open(os.path.join(blocks.PORT, 'src/gametext/text_order.txt')) if l.strip() and l[0] != '#'}
+    lo, z = new.img[0][0], len(new.img[0][1])
+    more = ['%s 0 0 0' % n for n, v in sorted(new.at.items()) if n not in have and max(new.size[a] for a in v) >= 96 and (n in hot or n not in old.at and lo <= v[0] < lo + z)]
+    print('blkalign: %d hot or new functions without a trace: open' % len(more)); lines += more
     out = sorted([l for l in lines if l.split()[0] not in put] + list(put.values()))
     with open(o.o, 'w') as f: f.write(blocks.HEAD + '\n'.join(out) + '\n')
     print('blkalign: %d lines -> %s' % (len(out), o.o))

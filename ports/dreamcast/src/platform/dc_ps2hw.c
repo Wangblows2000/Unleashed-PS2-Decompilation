@@ -359,6 +359,7 @@ static inline __attribute__((always_inline)) void vu_const(uint32_t c1, const ui
     DC_STAT(st.vif[1]++; st.vif[0x60]++; st.vif_bytes_unpack += (c1 >> 16 & 0xFF) * 16);
     if (__builtin_expect(!dc_vu1_const(c1, w, &s->cl, &s->wl), 0)) vu_const_codes(c1, w);
 }
+static void tex_list(const uint32_t *pic, uint32_t n);
 /* One tag of a VIF1 TTE chain outside dma_chain1's fast case: its two VIFcodes (vif1_tag), its data and the next tag
  * address, as the generic walk takes the tag; cs->done where that walk stops (refe, ret on an empty stack, end; tadr
  * then stays at the tag). Out of line: the fast loop keeps a small frame. */
@@ -383,6 +384,12 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
         vu_const(tag[3], (const uint32_t *)dma_ptr(addr));
         return next;
     }
+    if (tag[3] >> 24 == GP_TEX_CODE && id == 1) {        /* a texture list likewise */
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif1_tag(t);
+        tex_list((const uint32_t *)dma_ptr(next), tag[3] & 0xFFFF);
+        return next + qwc * 16;
+    }
     vif1_tag(tag);
     switch (id) {
     case 0: dma_data(1, addr, qwc); cs->done = 1; return tadr;                       /* refe */
@@ -394,11 +401,41 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
     default: dma_data(1, next, qwc); cs->done = 1; return tadr;                      /* end */
     }
 }
+#ifndef DC_NOSTATS
+/* n upload packets taken whole, counted as their tags: a call; k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
+static void up_count(const uint32_t *pic, uint32_t n) {
+    while (n--) {
+        uint32_t qw = 0, k = 0;
+        for (const uint32_t *t = (const uint32_t *)dma_ptr(*pic++); t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) { qw += t[0] & 0xFFFF; k += t[0] >> 28 == 3; }
+        st.tags += 2 * k + 2; st.tag_id[5]++; st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++;
+        st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k; st.bytes[1] += qw * 16; st.direct_qw += qw;
+    }
+}
+#endif
+/* A model's textures (dc_gspacket.h GP_TEX_CODE), as n call tags with two NOPs: what gs_pvr_upl_run does not take goes tag by tag up to its ret */
+static __attribute__((noinline)) void tex_list(const uint32_t *pic, uint32_t n) {
+    const vif_state_t *const s = &vifs[1];
+    while (n) {
+        const uint32_t k = s->direct | s->need ? 0 : gs_pvr_upl_run(pic, n);
+        DC_STAT(up_count(pic, k); st.vif[0] += 2 * k);
+        pic += k; n -= k;
+        if (!n) return;
+        dma_cs_t cs = { { 0, 0 }, 0, 0 };
+        uint32_t at = *pic++, guard = 65536; n--;
+        DC_STAT(st.tags++; st.tag_id[5]++; st.vif[0] += 2);
+        while (!cs.done && --guard) {
+            const uint32_t *const t = (const uint32_t *)dma_ptr(at);
+            DC_STAT(st.tags++; st.tag_id[(t[0] >> 28) & 7]++);
+            at = tag1_slow(t, at, &cs);
+        }
+        if (!guard) st.bad++;
+    }
+}
 /* The game's VIF1 chains (TTE), in the normal state (no DIRECT owed, no payload pending, VU1 set up). Four forms are nearly all of its tags
  * (Dragon Road, an update: 750 + 410 + 270 + 120 of 1,556), taken here as vif1_tag + dma_data + vif1_data take them, in few cache lines of code:
  *  - ref / refs / cnt, two count-only codes: the packet to VU1;
  *  - ref / refs / cnt, count-only + DIRECT / DIRECTHL n >= QWC > 0: the packet to the GIF in place, n - QWC DIRECT qwords still owed;
- *  - call without data, two count-only codes: a texture's upload, taken whole;
+ *  - call without data, two count-only codes: a texture's upload, taken whole; a model's list of them in one tag (GP_TEX_CODE);
  *  - ref, count-only + UNPACK V4-32 of its data: a material.
  * Everything else, a tag with its IRQ bit set too, goes through tag1_slow. Same consumer calls, state and HW counters as the generic walk
  * (tests/dma/vifbench: hash + HW lines; tests/vu1/sd.mk walkeq). The DIRECT tags' counters (report only) are a histogram by (ID, first code,
@@ -456,14 +493,8 @@ next:
             else {
                 if (id != 5 || qwc || !vif1_count_only(m1) || cs.asp >= 2) goto other;
                 DMA_AHEAD(tag);
-                const uint32_t *const up = (const uint32_t *)dma_ptr_v(pa), k = gs_pvr_upl_run(up);   /* taken whole (gs_pvr_run.h)? */
-                if (!k) goto other;
-                /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
-                DC_STAT(st.tags += 2 * k + 2; st.tag_id[5]++; st.vif[m0]++; st.vif[m1]++;
-                        st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
-                        uint32_t qw = 0;
-                        for (const uint32_t *t = up; t[0] >> 28 != 6; t += t[0] >> 28 == 1 ? 4 + 4 * (t[0] & 0xFFFF) : 4) qw += t[0] & 0xFFFF;
-                        st.bytes[1] += qw * 16; st.direct_qw += qw);
+                if ((int32_t)pa < 0 || !gs_pvr_upl_run(&tag[1], 1)) goto other;                    /* taken whole (gs_pvr_run.h)? */
+                DC_STAT(st.vif[m0]++; st.vif[m1]++; up_count(&tag[1], 1));
                 tadr = to;
                 NEXT();
             }
@@ -501,6 +532,14 @@ next:
         }
         if (m1 != 0) {
             if (m1 == GP_CALL_CODE) vu_call(c1);                      /* a program start, mostly in its mesh's tag, or a mask */
+            else if (m1 == GP_TEX_CODE) {
+                if (id != 1) goto other;
+                DC_STAT(st.vif[m0]++);
+                tex_list(w, c1 & 0xFFFF);
+                tadr = to;
+                if (!--guard) goto bad;
+                goto owed;
+            }
             else if (!vif1_count_only(m1)) goto other;
         }
         /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */

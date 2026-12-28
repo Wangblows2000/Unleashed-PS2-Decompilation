@@ -93,23 +93,36 @@ int strips(int n, const int (*tris)[3], int lmax, int mv, int tries, uint64_t se
         for (int t = a, e, f = -1;;) { done[t] = 1; for (e = 0; e < 3; e++) if (K[t][e] && e != f) break; if (e == 3) break; f = NE[t][e]; t = N[t][e]; } }
     free(done); free(N); free(NE); free(K); free(deg); return ns;
 }
-/* Triangles of one plane that cover each other have the same depth there: the later one is seen.  n triangles of three positions -> level: 0, or one more than the highest of the earlier
- * triangles that share area with it on its plane (either side up).  Drawn level by level, each such pair keeps its order.  -> levels */
-int layers(int n, const float (*P)[9], int *level) {
-    double (*Q)[4] = malloc(sizeof *Q * (size_t)n); int top = 0;
+typedef const float (*tri_t)[9];
+static double (*planes(int n, tri_t P))[4] {                      /* each triangle's unit normal and distance */
+    double (*Q)[4] = malloc(sizeof *Q * (size_t)n);
     for (int i = 0; i < n; i++) { const float *p = P[i]; double u[3], v[3], *q = Q[i], l = 0; for (int k = 0; k < 3; k++) { u[k] = (double)p[3 + k] - p[k]; v[k] = (double)p[6 + k] - p[k]; }
         for (int k = 0; k < 3; k++) { const int a = (k + 1) % 3, b = (k + 2) % 3; q[k] = u[a] * v[b] - u[b] * v[a]; l += q[k] * q[k]; }
-        l = l > 1e-18 ? 1 / __builtin_sqrt(l) : 0; q[3] = 0; for (int k = 0; k < 3; k++) { q[k] *= l; q[3] += q[k] * p[k]; } level[i] = 0; }
-    for (int j = 1; j < n; j++) for (int i = 0; i < j; i++) {
-        const double *a = Q[i], *b = Q[j]; const float *p = P[i], *q = P[j]; const double c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sg = c < 0 ? -1 : 1; double d = a[3] - sg * b[3];
-        if (level[i] < level[j] || c * sg < 1 - 1e-5 || d > 0.02 || d < -0.02) continue;
-        int m = 0, no = 0; for (int k = 1; k < 3; k++) if (a[k] * a[k] > a[m] * a[m]) m = k;
-        const int x = (m + 1) % 3, y = (m + 2) % 3;
-        for (int s = 0; s < 6 && !no; s++) {                      /* an edge with all of one on its one side and all of the other on the other: no area shared */
-            const float *t = s < 3 ? p : q; const int e = 3 * (s % 3), f = 3 * ((s + 1) % 3); const double ex = (double)t[e + y] - t[f + y], ey = (double)t[f + x] - t[e + x], l = __builtin_sqrt(ex * ex + ey * ey);
-            double lo[2] = { 1e30, 1e30 }, hi[2] = { -1e30, -1e30 };
-            for (int k = 0; k < 6; k++) { const float *r = (k < 3 ? p : q) + 3 * (k % 3); const double h = ((double)r[x] - t[e + x]) * ex + ((double)r[y] - t[e + y]) * ey; if (h < lo[k / 3]) lo[k / 3] = h; if (h > hi[k / 3]) hi[k / 3] = h; }
-            no = hi[0] <= lo[1] + 1e-3 * l || hi[1] <= lo[0] + 1e-3 * l; }
-        if (!no) { level[j] = level[i] + 1; if (level[j] > top) top = level[j]; } }
+        l = l > 1e-18 ? 1 / __builtin_sqrt(l) : 0; q[3] = 0; for (int k = 0; k < 3; k++) { q[k] *= l; q[3] += q[k] * p[k]; } }
+    return Q;
+}
+static int cover(const double *a, const double *b, const float *p, const float *q) {   /* triangles p and q lie on one plane (either side up) and share area there */
+    const double c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sg = c < 0 ? -1 : 1, d = a[3] - sg * b[3];
+    if (c * sg < 1 - 1e-5 || d > 0.02 || d < -0.02) return 0;
+    int m = 0, no = 0; for (int k = 1; k < 3; k++) if (a[k] * a[k] > a[m] * a[m]) m = k;
+    const int x = (m + 1) % 3, y = (m + 2) % 3;
+    for (int s = 0; s < 6 && !no; s++) {                          /* an edge with all of one on its one side and all of the other on the other: no area shared */
+        const float *t = s < 3 ? p : q; const int e = 3 * (s % 3), f = 3 * ((s + 1) % 3); const double ex = (double)t[e + y] - t[f + y], ey = (double)t[f + x] - t[e + x], l = __builtin_sqrt(ex * ex + ey * ey);
+        double lo[2] = { 1e30, 1e30 }, hi[2] = { -1e30, -1e30 };
+        for (int k = 0; k < 6; k++) { const float *r = (k < 3 ? p : q) + 3 * (k % 3); const double h = ((double)r[x] - t[e + x]) * ex + ((double)r[y] - t[e + y]) * ey; if (h < lo[k / 3]) lo[k / 3] = h; if (h > hi[k / 3]) hi[k / 3] = h; }
+        no = hi[0] <= lo[1] + 1e-3 * l || hi[1] <= lo[0] + 1e-3 * l; }
+    return !no;
+}
+/* Triangles of one plane that cover each other have the same depth there: the later one is seen.  n triangles of three positions -> level: 0, or one more than the highest of the earlier
+ * triangles that share area with it on its plane.  Drawn level by level, each such pair keeps its order.  -> levels */
+int layers(int n, tri_t P, int *level) {
+    double (*Q)[4] = planes(n, P); int top = 0;
+    for (int j = 0; j < n; j++) { level[j] = 0; for (int i = 0; i < j; i++) if (level[i] >= level[j] && cover(Q[i], Q[j], P[i], P[j])) { level[j] = level[i] + 1; if (level[j] > top) top = level[j]; } }
     free(Q); return n ? top + 1 : 0;
+}
+/* the same between the ns meshes the triangles belong to (set, ascending): m[i * ns + j] = 1: i has a triangle that covers one of j, i < j */
+void before(int n, tri_t P, const int *set, int ns, unsigned char *m) {
+    double (*Q)[4] = planes(n, P);
+    for (int j = 0; j < n; j++) for (int i = 0; i < j && set[i] < set[j]; i++) { unsigned char *const x = &m[set[i] * ns + set[j]]; if (!*x) *x = (unsigned char)cover(Q[i], Q[j], P[i], P[j]); }
+    free(Q);
 }

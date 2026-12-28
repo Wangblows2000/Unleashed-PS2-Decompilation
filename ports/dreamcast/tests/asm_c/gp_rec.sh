@@ -69,6 +69,8 @@ neg "the marks of a shadow set" 's/ GP_W(s + 12) = 0;$/ ;/; s/GP_W(s + 8) = 0; /
 neg "a program start taken for a mask" 's/return gp_call(g, 9, 0);/return gp_call(g, 9, 1);/'
 neg "a mesh without its program start" 's/GP_W(s + 4), 1, GP_CALL_CODE << 24 | next);/GP_W(s + 4), 1, 0);/'
 neg "a waiting code sent once for start and mesh" 's/if (__builtin_expect(!v || v == 0x11000000u, 1)) {/{/'
+neg "a waiting code at a texture list" 's/GP_W(t + 8) = v; GP_W(t + 0xC) = GP_TEX_CODE/GP_W(t + 8) = 0; GP_W(t + 0xC) = GP_TEX_CODE/'
+neg "a texture list in another order" 's/GP_W(t + 4 \* i) = pic\[i\] + 0x20/GP_W(t + 4 * i) = pic[n - 1 - i] + 0x20/'
 neg "another end packet" 's/ \&\& GP_W(e + 24) == 0x3F//'
 neg "the registers in a packet of the game" 's/if (dc_gp_gs_off) dc_gp_gs_off();//' $T/gf.c
 neg "constants: qwords" 's/uint32_t gp_const(\(.*\)) {/uint32_t gp_const(\1) { code += 1 << 16;/'
@@ -90,7 +92,7 @@ open(sys.argv[1] + '/r.c', 'w').write('''#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "dc_gspacket.h"
-static uint32_t dirty; static int pt_lock, closed; static struct { uint32_t left; uint8_t ri; } gif;
+static uint32_t dirty, gif_left; static int pt_lock, closed; static struct { uint8_t ri; } gif;
 #define DC_TP_SYNC() ((void)0)
 #define VU_SCLOSE1() (closed = 1)
 ''' + g + setr + '''static void gs_write(unsigned r, uint64_t v) { switch (r) { case 0x1A: SETR(gs.prmodecont, v & 1); break; case 0x1B: SETR(gs.prmode, v & 0x7FF); break; case 0x3D: gs.fogcol = v; break; default: abort(); } }

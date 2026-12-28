@@ -36,7 +36,7 @@ typedef struct {
     void (*fns[2])(const dc_strip_k_t *, const uint32_t *, uint32_t *, const uint32_t *);   /* fn without / with fog */
     const dc_rows_t *mr;                /* M is these rows' with gs_pvr.c's present scale and offset, undivided; NULL: not known */
     uint32_t wgen;                      /* counts the changes of nw, from 1 */
-    uint32_t u16;                       /* the open run's header says 16-bit texture coordinates (gs_pvr_vu_run_open) */
+    uint32_t u16;                       /* the open run's header says 16-bit texture coordinates (gs_pvr_vu_run_open); 2: no offset colour, no fog, no alpha table: dc_strip_h may write its entries */
     float um, vm;                       /* the mesh's largest |u|, |v| in its records' units; 3e38: not known, or not from its records */
     /* the rare ones */
     float yu, yv, zs, zm, za; uint32_t oq;      /* yu, yv: r->xu, xv times the texture's size */
@@ -67,6 +67,7 @@ typedef struct {
     float ua, ub, va, vb;
     uint32_t fogmask, rgbor; const uint8_t *alut; uint32_t mode;
     uint32_t list, serial, textured, avmin;
+    float rz;                           /* gs_pvr.c rs_z: the depth steps before it */
     const struct dc_nm1 *h; const dc_rows_t *K;
     uint32_t in;                        /* dc_strip.c kin: whole()'s answer for the drawn area it was kept with (K->wok) */
 } __attribute__((aligned(32))) dc_tp_t;

@@ -54,7 +54,7 @@ done
 $CXX -c -o $T/h.o tests/asm_c/test_fxlate.cpp
 P=src/platform/dc_particle.c; E=src/game/asm_c/emit_00102DC0.cpp
 build() {   # build PARTICLE EMIT OUT
-  $CXX -x c -O2 -c -o $T/p.o $1
+  $CXX -x c -O2 -Isrc/platform -c -o $T/p.o $1
   $CXX -O2 -Dfunc_00102DC0=nat_00102DC0 -c -o $T/e.o $2
   $CXX -Wl,-Ttext-segment=0x58000000 -o $3 $T/h.o $T/m_*.o $T/p.o $T/e.o -lm
 }

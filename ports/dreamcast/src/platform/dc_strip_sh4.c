@@ -3,6 +3,7 @@
  * matrix (dc_strip_xm: x y Z w).  ends: a word a batch, bit i set = its entry i ends a strip (its last one always does); 0 behind the last batch.
  * Entry: command, x / w, y / w, 1 / w, u, v, (colour & cm) | co, fog alpha.  Fog: FTRC((fa + fb / w)) saturates at both ends,
  * fa / fb scaled to the top byte less 128, so the clamp to 0..255 costs an XOR.  dc_strip_n: fogmask 0, the word 0.
+ * dc_strip_h: dc_strip_n with u v as 16-bit floats in word 4, rounded; words 5 and 7 are not written (the header has no offset colour): 21 cycles a vertex.
  * dc_lit_f / _n: the same for DC_NM1_LIT records, the colour word left to dc_skin_c.
  * 1 / w is FSRRA(w * w) (shz_invf_fsrra; w > 0 on every vertex drawn): within 2^-21, 0.0003 pixels, and no FPU operation waits for a divider.  All four
  * loops do it alike, so layers of one mesh tie in depth.
@@ -13,6 +14,10 @@
  * fills the line from memory, and is lost if the line leaves the cache in between.  The loop has read one record more than the batch has when it ends (as DC_NM1_TA / _LIT:
  * 20 / 24 bytes; any bits do no harm).  The first half round has no vertex before it: its fog word goes to entry 0, which gets its own a half later (r12: r14's first step).
  * r0 0xE0000000  r1 uv  r2 fog  r3 colour  r4 records  r5 0xF0000000  r6 ends  r8 cm  r9 x80  r10 co  r11 fogmask  r13 prefetch  fr4 fr5 uv  fr6 fr7 fa fb  fr12-fr15 ua ub va vb */
+/* uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o): n >= 1 batches' spheres (dc_nnmesh_pk_t from q on, 16 bytes each) against the near plane, for dc_strip.c
+ * keep.  c[0..3]: the plane, in lengths of the w row: v = c . (q, 1), the centre's way in front of it; cut unless v - r > c[4] r - c[6] and > 0; c[5]: the slack.
+ * o[1] = max(o[1], v + r); o[0] = min(o[0], v - r) of those not behind (v + r < c[5]); returns the vertices of those to be cut, not behind.
+ * A batch's words are fetched under the tests of the one before: one more than n is read, not used */
 #if defined(__sh__)
 /* every loop in a section of its own, with a size: so tools/prof/order_text.py can give it a fixed place in the instruction cache. In plain .text each link
  * put them elsewhere, for whole discs into the lines of the function that calls them (dc_strip.c runs) */
@@ -72,10 +77,23 @@ __asm__(
     "	ftrv	xmtrx,\\nv\n	add	#8,r4\n	fmov.s	\\b,@-\\d\n	\\end	\\next\n"
     "	fmov.s	\\a,@-\\d\n"
     ".endm\n"
-    ".macro HALF fog, lit, r:vararg\n"
-    ".if \\fog\n.if \\lit\n	HALF11 \\r\n.else\n	HALF10 \\r\n.endif\n.else\n.if \\lit\n	HALF01 \\r\n.else\n	HALF00 \\r\n.endif\n.endif\n"
+    ".macro HALFUV a, b, c, q, na, nb, nc, nq, nv, d, e, end, next\n"
+    "	add	#60,\\d\n	shlr	r6\n	mov.w	@r4+,r1\n	fadd	fr13,fr4\n"
+    "	movca.l	r0,@\\d\n	fldi1	\\nq\n	add	#16,\\d\n	fadd	fr15,fr5\n"
+    "	pref	@r13\n	flds	fr4,fpul\n	and	r8,r3\n	fmul	\\q,\\q\n"
+    "	sts	fpul,r2\n	flds	fr5,fpul\n	or	r10,r3\n	sts	fpul,r12\n"
+    "	add	#20,r13\n	mov.l	r3,@(8,\\d)\n	add	r11,r2\n	shlr16	r2\n"
+    "	lds	r1,fpul\n	add	r11,r12\n	fsrra	\\q\n	float	fpul,fr4\n"
+    "	mov.w	@r4+,r1\n	fmov.s	@r4+,\\na\n	xtrct	r2,r12\n	lds	r1,fpul\n"
+    "	fmul	\\q,\\b\n	fmov.s	@r4+,\\nb\n	float	fpul,fr5\n	fmov.s	@r4+,\\nc\n"
+    "	fmul	\\q,\\a\n	mov.l	r12,@\\d\n	fmul	fr12,fr4\n	fmul	fr14,fr5\n"
+    "	mov.l	@r4+,r3\n	fmov.s	\\q,@-\\d\n	ftrv	xmtrx,\\nv\n	fmov.s	\\b,@-\\d\n"
+    "	\\end	\\next\n	fmov.s	\\a,@-\\d\n"
     ".endm\n"
-    ".macro STRIP name, fog, lit=0\n"
+    ".macro HALF fog, lit, uv, r:vararg\n"
+    ".if \\uv\n	HALFUV \\r\n.elseif \\fog\n.if \\lit\n	HALF11 \\r\n.else\n	HALF10 \\r\n.endif\n.else\n.if \\lit\n	HALF01 \\r\n.else\n	HALF00 \\r\n.endif\n.endif\n"
+    ".endm\n"
+    ".macro STRIP name, fog, lit=0, uv=0\n"
     "	.align 5\n"
     "	.global \\name\n"
     "\\name:\n"
@@ -92,11 +110,12 @@ __asm__(
     "	ftrv	xmtrx,fv0\n"
     ".if \\lit\n	add	#88,r13\n	add	#8,r4\n.else\n	add	#84,r13\n	mov.l	@r4+,r3\n.endif\n"
     ".if \\fog\n	add	#4,r14\n	mov	#28,r12\n.else\n	add	#-28,r14\n.endif\n"
+    ".if \\uv\n	mov	#-128,r11\n	shll8	r11\n	extu.w	r11,r11\n.endif\n"
     "	.align	2\n"
-    "1:	HALF \\fog, \\lit, fr0, fr1, fr2, fr3, fr8, fr9, fr10, fr11, fv8, r7, r14, bt/s, 3f\n"
+    "1:	HALF \\fog, \\lit, \\uv, fr0, fr1, fr2, fr3, fr8, fr9, fr10, fr11, fv8, r7, r14, bt/s, 3f\n"
     "2:\n"
-    ".if \\fog\n	HALF \\fog, \\lit, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b, 1\n"
-    ".else\n	HALF \\fog, \\lit, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b\n.endif\n"
+    ".if \\fog\n	HALF \\fog, \\lit, \\uv, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b, 1\n"
+    ".else\n	HALF \\fog, \\lit, \\uv, fr8, fr9, fr10, fr11, fr0, fr1, fr2, fr3, fv0, r14, r7, bf/s, 1b\n.endif\n"
     "	mov.l	r5,@-r14\n	tst	r6,r6\n	bf/s	1b\n	add	#4,r14\n"
     "	mov.l	@r15,r1\n	mov.l	@r1+,r6\n	tst	r6,r6\n	bf/s	1b\n	mov.l	r1,@r15\n"   /* the next batch */
     "4:	add	#4,r15\n"
@@ -117,12 +136,109 @@ __asm__(
     SEC(dc_strip_n)
     "	STRIP _dc_strip_n, 0\n"
     END(dc_strip_n)
+    SEC(dc_strip_h)
+    "	STRIP _dc_strip_h, 0, 0, 1\n"
+    END(dc_strip_h)
     SEC(dc_lit_f)
     "	STRIP _dc_lit_f, 1, 1\n"
     END(dc_lit_f)
     SEC(dc_lit_n)
     "	STRIP _dc_lit_n, 0, 1\n"
     END(dc_lit_n)
+    SEC(dc_near_k)
+    "	.align 5\n"
+    "	.global _dc_near_k\n"
+    "_dc_near_k:\n"
+    "	fmov.s	fr12,@-r15\n"
+    "	mov	#-36,r0\n"
+    "	fmov.s	fr13,@-r15\n"
+    "	mov.l	@r5+,r1\n"
+    "	fmov.s	fr14,@-r15\n"
+    "	fmov.s	fr15,@-r15\n"
+    "	extu.w	r1,r2\n"
+    "	fmov.s	@r4+,fr8\n"
+    "	shlr16	r1\n"
+    "	fmov.s	@r4+,fr9\n"
+    "	lds	r2,fpul\n"
+    "	float	fpul,fr0\n"
+    "	mov.l	@r5+,r3\n"
+    "	lds	r1,fpul\n"
+    "	float	fpul,fr1\n"
+    "	fmov.s	@r4+,fr10\n"
+    "	extu.w	r3,r2\n"
+    "	fmov.s	@r4+,fr11\n"
+    "	shlr16	r3\n"
+    "	lds	r2,fpul\n"
+    "	float	fpul,fr2\n"
+    "	fmov.s	@r4+,fr15\n"
+    "	lds	r3,fpul\n"
+    "	float	fpul,fr4\n"
+    "	fmov.s	@r4+,fr12\n"
+    "	fmov.s	@r4,fr14\n"
+    "	add	#8,r5\n"
+    "	fmov.s	@r7+,fr5\n"
+    "	mov	#0,r4\n"
+    "	fmov.s	@r7,fr6\n"
+    "	fldi1	fr3\n"
+    "	.align	2\n"
+    "1:	fipr	fv8,fv0\n"
+    "	mov.l	@r5+,r1\n"
+    "	mov	r5,r2\n"
+    "	fmov	fr4,fr13\n"
+    "	add	#44,r2\n"
+    "	pref	@r2\n"
+    "	extu.w	r1,r2\n"
+    "	mov.l	@r5+,r3\n"
+    "	shlr16	r1\n"
+    "	lds	r2,fpul\n"
+    "	float	fpul,fr0\n"
+    "	fmov	fr3,fr7\n"
+    "	lds	r1,fpul\n"
+    "	extu.w	r3,r2\n"
+    "	fadd	fr13,fr7\n"
+    "	shlr16	r3\n"
+    "	float	fpul,fr1\n"
+    "	lds	r2,fpul\n"
+    "	fsub	fr13,fr3\n"
+    "	add	#8,r5\n"
+    "	float	fpul,fr2\n"
+    "	lds	r3,fpul\n"
+    "	fcmp/gt	fr6,fr7\n"
+    "	bf	2f\n"
+    "	fmov	fr7,fr6\n"
+    "2:	fmul	fr15,fr13\n"
+    "	float	fpul,fr4\n"
+    "	fcmp/gt	fr13,fr3\n"
+    "	bf	4f\n"
+    "5:	fcmp/gt	fr3,fr5\n"
+    "	bf	3f\n"
+    "	fmov	fr3,fr5\n"
+    "3:	dt	r6\n"
+    "	bf/s	1b\n"
+    "	fldi1	fr3\n"
+    "	mov	r4,r0\n"
+    "	fmov.s	fr6,@r7\n"
+    "	fmov.s	fr5,@-r7\n"
+    "	fmov.s	@r15+,fr15\n"
+    "	fmov.s	@r15+,fr14\n"
+    "	fmov.s	@r15+,fr13\n"
+    "	rts\n"
+    "	fmov.s	@r15+,fr12\n"
+    "4:	fcmp/gt	fr7,fr12\n"
+    "	bt	3b\n"
+    "	fldi0	fr7\n"
+    "	fcmp/gt	fr7,fr3\n"
+    "	bf/s	6f\n"
+    "	fsub	fr3,fr13\n"
+    "	fcmp/gt	fr13,fr14\n"
+    "	bt	5b\n"
+    "6:	mov.l	@(r0,r5),r2\n"
+    "	shlr16	r2\n"
+    "	shlr8	r2\n"
+    "	shlr2	r2\n"
+    "	bra	5b\n"
+    "	add	r2,r4\n"
+    END(dc_near_k)
     SEC(dc_strip_xm)
     "	.align 2\n"
     "	.global _dc_strip_xm\n"

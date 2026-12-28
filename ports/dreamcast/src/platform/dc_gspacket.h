@@ -15,6 +15,8 @@ extern uint32_t dc_gp_at;
  * Bit 15 (test builds): GP_SAME */
 #define GP_CONST_CODE 0x0Cu
 #define GP_CONST_SAME 0x8000u
+/* the same place of a cnt tag: a model's texture list, | n: its data are the addresses of n upload packets, what n call tags without data say (func_00528A10) */
+#define GP_TEX_CODE 0x0Du
 /* GS registers a chain keeps the last value of (dc_gspacket.c gp_gs) and test builds compare (gs_pvr.c gs_pvr_kept) */
 #define GP_REGS 21
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \

@@ -482,7 +482,9 @@ static inline __attribute__((always_inline)) uint32_t lz_compress_t(const uint8_
         if (ip >= chk) {   /* every nw/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
             uint32_t i = (uint32_t)(ip - w), out = (uint32_t)((uint8_t *)lp - dst) + (uint32_t)(ce - cp) + (uint32_t)((const uint8_t *)ip - (const uint8_t *)anc);
             if (i && out * nw > cap * i + (cap * nw >> 2)) { dc_lz_why = 2; dc_lz_est = (uint16_t)((uint64_t)out * nw / i >> 10); return 0; }
-            if (dc_lz_yield && (yq += nw / 16) >= 1024u) { yq = 0; if (dc_lz_yield()) { dc_lz_aborted = 1; return 0; } }
+            int (*const yf)(void) = *(int (*volatile *)(void))&dc_lz_yield;   /* read once: the evictor clears it when done, maybe between a look and
+                                                                                 * a call of another thread's compress (dc_vmem.c ad_work) */
+            if (yf && (yq += nw / 16) >= 1024u) { yq = 0; if (yf()) { dc_lz_aborted = 1; return 0; } }
             chk = ip + nw / 16;
             lim = chk < send ? chk : send;   /* a match found before send ends by last */
         }

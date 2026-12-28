@@ -153,7 +153,7 @@ static void draw_distance(void) {
 }
 /* small objects (no original), an own model of the rule in double: enemy / gimmick classes in mode 4; the owner's sphere (all its models of
  * the last picture) at its nearest one, 3 pixels, never within 116 units, back in at 1 / 1.2; whole or not at all; the ring list keeps its order */
-extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; void dc_nncull_classes_new(void); u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
+extern "C" { extern u32 dc_nncull_own, dc_nncull_pic, dc_nncull_small; f32 dc_nncull_part(void); void dc_nncull_classes_new(void); u32 __wrap_func_005339B0(u32, u32, u32, u32, u32, u32, u32);
 static u32 rl[600], rn, rcalls; u32 __real_func_005339B0(u32, u32 l, u32 st, u32 a3, u32, u32 n, u32) { rcalls++; rn = n; if (st || a3 != 0x105) rn = ~0u; for (u32 i = 0; i < n; i++) rl[i] = M32(l + 4 * i); return 7; } }
 static void small_objects(void) {
     static const char *const nm[] = { "EnmSpinner", "GimSonicSpring", "StaticGimRing", "CSonic", "BossPhoenix", "EnmDarkGaiaEye", "StaticX", "CEnm" };
@@ -182,6 +182,8 @@ static void small_objects(void) {
                 dc_nncull_own = 0; const u32 off = __wrap_func_005169E0(ob, MTX), raw = __wrap_func_005160C0(ob, MTX, (f32)r);
                 dc_nncull_own = own; const u32 set = __wrap_func_005160C0(ob, MTX, (f32)r), on = __wrap_func_005169E0(ob, MTX); dc_nncull_own = 0;
                 const int cut = cls && out; cases++;
+                dc_nncull_own = own; const f32 pt = dc_nncull_part(); dc_nncull_own = 0;   /* its parts: under 0.75 pixels in radius */
+                if (cls ? !(fabs(pt - p11 * 320.0) < 1e-2) : pt != 0.0f) if (fails++ < 10) printf("test_nncull: parts of %s mode %d: %g, p11 %g\n", nm[c], mode, (double)pt, p11);
                 if (on != (cut ? 1u : off) || set != raw) if (!tie && fails++ < 10) printf("test_nncull: small objects: %x / %x, set %x / %x, %s mode %d, part %d of %d, was at %g, limit %g, step %d\n", off, on, set, raw, nm[c], mode, q, parts, near_, in, step);
                 if (cls && off != 1) { n[cut]++; want += cut; multi += cut && parts > 1; }
                 if (cut && near_ < 1.2 * in) held++; seen += cls && fin < 116.0;

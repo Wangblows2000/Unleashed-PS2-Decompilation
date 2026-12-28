@@ -71,7 +71,7 @@ static uint32_t vumem_stub[0x10000 / 4];
 uint32_t *dc_vu_ee_ptr(uint32_t ea) { return &vumem_stub[(ea & 0xFFFF) >> 2]; }
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) { mix(0x200); mix((uint32_t)(uintptr_t)p); mix(qwc); nev++; }
 void dc_gs_pvr_report(void) {}
-uint32_t gs_pvr_upl_run(const uint32_t *q) { (void)q; return 0; }   /* no upload packets: tag by tag */
+uint32_t gs_pvr_upl_run(const uint32_t *pic, uint32_t n) { (void)pic; (void)n; return 0; }   /* no upload packets: tag by tag */
 void gs_pvr_regs(uint32_t lo, uint32_t rec) { (void)lo; (void)rec; }            /* no register records */
 void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r) { (void)lo; (void)hi; (void)r; }
 void gs_pvr_kept(uint32_t sum, uint32_t which) { (void)sum; (void)which; }

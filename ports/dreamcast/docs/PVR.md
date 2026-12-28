@@ -151,7 +151,7 @@ pack. Residency, identity, disc and RAM follow from that.
   PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
   Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
 - Upload sets (hw-uplid 2026-12-22; `gs_pvr_run.h`, `gs_pvr_set.h`): the game writes one called sub-chain per texture (one or
-  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
+  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call, and each row of them (a model's texture list in one tag, dc_gspacket.h `GP_TEX_CODE`), to `gs_pvr_upl_run`; a packet
   whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
   - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
     asset's stub (magic, check, block offset, span), read once per DMA chain (`dc_dma_chain_serial`), is the one the set was
@@ -733,6 +733,8 @@ the largest |u| and |v| of a mesh into its packet (words 6 and 7, since sno-nm1-
 by their formula's bound. The writers then tell the exact size (`ta_less`), and the room kept for the rest of a scene (`strm_rest`) is at most what the bound said of the last two scenes,
 a sixteenth more, one sixteenth more again for each cut that did not prevent (`strm_bk`): entries are read by `ta_pack` only if that does not fit. In the battle of 0x2E (c20,
 cache model) reading them was 17.3 of 89 ms an update (`uv16` 8.3, `ta_pack` 7.0, `ta_shift` 2.1), the other stages of the c21b runs read almost none. Estimate: -11 to -14 ms there; not run yet.
+Rigid meshes too; their far batches by a vertex loop of their own (`dc_strip_h`, 21 cycles a vertex in place of 18 and a second pass over the entries), where the header has no offset colour and
+the run no alpha table. It leaves words 5 and 7 of an entry as they are: the TA does not read them.
 
 Rigid meshes (dc_strip.c, 2026-12-27) do the same: `gs_pvr_vu_run_open` asks the rule of the mesh's largest |u| and |v| (its whole-mesh entry, sno-nm1-v17) and says so in the header it writes (`UV_SER`, as
 `TAB_SER` for the table's fog: the state itself stays with floats, no packet joins such a batch); `post` packs the entries behind the vertex loop, while they are in the cache. Not environment maps, not

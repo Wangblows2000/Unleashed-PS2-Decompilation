@@ -2064,7 +2064,26 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
     The gain in ms is an estimate only: 0.5 to 0.95 ms per 1,000 entries, 0.5-1.5 ms in 0x4E, less elsewhere.
   - What is left is the models': pieces of 4-5 triangles. No strips of the same triangles and vertices need less than triangles + 2 a piece, -12..-15 %. Seams: textures' first, then colours'; the limit of 26
     vertices costs 0.1-0.5 %. Pieces that differ by whole textures only: 0-1.6 %, not done.
+- Mesh sets of one state follow each other (hw-parts 2026-12-27; sno-nm1-v18; afs_plugin.py `sort_sets`, strips.c `before`). In a picture 45-51 % of the mesh runs differ from another run of
+  the same model in the texture only (0x4E 84-86 of 187, 0x06 96 of 202, 0x18 56 of 110), 1-6 % in nothing. So meshes are not merged; the runs go behind each other, for one opening for all of them.
+  Order in a sub-object: the same material block but for the texture (+ 0x56, + 0x60-0x67), the same vertex-list flags & 0xB; among those the same texture. Not touched: skinned sub-objects, those with a
+  set that blends, has two layers or does not write or test depth in the usual way. No set passes one of another node, nor one it covers on one plane. Hidden lists name vertex lists, not sets: no change.
+  Sets that follow one of the same state, whole models: 0x4E 495 -> 587 of 817, 0x06 155 -> 171 of 275, 0x18 470 -> 506 of 687. `nm1_check.py` proves it for every model.
   - `tests/vu1/nm1_check.py` (every model: the triangles, in the same order where a mesh blends; `nm1_neg.sh`: its controls). `vmc_nm1.py` sets `NEW = False`: the corpora are compared with the exporter's packets.
+- Order is free where the blend only copies (hw-replace 2026-12-27; sno-nm1-v19; afs_plugin.py `reads_back`). ABE on kept the triangles' order, but ALPHA 0xA8 with FIX 0x80 is Cs x 1.0 + 0: nothing behind is
+  read, and with depth GEQUAL, written, no alpha test, the nearest triangle is seen in any order. 24 skinned lists and a rigid one of 15 models: Moray, Gaia Keeper, the night enemies. Fewer parts, so fewer vertices worked out twice:
+  | model | vertices | bone runs | parts | strip entries | bytes |
+  |---|---|---|---|---|---|
+  | DarkMoray_h | 3900 -> 2325 | 309 -> 143 | 35 -> 22 | 5265 -> 4944 | 123312 -> 88912 |
+  | DarkGaiaKeeper_h | 3893 -> 3387 | 282 -> 182 | 42 -> 38 | 5988 -> 5874 | 132816 -> 121504 |
+  | recb_m | 1495 -> 958 | 256 -> 94 | 14 -> 9 | 1854 -> 1777 | 47680 -> 35728 |
+  | titn_m | 1327 -> 686 | 165 -> 56 | 12 -> 7 | 1811 -> 1766 | 44016 -> 30384 |
+  | nmag_m | 889 -> 533 | 93 -> 52 | 8 -> 6 | 1272 -> 1214 | 30560 -> 22880 |
+  | nmar_m | 786 -> 474 | 104 -> 54 | 8 -> 5 | 1082 -> 1031 | 27360 -> 20544 |
+  | msts_m | 612 -> 409 | 106 -> 59 | 7 -> 5 | 935 -> 871 | 24928 -> 20240 |
+  Cost with the cycles of skin_two's timing model (a vertex 85 / 155, a run 250 / 400, a part 4,000, an entry 36; not hardware): Moray -33 %, recb -37 %, titn -39 %, nmag -29 %, Keeper -12 %; the seven other enemies of the 15 -14 to +15 % (a few thousand cycles). The players and Gaia 1 have no such material.
+  - A weight for new bone pairs in `parts` (0 to 5 vertices a run) gave under 1.5 % and made some models worse: not kept.
+  - Skinned triangles that cover each other on one plane (a thin sheet's two sides; 14 models, the Phoenix's wings 129) go into later parts (`levels`), as the rigid ones' strips do; since v17 their order was open. Phoenix +5 % cycles for it.
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
   batch's sphere). So a few strips that were dropped are sent, none of them visible.
@@ -2259,6 +2278,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 plainly inside; `plain_rare` has everything else (first batch drawn, near plane, small, new alpha minimum, depth range, chunk end). 38 lines of code for a mesh against 107 of `strip_run` and its frame (counted in the
 traces of b8999956d); `strip_run`'s entries to the bit, and it goes on from the first batch this one does not do. No state records as in hw-onepath: `build_state` changes three header words when only the
 texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run_eq.sh`, OLD = 9751a0714's sources against these.
+A batch beyond an edge that is also near the eye is left out in `scan` (it went through `plain_rare`), and those at the head of a chain do not end it. `keep` asks the batches of a mesh
+near the eye in `dc_near_k` (dc_strip_sh4.c; `tests/sh4/near_k.sh`): the nearest and the farthest depth, and the vertices of the batches that may be cut.
+Why batches come to `near_batch` and show nothing (late 0x06, c21b's image, without the meshes that their box drops): 181 of 293, 158 of them with every vertex beyond one edge. The bounds in the packet
+do not tell: the least sphere a batch can have rejects 13 of 206, sphere and mesh box together 4 of 181; a box a batch would reject 113 (another converter format).
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free

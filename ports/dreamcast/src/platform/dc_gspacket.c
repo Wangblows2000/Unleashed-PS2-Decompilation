@@ -708,6 +708,7 @@ uint32_t __wrap_func_000DF3A0(uint32_t o) {
 }
 
 /* ---- the textures of a model: a call tag per picture to its upload packet, then the reference to the list's end packet ----
+ * (Two and more: one tag with their addresses, GP_TEX_CODE.  A picture of late 0x42 has 403 of them, a third of its chain's tags.)
  * func_00528A10 (list): pictures +0 (count) and +0xC (their pointers), its texture memory +4 (start), +8 (size): marks when it meets that of
  *   the two buffers named below. In one go: 0x538EC0 / 0x537210 a picture, 0x5381F0 / 0x537220 at the end; 0x525210, 0x5341E0, 0x5341A0 read
  *   in place. The mode *0x873E48 == 1 (packets by the other path) stays the original.
@@ -722,7 +723,16 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     if (__builtin_expect(!only, 0)) gp_late();
     const uint32_t n = GP_W(l), lo = GP_W(l + 4), hi = lo + GP_W(l + 8) - 1, c = gp_chan(GP_CTX);
     const volatile uint32_t *pic = (const volatile uint32_t *)(uintptr_t)GP_W(l + 0xC);
-    uint32_t t = GP_W(c + 0x24), v = GP_W(c + 0x48);
+    const uint32_t t0 = GP_W(c + 0x24);
+    uint32_t t = t0, v = GP_W(c + 0x48);
+#ifndef GP_NO_REC
+    if (n - 2 < 0xFFFEu) {
+        GP_W(t) = 0x10000000u | (n + 3) >> 2; GP_W(t + 4) = 0; GP_W(t + 8) = v; GP_W(t + 0xC) = GP_TEX_CODE << 24 | n;
+        t += 16; v = 0;
+        for (uint32_t i = 0; i < n; i++) GP_W(t + 4 * i) = pic[i] + 0x20;
+        t += (n + 3) >> 2 << 4;
+    } else
+#endif
     for (uint32_t i = 0; i < n; i++, t += 16, v = 0) {
         __builtin_prefetch((const void *)(uintptr_t)(t + 32));
         GP_W(t) = 0x50000000u; GP_W(t + 4) = *pic++ + 0x20; GP_W(t + 8) = v; GP_W(t + 0xC) = 0;
@@ -741,17 +751,17 @@ uint32_t __wrap_func_00528A10(uint32_t l) {
     }
 #ifndef GP_NO_REC   /* nothing here waits for a TEXFLUSH: no tag */
     if (only && (!v || v == 0x11000000u)) {
-        gp_seen(GP_W(c + 0x24), 16 * n);
+        gp_seen(t0, t - t0);
         GP_W(c + 0x24) = t;
-        GP_W(c + 0x3C) = GP_W(c + 0x3C) + n;
+        GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((t - t0) >> 4);
     } else
 #endif
     {
         GP_W(t) = 0x30000000u | (q & 0xFFFFu); GP_W(t + 4) = e; GP_W(t + 8) = v; GP_W(t + 0xC) = q | 0x51000000u;
-        gp_seen(GP_W(c + 0x24), 16 * n + 16);
+        gp_seen(t0, t + 16 - t0);
         if (!only) gp_gs_off();
         GP_W(c + 0x24) = t + 16;
-        GP_W(c + 0x3C) = GP_W(c + 0x3C) + n + 1;
+        GP_W(c + 0x3C) = GP_W(c + 0x3C) + ((t - t0) >> 4) + 1;
     }
     GP_W(c + 0x48) = 0x11000000u;
     return 0;
