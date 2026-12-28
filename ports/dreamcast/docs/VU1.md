@@ -2179,6 +2179,8 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   up to 128 vertices (256 kept 6 % fewer, but their entries, lights and records then push each other out of the cache), those of one bone together, then those of two; the strips are 6 bytes a vertex {24 x number, s16 uv / 2048}. The converter (`afs_plugin.py parts`) puts a mesh's
   strips in the order that reuses most (in the file's order a part of 256 has 60 %); a mesh whose material blends keeps its order. Those five models' packets: 859 -> 484 KB.
   `skin_run` / `skin_two`: `u_pos`, `u_nrm`, `dc_skin_cu` work the part out into U (24 bytes a vertex), by loops that go through the part's runs themselves (`dc_skin_p1`, `_p2`, `_n1`, `_n2`: 4 to 13 vertices a run; of two-bone runs all first bones go before all second ones), `dc_skin_e` copies the strips' entries from it.
+  Lights take one bone a vertex (hw-skinlight 2026-12-28): the converter makes the bone with at least half the weight a run's A (sno-nm1-v23; not in colour lists), and `u_nrm` has nothing to do while
+  all bones scale evenly; positions keep both bones. The colours of two-bone vertices are no longer those of the blended normal (`skin_env.sh`, `nm1_check.py`). Uneven bones: `dc_skin_n2` as before, on all runs.
   U, U2 and the lights `nl` are allocated with MOVCA.L (written whole each time). With nothing left to ask (`u_look` 0) all batches after the first go out in one row, cut only where a chunk ends;
   `ends` marks the ends of the strips behind it and sums `less` (`two_rest.sh`, host).
   A part whose vertices all lie beyond one edge of the drawn area, with depths inside the depth fit's range, ends after its positions (`u_off`; `u_off.sh`, host).

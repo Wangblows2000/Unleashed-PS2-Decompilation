@@ -1,7 +1,7 @@
 #!/bin/bash
 # tests/vu1/skin_env.sh [dc_strip.c [dc_skin_sh4.c]]: host test of the environment-mapped part's lights (dc_strip.c u_env) and entries (dc_skin_e2, dc_skin_e12): the C text cut out of
-# the source, the SH-4 loops run instruction by instruction, random parts of one-bone and two-bone vertices with and without matrices a bone.  nl (the unit normals of two bones) and the map's u v against the sums in
-# double, the entries against plain copies (bit for bit), nothing written past the end but what the loops may.  Controls (must FAIL): BREAK=blend, BREAK=lift, BREAK=fog, BREAK=step.
+# the source, the SH-4 loops run instruction by instruction, random parts of one-bone and two-bone vertices with and without matrices a bone.  nl (the unit normals of bones that scale unevenly, blended; else a vertex takes its run's bone A) and the map's u v against the sums in
+# double, the entries against plain copies (bit for bit), nothing written past the end but what the loops may.  Controls (must FAIL): BREAK=blend, BREAK=other (lit by B), BREAK=lift, BREAK=fog, BREAK=step.
 set -e
 cd "$(dirname "$0")/../.."
 S=${1:-src/platform/dc_strip.c}; K=${2:-src/platform/dc_skin_sh4.c}; T=$(mktemp -d); trap 'rm -r "${T:?}"' EXIT
@@ -139,10 +139,10 @@ int main(void) {
         u_env(rec, m ? SE.b : NULL, m, rb, &k);
         uint32_t v = 0;
         for (int i = 0; i < n1 + n2; i++) for (int j = 0; j < q[i].n; j++, v++) {
-            double n[3], w = rec[v].w / 65535.0; const float *a = rb + 16 * q[i].a, *b = rb + 16 * q[i].b; if (i < n1) w = 0; else two++;
+            double n[3], w = rec[v].w / 65535.0; const float *a = rb + 16 * q[i].a, *b = rb + 16 * q[i].b; if (i < n1) w = 0; else two++; if (m) w = 0;   /* (even bones: a vertex of two is lit by its run's A) */
             for (int c = 0; c < 3; c++) { double x = 0, y = 0; for (int e = 0; e < 3; e++) { x += (double)a[4 * e + c] * rec[v].n[e]; y += (double)b[4 * e + c] * rec[v].n[e]; } n[c] = x + (y - x) * w; }
-            double s = i < n1 && m ? 1 / 32767.0 : 1 / sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (i >= n1 && s > 1 / 3000.0) continue;   /* (two bones that all but cancel each other: rounding) */
-            if (i >= n1 || !m) for (int c = 0; c < 3; c++) { const double d = fabs(n[c] * s - nl[3 * v + c]); wl = d > wl ? d : wl; }
+            double s = m ? 1 / 32767.0 : 1 / sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (!m && i >= n1 && s > 1 / 3000.0) continue;   /* (two bones that all but cancel each other: rounding) */
+            if (!m) for (int c = 0; c < 3; c++) { const double d = fabs(n[c] * s - nl[3 * v + c]); wl = d > wl ? d : wl; }
             for (int c = 0; c < 2; c++) { double x = SE.L[12 + c] - 2.0; for (int e = 0; e < 3; e++) x += SE.L[4 * e + c] * n[e] * s; x = c ? x * k.va + k.vb : x * k.ua + k.ub; float g; memcpy(&g, U2 + UW * v + 2 + c, 4); const double d = fabs(x - g); wu = d > wu ? d : wu; }
         }
         nv += v; for (uint32_t i = UW * (p->nu + 2); i < UW * (DC_NM1_UMAX + 2); i++) bad += U2[i] != 0xABCD0000u + i;
@@ -168,6 +168,7 @@ sed -i 's/const float ab\[4\] = {\(.*\)};\(.*\)/static float ab[4]; { const floa
 case "$BREAK" in
   "") ;;
   blend) sed -i 's/(b\[j\] - a\[j\]) \* w; const/0; const/' $T/t.cpp;;
+  other) sed -i 's|dc_strip_xm(me + 16 \* q\[i\].a)|dc_strip_xm(me + 16 * q[i].b)|' $T/t.cpp;;
   lift) sed -i 's/k->vb - SE.up\[1\] \* k->va/k->vb/' $T/t.cpp;;
   fog) python3 - $T/asm.h <<'P'
 import sys; p = sys.argv[1]; t = open(p).read(); i = t.index('"!dc_skin_e12"'); j = t.index('mov.l\tr9,@r8', i); t = t[:j] + 'nop' + t[j + 12:]; open(p, 'w').write(t)

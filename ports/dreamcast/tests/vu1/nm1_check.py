@@ -212,6 +212,7 @@ def skin_strips(b, one, color):
         k = [x != y for x, y in R]; assert len(R) == nu <= 256 and k == sorted(k), 'runs'
         z = struct.unpack_from('<%dH' % nb, b, q) if color else (); q += 2 * len(z); q = q + 3 & ~3; V = []
         for c, a in R: V.append((c, a, b[q:q + 12], b[q + 12:q + 18], struct.unpack_from('<H', b, q + 18)[0])); q += 20
+        assert color or all(c == a or wt <= 32768 for c, a, _, _, wt in V), 'run bone A has less than half'
         for i, w in enumerate(ns):
             n = w >> 26; st = w & 0x3FFFFFF; assert 3 <= n <= 26 and not st & 1 and not st >> n
             r = []
