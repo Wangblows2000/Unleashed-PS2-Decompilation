@@ -4351,6 +4351,13 @@ static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t 
     vb.nv += n; VSC(n_ok); VSC(n_fuse);
     return 1;
 }
+uint32_t gs_pvr_vu_more(dc_vu1_ta_t *k) {       /* ta_more for the open batch: k->d stays, k->dend is a chunk further */
+    const int l = cur.list;
+    if (!ta_more(l)) return 0;
+    VU_FGEN(vb_gate);                               /* (as gs_pvr_vu_grow: the pool has changed) */
+    k->dend = ta_we[l];
+    return 1;
+}
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     const int l = cur.list;
     VU_FGEN(vb_gate);

@@ -223,6 +223,8 @@ extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next t
 extern uint32_t ta_strm_ref;                             /* streamed scenes ended for the pointer bound */
 #endif
 
+uint32_t ta_more(int l);    /* the chunk behind list l's current one in memory becomes its next, and ta_we[l] that one's end: 1; 0: it is in use, or the pool used up.  The caller
+                             * then writes entries beyond the old end before anything else asks about the list (ta_release: ta_wp is in the chunk that ends at ta_we) */
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
 void ta_cut(int l, uint32_t n);   /* list l ends after its first n entries (> 0; those behind are of the open batch: nothing has read them): the chunks behind are free again */
 

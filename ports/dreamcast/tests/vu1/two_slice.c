@@ -73,6 +73,7 @@ void gs_pvr_vu_shut(void) { shut(); }
 void gs_pvr_vu_cull(uint32_t c) { (void)c; }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { return far_g(k, n); }
 uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; if (!dc_vu1_ta_sopen) return 0; commit2(dc_vu1n_fb_k.d); if (refuse) return 0; return (ta_lim > ta_used ? ta_lim - ta_used : 0) * CH; }
+uint32_t gs_pvr_vu_more(dc_vu1_ta_t *k) { (void)k; return 0; }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) { commit2(k->d); k->d = grow(cur_l); k->dend = ta_we[cur_l]; return k->d; }
 static void open2(dc_vu1_ta_t *k) {
     const int l = cur_l; if (ta_wp[l] == ta_we[l]) grow(l);

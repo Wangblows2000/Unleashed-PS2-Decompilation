@@ -18,6 +18,7 @@ static uint32_t pool[64 * CH * 8] __attribute__((aligned(32)));
 static uint32_t refb[(NEAR_MAX + DC_NM1_VMAX) * 8] __attribute__((aligned(32)));
 static uint32_t nextc;
 uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
+uint32_t gs_pvr_vu_more(dc_vu1_ta_t *k) { (void)k; return 0; }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     if (k->d != k->dend) printf("NEAR_EQ grow before the chunk's end\n");
     nextc += 2; k->d = pool + 8 * CH * nextc; k->dend = k->d + 8 * CH; return k->d;      /* every second chunk: a write past the end shows */
