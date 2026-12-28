@@ -183,6 +183,7 @@ class Side:
             v = self.e.rd(a, n); st[R[w >> 8 & 15]] = mk('lit', (v ^ 0x8000) - 0x8000 & 0xFFFFFFFF if n == 2 else self.e.const(a)); return
         if w == 9: return
         if h == 7: st[R[w >> 8 & 15]] = plus(st[R[w >> 8 & 15]], s8(w & 255)); return
+        if w & 0xF0FF == 0x4010: v = st[R[w >> 8 & 15]] = plus(st[R[w >> 8 & 15]], -1); st['T'] = mk('of', 0, mk('op', 0x2008, 0, v, v)); return        # dt: less one, then tst of it
         if w >> 12 == 6 and w & 15 == 3: st[R[w >> 8 & 15]] = st[R[w >> 4 & 15]]; return                # mov: the same value
         if w >> 12 == 14: st[R[w >> 8 & 15]] = mk('lit', s8(w & 255) & 0xFFFFFFFF); return
         if h == 15 and w & 0xF0FF in (0xF0ED, 0xF0FD) or h == 15 and w & 0xFF in (0xED, 0xFD) and w != 0xF3FD and w != 0xFBFD:       # fipr, ftrv, fsca, fsrra apart
@@ -382,13 +383,28 @@ def split(u):
 
 def join(a, b):
     """what two ways into the same place have in common: equal constants and terms, and which values are equal to each other"""
-    names = {}; roots = set(zip(a, b))
+    names = {}; roots = set(zip(a, b)); lit = lambda w: w[1][1] if w[0] == '=' and w[1][0] == 'lit' and isinstance(w[1][1], int) else None
+    num = ({}, {})                                                     # a form on one way -> the numbers that stand in its places on the other
+    for u, v in roots:
+        if lit(v) is not None: num[0].setdefault(u, set()).add(lit(v))
+        if lit(u) is not None: num[1].setdefault(v, set()).add(lit(u))
+    def folded(v, side):
+        """{number: what both have in common} for a value that is computed on one way and was a constant, folded, on the other"""
+        d = {k: go(*((v, ('=', ('lit', k))) if side == 0 else (('=', ('lit', k)), v))) for k in num[side].get(v, ())}
+        if lit(v) is not None: d.setdefault(lit(v), v)
+        if v[0] == 'f' and len(v) in (5, 6) and v[4:] in ((v[4],), (v[4], v[4])) and (v[2] in CONST or v[2] == 0x7000) and (len(v) == 6) == (v[2] == 0x300C):
+            for k, f in folded(v[4], side).items(): d.setdefault((k + v[3] if v[2] == 0x7000 else CONST[v[2]](k)) & 0xFFFFFFFF, v[:4] + (f,) * (len(v) - 4))
+        return d
     def go(u, v):
         if u == v and (u[0] in '=s' or u == 'M'): return u
         if u[0] == 'f' == v[0] and u[:4] == v[:4] and len(u) == len(v):
             i, j = [((u[4], v[k]) in roots) + ((u[5], v[9 - k]) in roots) for k in (4, 5)] if u[2] in SWAP else (0, 0)
             if i < j or u[2] in SWAP and i == j and u[4] != v[4] and u[5] != v[5] and (u[4] == v[5] or u[5] == v[4] or u[4][:3] != v[4][:3]): v = v[:4] + (v[5], v[4])
             if all(w == z or w[0] not in 'Ms' and z[0] not in 'Ms' for w, z in zip(u[4:], v[4:])): return u[:4] + tuple(go(w, z) for w, z in zip(u[4:], v[4:]))
+        for w, k, side in ((u, lit(v), 0), (v, lit(u), 1)):
+            if k is not None and w[0] == 'f' and len(w) in (5, 6) and w[4][0] not in 'Ms':
+                for q, f in folded(w[4], side).items():
+                    if w[4:] in ((w[4],), (w[4], w[4])) and (w[2] in CONST or w[2] == 0x7000) and (len(w) == 6) == (w[2] == 0x300C) and (q + w[3] if w[2] == 0x7000 else CONST[w[2]](q)) & 0xFFFFFFFF == k: return w[:4] + (f,) * (len(w) - 4)
         (u, i), (v, j) = split(u), split(v)                            # what differs by a constant in both still does
         n = 'n', names.setdefault((u, v, signed(i - j)), len(names)); return ('f', 0, 0x7000, i, n) if i else n
     def mem(u, v):
