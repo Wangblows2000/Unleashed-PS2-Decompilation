@@ -11,7 +11,7 @@ Every MOVCA.L in the disassembly: the ways into it (up to DEPTH instructions bac
 registers; a store with the same base inside [address, address + 32) and no MOVCA.L of that line before it is an error.  Not seen: a
 store through a pointer that was reloaded from memory or worked out apart, one in a function called on the way, one further back than DEPTH.
 The control (a vertex loop in the right and in a wrong order) runs each time."""
-import hashlib, multiprocessing, os, re, subprocess, sys
+import concurrent.futures, hashlib, os, re, subprocess, sys
 
 DEPTH, WAYS = 110, 20000
 STOPPED = []                                                      # MOVCA.L with more ways into it than that
@@ -228,7 +228,8 @@ def main():
     todo = list({k: f for f, k in zip(files, keys) if k not in seen}.values()); res = {}
     if todo:   # the ways of a large object take a minute: one process a file, the slowest (largest) first
         todo.sort(key=os.path.getsize, reverse=True)
-        with multiprocessing.Pool(min(len(todo), os.cpu_count() or 1)) as pool: res = dict(zip(todo, pool.imap(one, todo)))
+        with concurrent.futures.ProcessPoolExecutor(min(len(todo), os.cpu_count() or 1)) as pool: res = dict(zip(todo, pool.map(one, todo)))   # (a multiprocessing.Pool waits for ever
+        # when dump() ends its process or the kernel does)
     done = {k: res[f] for f, k in zip(files, keys) if f in res}
     for f, key in zip(files, keys):
         if key in seen: good[key] = seen[key]; n += seen[key]; continue
