@@ -568,12 +568,24 @@ enum { HU_N = 4, HU_PT = 8, HU_F = 12 };
 static struct { uint32_t key[3 * HU_PT], n[3], cap[3], v[4 * HU_PT + 3 * HU_F + 4 * HU_F]; } hu_e[HU_N];   /* n[0] = 0: empty */
 static uint8_t hu_next;
 extern uint32_t __real_func_006461B0(uint32_t, uint32_t, uint32_t, uint32_t);
+#if defined(__sh__) && !defined(DC_NOSTATS)
+extern int printf(const char *, ...);
+/* 0: given back, 1: built and kept, 2: not of eight points or not kept.  A line at the 1st, 2nd, 4th .. 64th and every 64th */
+static void hu_count(const int k) {
+    static uint32_t c[3];
+    c[k]++;
+    const uint32_t n = c[0] + c[1] + c[2];
+    if (!(n & (n < 64 ? n - 1 : 63))) printf("hulls: %lu, given back %lu, built %lu, others %lu\n", (unsigned long)n, (unsigned long)c[0], (unsigned long)c[1], (unsigned long)c[2]);
+}
+#else
+#define hu_count(k) ((void)0)
+#endif
 uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint32_t how) {
     static const uint8_t max[3] = { HU_PT, HU_F, HU_F }, words[3] = { 4, 3, 4 };
     const uint32_t out[3] = { geom, geom + 12, planes };
     uint32_t key[3 * HU_PT], fresh = W(in + 4) == HU_PT && W(in + 8) == 12 && how == 1;
     for (int k = 0; k < 3; k++) fresh &= W(out[k] + 4) == 0 && W(out[k] + 8) == 0x80000000u;
-    if (!fresh) return __real_func_006461B0(in, geom, planes, how);
+    if (!fresh) { hu_count(2); return __real_func_006461B0(in, geom, planes, how); }
     const uint32_t p = W(in);
     for (uint32_t i = 0; i < 3 * HU_PT; i++) key[i] = W(p + 4 * i);
     for (uint32_t e = 0; e < HU_N; e++) {
@@ -590,10 +602,12 @@ uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint3
             W(out[k] + 4) = hu_e[e].n[k];
             v += max[k] * words[k];
         }
+        hu_count(0);
         return 0;
     }
     __real_func_006461B0(in, geom, planes, how);
-    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) return 0;   /* nothing, too much, or a block that is not the array's own */
+    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) { hu_count(2); return 0; }   /* nothing, too much, or a block that is not the array's own */
+    hu_count(1);
     const uint32_t e = hu_next;
     hu_next = (uint8_t)((e + 1) % HU_N);
     uint32_t *v = hu_e[e].v;
