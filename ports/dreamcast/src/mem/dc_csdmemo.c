@@ -65,7 +65,9 @@ static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism,
 #define IX_CM(e)    ((CSDM_PN + CSDM_MN) * 2u + (uint32_t)((e) - cm))
 #define IX_T0   ((CSDM_PN + CSDM_MN) * 2u + CSDM_N)
 #define IX_TN   16u            /* trees; a 17th takes the place of the one that came first, whose entries go */
-#define IX_S    (IX_T0 + IX_TN)
+#define IX_K0   (IX_T0 + IX_TN)
+#define IX_KN   36u            /* casts of the night gauges' marks: 2 rows x 6 marks x 3 scenes (src/game/asm_c/pips.h) */
+#define IX_S    (IX_K0 + IX_KN)
 #define IX_SH   8u
 #define IX_N    256u
 #define IX_SPAN 128u
@@ -88,7 +90,7 @@ static void tr_drop(uint32_t a);
 static void ix_tree(uint32_t a) {
     static uint32_t turn;
     for (uint32_t c = ix_head[(a >> IX_SH) & (IX_N - 1u)]; c; c = ix_next[c - 1u])
-        if (c > IX_T0 && ix_at[c - 1u] == a) return;
+        if (c > IX_T0 && c <= IX_K0 && ix_at[c - 1u] == a) return;
     const uint32_t s = IX_T0 + turn++ % IX_TN, o = ix_at[s];
     if (o) tr_drop(o);
     ix_set(s, a);
@@ -179,8 +181,9 @@ static struct { uint32_t calls, hits, miss, skip, inval, flush, chk, mism; } ms;
 extern void __real_func_00285930(uint32_t out, uint32_t tree, uint32_t key);
 extern void __real_func_002859A0(uint32_t out, uint32_t tree, uint32_t key);
 static void pk_flush(void);
+static void ck_flush(void);
 static void mm_flush(void) {   /* the tree changed: every entry goes (inserts / erases are load-time events) */
-    pk_flush();
+    pk_flush(); ck_flush();
     if (mm_state <= 0) return;
     for (uint32_t i = 0; i < CSDM_MN; i++) mm[i].valid = 0;
     ms.flush++;
@@ -417,12 +420,41 @@ void __wrap_func_002191E0(uint32_t t, uint32_t key, float p, float q, float r, f
     a[0] = 0x00850390u; a[1] = ref;
     func_000D1620((uint32_t)(uintptr_t)a, p, q, r, s);
 }
+/* ---- the cast of a node by names, kept by the caller's number i ----
+ * What func_00218A70 (scene name, node name) finds: GetSceneByKey, the node's keys in the scene's name table (0x287900: scene + 0xC ->
+ * count + 0x2C, table + 0x30 of { name, key, key }), the node in the scene's map (0x288430: scene + 0xD4, node { l, r, parent, key, key,
+ * counted pointer }), its cast at + 0x34 (set by the node's constructor 0x281F80 alone). Kept as { project, cast }; 1 for the cast: the
+ * table has no such name. Given up when the map's node (or that table) is freed, laid out again, or a scene comes or goes. 0: ask the
+ * original, which makes a node on its first use. */
+uint32_t dc_csd_kept[IX_KN][2];
+static void ck_flush(void) { for (uint32_t i = 0; i < IX_KN; i++) dc_csd_kept[i][1] = 0; }
+uint32_t dc_csd_keep(uint32_t i, uint32_t m, uint32_t scene, uint32_t name) {
+    static uint32_t key[3];   /* static: a 32-bit address on the host test too; game code is single-threaded */
+    uint32_t ref, o, t, n, e, by;
+    if (pk_look(m, scene, &ref) != 2u || !ref || !(o = RD(ref)) || !(t = RD(o + 0xCu))) return 0;
+    key[0] = name;
+    const uint32_t r = __wrap_func_0067B5B0((uint32_t)(uintptr_t)key, RD(t + 0x30u), RD(t + 0x2Cu), 12u, (uint32_t)(uintptr_t)func_00288FB0);
+    if (r && RD(r)) {
+        const int32_t a = (int32_t)RD(r + 4u), b = (int32_t)RD(r + 8u);
+        for (e = by = o + 0xD8u, n = RD(e); n;) {
+            const int32_t x = (int32_t)RD(n + 0xCu);
+            if (x == a ? (int32_t)RD(n + 0x10u) < b : x < a) n = RD(n + 4u); else { by = n; n = RD(n); }
+        }
+        if (by == e || (int32_t)RD(by + 0xCu) != a || (int32_t)RD(by + 0x10u) != b || !RD(by + 0x18u) || !(n = RD(RD(by + 0x18u)))) return 0;
+        n = RD(n + 0x34u);
+    } else { by = RD(t + 0x30u); n = 1; }
+    if (!by || !cm_room(by)) return n;
+    ix_set(IX_K0 + i, by);
+    dc_csd_kept[i][0] = m; dc_csd_kept[i][1] = n;
+    return n;
+}
 static void tr_drop(uint32_t a) {   /* every entry of the tree a dies */
     for (uint32_t i = 0; pk && i < CSDM_PN; i++) if (pk[i].valid && pk[i].tree == a) { pk[i].valid = 0; ps.inval++; }
     for (uint32_t i = 0; mm && i < CSDM_MN; i++) if (mm[i].valid && mm[i].tree == a) { mm[i].valid = 0; ms.inval++; }
 }
 /* the memory at address a behind slot s is gone: its entry dies */
 static void ix_drop(uint32_t s, uint32_t a) {
+    if (s >= IX_K0) { dc_csd_kept[s - IX_K0][1] = 0; return; }
     if (s >= IX_T0) { tr_drop(a); return; }
     if (s < CSDM_PN * 2u) { pk_ent *e = &pk[s / 2u]; ps.inval += e->valid; e->valid = 0; return; }
     s -= CSDM_PN * 2u;
