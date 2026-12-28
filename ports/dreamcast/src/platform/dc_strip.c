@@ -1477,7 +1477,8 @@ void dc_strip_regs(void) {
     f[8] = f[9] = f[10] = f[11] = 0;
 }
 /* batches side by side in the records and in one chunk go to the vertex loop together: there the next one costs some 6 cycles, a call of its own about 100 */
-typedef struct { const uint32_t *r, *lc; uint32_t *d, *e, *c, o; const uint8_t *tb; const dc_nnmesh_pk_t *t0; uint32_t ends[TA_CHUNK / 3 + 3]; } chain_t;       /* first record, the last one's colour of those scan has drawn or NULL, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
+enum { ENDS = TA_CHUNK / 3 + 3 + 32 };                           /* (32: batches before the last chunk, plain_rest; the rest: that chunk's, a cut batch's part, the 0) */
+typedef struct { const uint32_t *r, *lc; uint32_t *d, *e, *c, o; const uint8_t *tb; const dc_nnmesh_pk_t *t0; uint32_t ends[ENDS]; } chain_t;       /* first record, the last one's colour of those scan has drawn or NULL, first entry, the end of the entries and of the words so far, tests() of the batch that is no more in it; dc_strip_sh4.c's words (a batch has 3 entries or more, afs_plugin.py's unit count fails with fewer; the rest of one at the chunk's start may have 1: 1 + 42 + 1 words and the 0) */
 /* drawn, what q holds; returns the record behind it */
 NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     uint32_t *const d = q->e, *const c = q->c;
@@ -1587,9 +1588,10 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
     q.t0 = t0; q.tb = in | (uint32_t)(pe != NULL) ? NULL : balls(t0, h->nb);        /* (no batch is open yet: plain_open loads xmtrx) */
     uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
-        uint32_t *const dend = L.dend;
+        uint32_t *dend = L.dend;
         q.r = p; q.lc = NULL; q.d = q.e = L.d; q.c = q.ends;
         if (rest) { *q.c++ = rest; q.e += 8 * rn; rest = 0; }
+    on:
         t = scan(&q, L_, fb ? fb + (t - t0) : NULL, t, te, pe, grid);
         p = q.r;
         uint32_t ns = 0, n = 0, m = 0, cut = 0;
@@ -1599,8 +1601,13 @@ NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const
             if ((uint32_t)(o == 1) & (uint32_t)(L.d == NULL)) { plain_open(L_); continue; }        /* the first one to draw: it goes with the ones behind it */
             ns = t->ns; n = ns >> 26;
             cut = (uint32_t)(o == 1) & (uint32_t)((uint8_t)z >= L.am);
-            if (cut) {                                            /* across the chunk's end: m entries, the rest in the next one */
-                m = (uint32_t)(dend - q.e) >> 3;
+            if (cut) {                                            /* across the chunk's end */
+                if (q.c - q.ends <= 32 && L.fr >= ROOM + (int32_t)TA_CHUNK && gs_pvr_vu_more(k)) {   /* mostly the next one lies behind it: no end then */
+                    dend = L.dend = k->dend; L.fr -= (int32_t)TA_CHUNK;
+                    p = q.r;
+                    goto on;
+                }
+                m = (uint32_t)(dend - q.e) >> 3;                  /* m entries, the rest in the next one */
                 if (m) { *q.c++ = ((ns & ((1u << m) - 1u)) | 1u << m) >> 1; q.e = dend; L.nd--; }
                 L.lu += z >> 8 & 15; L.lb += z >> 12;
             }
@@ -1644,7 +1651,8 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         if ((fb = faces(h, t, nb)) != NULL) for (i = 0; i < nb && !fb[i]; i++) ;
         if ((i == nb) & (uint32_t)(h->nv <= TA_CHUNK)) {
             plain_open(&L);
-            if ((uint32_t)((uint32_t)(L.dend - L.d) >= 8u * h->nv) & (uint32_t)(dc_nm1_all(h)->am >= L.am)) {
+            if (dc_nm1_all(h)->am >= L.am && ((uint32_t)(L.dend - L.d) >= 8u * h->nv
+                || ((L.kept | (uint32_t)(fr >= ROOM + (int32_t)TA_CHUNK)) && gs_pvr_vu_more(&dc_vu1n_fb_k) && (L.dend = dc_vu1n_fb_k.dend, L.fr -= (int32_t)TA_CHUNK, 1)))) {
                 uint32_t ends[TA_CHUNK / 3 + 3], *c = ends, a = 0, b = 0, n = 0;
                 do {
                     const uint32_t ns = t->ns, z = t->z;

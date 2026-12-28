@@ -37,6 +37,7 @@ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     if (k->d != k->dend) fault++;
     commit(k->d); k->dend = k->d + 8 * CH; if (ta_cnt[0] > (NC - 2) * CH) { printf("FAR_EQ pool full\n"); fault++; } return k->d;
 }
+uint32_t gs_pvr_vu_more(dc_vu1_ta_t *k) { if (rnd() & 1) return 0; k->dend += 8 * CH; return 1; }     /* (every other time the chunk behind is not free) */
 uint32_t dc_vu1n_run_room(const uint32_t *t) { (void)t; dc_vu1_ta_t *const k = &dc_vu1n_fb_k; if (k->d == k->dend) gs_pvr_vu_grow(k); else commit(k->d); return 420 + rnd() % 600; }
 static float kl, kh, step;                                        /* the depth range known, the batch's depth step */
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)n; if (k->npos) { if (k->qlo < kl) kl = k->qlo; if (k->qhi > kh) kh = k->qhi; k->qlo = kl; k->qhi = kh; } return 1; }

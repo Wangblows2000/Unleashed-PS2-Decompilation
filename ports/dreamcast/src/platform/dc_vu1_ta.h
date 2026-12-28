@@ -88,6 +88,7 @@ typedef struct dc_vu1_ta {
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
 int gs_pvr_vu_off(const uint32_t *tag);
 int gs_pvr_vu_window(const uint32_t *tag, float *r);   /* r[6] = x0 x1 y0 y1 (screen units, 2 px margin), Q lo hi */
+uint32_t gs_pvr_vu_more(dc_vu1_ta_t *k);            /* the pool chunk behind the batch's in memory is its next: k->dend a chunk further, k->d stays, entries go on across the old end; 0: not free */
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
 /* Batch (DC_VU1_TA_BATCH): a run of fan packets with identical tag words and nothing for the GS between them (the

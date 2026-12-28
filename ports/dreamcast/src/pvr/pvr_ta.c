@@ -225,17 +225,13 @@ static __attribute__((noinline)) uint32_t *grow_wait(uint32_t *const p, const dc
     ta_tkd = t;
     return p;
 }
-uint32_t *ta_grow(int l) {
-    const uint32_t us = ta_used, fr = ta_free, low = fr & -fr;
-    if (us >= ta_lim) return NULL;                          /* the streamed scene's budget (ta_free_chunks), TA_NCHUNKS at most */
-    const float f = (float)(int32_t)low;                    /* the bit's number is the exponent (-2^31 for the last) */
-    uint32_t c;
-    memcpy(&c, &f, 4); c = (c >> 23 & 255) - 127;
-    ta_used = us + 1; ta_free = fr ^ low;
+/* chunk c is list l's i-th */
+static inline __attribute__((always_inline)) uint32_t *chunk_take(const int l, const uint32_t c, const uint32_t i) {
+    ta_used++; ta_free &= ~(1u << c);
     DC_STAT(if (c >= ta_cur.chunks) ta_cur.chunks = c + 1);
     uint32_t *const p = (uint32_t *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5)));
-    ta_we[l] = p + 8 * TA_CHUNK; ta_wp[l] = p;
-    ta_chunk[l][ta_cnt[l] >> TA_CHUNK_SHIFT] = (uint16_t)c;     /* ta_cnt[l] is a multiple of TA_CHUNK here */
+    ta_we[l] = p + 8 * TA_CHUNK;
+    ta_chunk[l][i] = (uint16_t)c;
     ta_whole[c] = 0;
     const dc_dma_ticket t = ta_tk[c];
 #ifndef DC_NOSTATS
@@ -247,6 +243,20 @@ uint32_t *ta_grow(int l) {
 #endif
     if (__builtin_expect((int32_t)(ta_tkd - t) < 0, 0) && t) return grow_wait(p, t);   /* (t 0: none; numbers are given out in order) */
     return p;
+}
+uint32_t ta_more(int l) {
+    const uint32_t c = (uint32_t)((uint8_t *)ta_we[l] - ta_pool) >> (TA_CHUNK_SHIFT + 5);
+    if (ta_used >= ta_lim || c >= TA_NCHUNKS || !(ta_free >> c & 1)) return 0;
+    chunk_take(l, c, (ta_cnt[l] + ta_room(l)) >> TA_CHUNK_SHIFT);
+    return 1;
+}
+uint32_t *ta_grow(int l) {
+    const uint32_t us = ta_used, fr = ta_free, low = fr & -fr;
+    if (us >= ta_lim) return NULL;                          /* the streamed scene's budget (ta_free_chunks), TA_NCHUNKS at most */
+    const float f = (float)(int32_t)low;                    /* the bit's number is the exponent (-2^31 for the last) */
+    uint32_t c;
+    memcpy(&c, &f, 4); c = (c >> 23 & 255) - 127;
+    return ta_wp[l] = chunk_take(l, c, ta_cnt[l] >> TA_CHUNK_SHIFT);   /* ta_cnt[l] is a multiple of TA_CHUNK here */
 }
 void ta_cut(int l, uint32_t n) {
     const uint32_t have = (ta_cnt[l] + ta_room(l)) >> TA_CHUNK_SHIFT, c = (n - 1) >> TA_CHUNK_SHIFT;
