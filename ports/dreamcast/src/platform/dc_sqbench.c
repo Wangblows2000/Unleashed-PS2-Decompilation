@@ -1,11 +1,10 @@
 /* dc_sqbench: BENCH=1 discs only (with dc_bench.c): do the strips that go through the store queues (dc_sqrun.h) arrive on this console, and what does it save?  No emulator shows either.
- * One row, the bench table's last:   sq 0/512 w0 p0|0 0|61 9 88|44.1>31.7 x5400
- *   runs wrong / runs looked at in the game (every 256th, 0.1 to 0.2 ms an update by estimate: made again by the cached loop beside the pool, compared with RAM and with what the cache shows), entries wrong whole (a line
+ * One row under the bench table:   sq 0/51234 whole 0 part 0 | 0 0 | 61 9 88 | 44.1>31.7
+ *   runs wrong / runs looked at in the game (every 16th: made again by the cached loop beside the pool, compared with RAM and with what the cache shows), entries wrong whole (a line
  *   that stayed: OCBI, or a wrong way out: the TLB) and in part (somebody else's words: the lock)
  *   | at boot, with a thread that copies by the store queues all the time: runs wrong, copies of the thread wrong: both must be 0
  *   | the same with the faults planted: no OCBI, interrupts on (ours, theirs).  0 here: this row can show nothing, whatever stands before it
- *   | cycles an entry, cached loop > store queues, 128 entries at a time over the whole pool, with the flush before the DMA; x: entries an update that went
- *     this way, all stages.  x * (difference) / 200000 = ms an update saved in the loops; what the other data gain in the cache is not in it: only the stages' avg has that. */
+ *   | cycles an entry, cached loop > store queues, 128 entries at a time over the whole pool, with the flush before the DMA. */
 #include <kos.h>
 #include <malloc.h>
 #include <stdio.h>
@@ -16,12 +15,11 @@ dc_sqloop_t dc_strip_f, dc_strip_n, dc_strip_h;
 void dc_strip_xm(const float *m);
 #define P2(p) ((const volatile uint32_t *)(((uintptr_t)(p) & 0x1FFFFFFFu) | 0xA0000000u))
 char dc_sq_row[56];
-uint32_t dc_sq_ents;                            /* dc_bench.c */
-static uint32_t per, runs, looked, wrong, whole, part, own, their, pl[3], cy[2];   /* pl: planted; cy: tenths */
+static uint32_t runs, looked, wrong, whole, part, own, their, pl[3], cy[2];   /* pl: planted; cy: tenths */
 static void row(void) {
-    snprintf(dc_sq_row, sizeof dc_sq_row, "sq %lu/%lu w%lu p%lu|%lu %lu|%lu %lu %lu|%lu.%lu>%lu.%lu x%lu", (unsigned long)wrong, (unsigned long)looked, (unsigned long)whole, (unsigned long)part,
+    snprintf(dc_sq_row, sizeof dc_sq_row, "sq %lu/%lu whole %lu part %lu | %lu %lu | %lu %lu %lu | %lu.%lu>%lu.%lu", (unsigned long)wrong, (unsigned long)looked, (unsigned long)whole, (unsigned long)part,
              (unsigned long)own, (unsigned long)their, (unsigned long)pl[0], (unsigned long)pl[1], (unsigned long)pl[2],
-             (unsigned long)cy[0] / 10, (unsigned long)cy[0] % 10, (unsigned long)cy[1] / 10, (unsigned long)cy[1] % 10, (unsigned long)per);
+             (unsigned long)cy[0] / 10, (unsigned long)cy[0] % 10, (unsigned long)cy[1] / 10, (unsigned long)cy[1] % 10);
 }
 static uint32_t cmp(const volatile uint32_t *a, const uint32_t *b, uint32_t n, uint32_t uv16, uint32_t *wh, uint32_t *pa) {   /* entries that differ */
     uint32_t bad = 0;
@@ -34,14 +32,12 @@ static uint32_t cmp(const volatile uint32_t *a, const uint32_t *b, uint32_t n, u
 }
 static uint32_t side[8 * TA_CHUNK] __attribute__((aligned(32)));
 void dc_sq_check(dc_sqloop_t *f, const dc_strip_k_t *k, const uint32_t *rec, const uint32_t *d, const uint32_t *ends, uint32_t n, uint32_t uv16) {
-    dc_sq_ents += n;
-    if (runs++ & 255) return;
+    if (runs++ & 15) return;
     f(k, rec, side, ends);
     looked++;
     if (cmp(P2(d), side, n, uv16, &whole, &part) | cmp(d, side, n, uv16, &whole, &part)) wrong++;
-    if (!(looked & 15) || wrong) row();
+    if (!(looked & 255) || wrong) row();
 }
-void dc_sq_done(uint32_t n) { per = n; row(); printf("BENCH| %s\n", dc_sq_row); }
 /* ---- at boot ---- */
 #define CB 4096u
 static uint32_t *src, *dst;

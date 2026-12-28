@@ -106,17 +106,13 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 stage 5 minutes after the request. Serial has, per stage, the countdown (updates, seconds) and the run (updates, ms), and
 the mode / state when `!` was set.
 
-The line `fpu/10` is gone (2026-12-28): the console of 2026-12-27 answered it, `mul6 81 div 121 +mul6 121 sqrt 111 +mul6 111`: other FPU instructions
-run beside FDIV / FSQRT, as the manual says.
-
-Last line, `sq 0/512 w0 p0|0 0|61 9 88|44.1>31.7 x5400` (dc_sqbench.c, strips through the store queues): the first number, w, p and the next two must be 0, the three planted
-ones must not be; then cycles an entry in the cached loop and by the queues; x = entries an update that went by the queues. x * (difference) / 200000 = ms an update saved in the
-loops. The misses the other data no longer have are not in it: only avg against the disc before shows those.
-The gain of the lists' ends without a wait is in column TA of `P ms`, against the disc before. So the two patches of 2026-12-28 can be told apart, but for the misses.
+First line under the header, `fpu/10 mul6 A div B +mul6 C sqrt D +mul6 E`: CPU cycles x 10 of a loop round with six FMUL, one FDIV, both, one
+FSQRT, both. C about B and E about D: other FPU instructions run beside FDIV / FSQRT, as the manual says (they hold stage F3 only). C about
+B + 60: they wait for it. Emulators count neither; only a console's line means anything.
 
 Row under the table, `holly errors: 8 CHNd EGBd c SEAn` or `holly errors: none`: Holly's error interrupts (SB_ISTERR, hex) of each stage with its load, a
 value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT; `(start: 8)` before the first scene (dc_holly_start), `boot` from there to the first stage; ` +` more
-stages than fit in one row (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
+stages than fit in two rows (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
 test of scenes with several passes (src/pvr/ta_passtest.h) is no longer on the disc, only in tests/pvr: a console hung in it.
 
 Next row, `TA: pool 0.31 reg 0.12 open 0.45 e0 l0 a0` (only if the error row left it room): column TA by place, ms an update over all stages: **pool** = the CPU wants a pool chunk

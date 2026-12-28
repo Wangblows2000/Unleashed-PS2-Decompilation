@@ -1284,7 +1284,7 @@ and holder and count only behind that: the pager may wait there, and another thr
 **Stale lines.** A dirty line of the pool written back later would lie over the new entry in RAM; a clean one would give old data to a reader. OCBI of the run's lines before the loop removes both; only lines written whole.
 
 **Proof.** `tests/sh4/sq_strip.sh`: twins against the MOVCA.L loops on the interpreter with cache, queues and interrupts (`sh4run -q`): 3,000 runs, 225,951 entries and 153,566 other bursts right; seven planted faults seen. tests/pvr/run_eq.sh links the real path. No emulator shows a
-stale line, so BENCH=1 discs carry `dc_sqbench.c`: the last line of the bench table, `sq wrong/looked w p|own their|planted x3|cycles cached>queues x entries an update` (the file's head explains it): the first five numbers must be 0 and the
+stale line, so BENCH=1 discs carry `dc_sqbench.c`: one row under the bench table, `sq wrong/looked whole part | own their | planted x3 | cycles cached>queues` (the file's head explains it): the first five numbers must be 0 and the
 three planted ones must not be, or the row proves nothing.
 Way back: `dc_sqs.k` stays 0.
 
