@@ -175,8 +175,7 @@ static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     }
     return 0;
 }
-static void pu_use(uint32_t);
-static void play_count(uint32_t pg) { pu_use(pg); }
+static void play_count(uint32_t pg) { (void)pg; }
 static void pl_add(uint32_t pg, uint32_t va) { (void)pg; (void)va; }
 static int qprintf(const char *f, ...) { (void)f; return 0; }
 #define printf qprintf
@@ -717,28 +716,17 @@ static void rawslots(void) {
     if (!slot_give() || l2_of[41] || slot_give()) FAIL("raw: a file page given, FK_MANY");
     /* dropped in play it would come back from the disc: no slot holds it, none is worth less (dc_vmem.c then compresses it) */
     {   /* slots the play leaves over: less one for each page asked for past the head, and for a file page asked for that is out of RAM */
-        memset(pu_now, 0, sizeof pu_now); memset(pu_was, 0, sizeof pu_was); fk_pl[1] = 0;
-        const int a = dc_cold_l2_spare(~0u); pu_now[0] |= 8u; const int b = dc_cold_l2_spare(~0u); pu_now[1] |= 1u << 18; const int c = dc_cold_l2_spare(~0u);
-        fk_pl[1] = 1; pu_use(FK_BASE + 1); const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
+        uint8_t sp[sizeof play_pi]; memcpy(sp, play_pi, sizeof sp); memset(play_pi, 0, sizeof play_pi); fk_pl[1] = 0;
+        const int a = dc_cold_l2_spare(~0u); play_pi[3] = 1; const int b = dc_cold_l2_spare(~0u); play_pi[50] = 9; const int c = dc_cold_l2_spare(~0u);
+        fk_pl[1] = 1; const int d = dc_cold_l2_spare(~0u); fk_in[1] = 1; const int e = dc_cold_l2_spare(~0u); fk_in[1] = 0; fk_pl[1] = 2;
         if (a != (int)l2_nv - L2_SPARE || b != a || c != a - 1 || d != a - 2 || e != a - 1) FAIL("spare: %d %d %d %d %d of %u", a, b, c, d, e, l2_nv);
         {   const uint32_t c0 = l2_cap[0], c1 = l2_cap[1];                                /* short, but the code cache could not take one: none comes back */
-            memset(pu_now, 255, sizeof pu_now); l2_cap[0] = l2_cap[1] = ~0u;
+            memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u;
             const int f = dc_cold_l2_spare(l2_keep), g = dc_cold_l2_spare(l2_keep - 1u); l2_cap[1] = l2_nv; const int h = dc_cold_l2_spare(~0u);
             l2_cap[0] = c0; l2_cap[1] = c1;
             if (f >= 0 || g || h) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);
         }
-        /* a page asked for once counts for PU_FLIPS to 2 PU_FLIPS flips, one asked for again all the time */
-        memset(pu_now, 0, sizeof pu_now); memset(pu_was, 0, sizeof pu_was); play_on = 1;
-        { uint32_t gone = 0;
-          play_count(60); play_count(61);
-          for (uint32_t i = 1; i <= 3 * PU_FLIPS; i++) {
-              dc_cold_l2_grow(0); if (i % 100 == 0) play_count(61);
-              const int o1 = pu_now[1] >> 28 & 1u || pu_was[1] >> 28 & 1u, o2 = pu_now[1] >> 29 & 1u || pu_was[1] >> 29 & 1u;
-              if (!o1 && !gone) gone = i;
-              if (!o2) FAIL("spare: a page in use no longer counts after %u flips", i);
-          }
-          if (gone < PU_FLIPS || gone > 2 * PU_FLIPS) FAIL("spare: a page asked for once counts for %u flips", gone);
-        }
+        memcpy(play_pi, sp, sizeof sp);
     }
     #define KEEP(sa) dc_cold_file_keep(sa, 0, dc_cold_file_far())
     if (!KEEP(777)) FAIL("keep: no slot, but the page may go");
