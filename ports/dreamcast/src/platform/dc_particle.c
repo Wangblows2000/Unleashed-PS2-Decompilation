@@ -7,6 +7,8 @@
  *   + node+0x90 * e+0x70, texture offset e+0xA0 + node+0xC0 * e+0x90; then func_00101120; pop.  Of the two products only row 3 and the
  *   w column are left, so only those are computed: the same products and sums in the same order.  The quads of a node (layout 4) go in one
  *   DMA tag (DC_QUADS, dc_quad.h): the model's corners once, then a matrix, a colour and an offset each.
+ * func_00101610 (the same four): the same without a turn, with a size across and one up: node+0x60 bit 0 / 1: across / up is e+0x50 + [node+0x64] * e+0x40,
+ *   else e+0x54 + [node+0x64][1] * e+0x44 / e+0x58 + [node+0x64][2] * e+0x48.
  * func_00101AB0 (the same four): particles that lie in space (rings of light, debris): M = CAMROT * (top * e's matrix, moved by node+0x20, * the part's
  *   matrix node+0x124 [e+0x64]), colour and offset as above, then func_00101120.  PROJ * CAMROT * top is made once a node and moved part once
  *   while e+0x64 stays: two products a quad with FTRV (dc_mat4.h) in place of five; their last bits differ from the original's (picture only).
@@ -47,6 +49,7 @@ uint32_t func_000FF6E0(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00537B60(uint32_t, uint32_t);
 uint32_t __real_func_00101890(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __real_func_00101AB0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __real_func_00101610(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __real_func_00101120(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t func_000D6BD0(uint32_t), func_000D6C10(uint32_t), func_00104DB0(uint32_t), func_001053F0(uint32_t, uint32_t);
 uint32_t func_005187D0(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t), __wrap_func_00518850(uint32_t, uint32_t, float, float, float);
@@ -64,13 +67,13 @@ static inline uint32_t pt_open(uint32_t c, uint32_t g, uint32_t kind) {   /* fun
     W(c + 0x30) = v; W(g + 0x10) = kind; W(c + 0x44) = 1;
     return (v & 0x0FFFFFFFu) | 0x30000000u;
 }
-static inline float pt_unit(float v) { return !(v <= 1.0f) ? 1.0f : v < 0.0f ? 0.0f : v; }
-static inline int pt_quad(uint32_t model) {   /* a model whose draw is ours */
-    if (!model || W(model + 0x10) || !W(model + 0x18) || W(model + 0x14) - 1u > 3u) return 0;
 static inline float pt_floor(float v) {
     union { float f; int32_t i; } u = { v };
     return (uint32_t)u.i < 0x4B000000u ? (float)(int32_t)v : func_0067B090(v);   /* 0 .. 2^23: the whole part */
 }
+static inline float pt_unit(float v) { return !(v <= 1.0f) ? 1.0f : v < 0.0f ? 0.0f : v; }
+static inline int pt_quad(uint32_t model) {   /* a model whose draw is ours */
+    if (!model || W(model + 0x10) || !W(model + 0x18) || W(model + 0x14) - 1u > 3u) return 0;
     const uint32_t light = W(LIGHT), vt = W(model + 0x24);
     return light != 1 && light != 3 && IS(W(vt + 0x28), func_000FFD20, 0x000FFD20u) && IS(W(vt + 0x1C), func_000FF6E0, 0x000FF6E0u);
 }
@@ -198,23 +201,28 @@ static inline __attribute__((always_inline)) void pt_look(const float *P, const 
     if (type == 4) { if (!many->n) pt_begin(); pt_many_add(many, model, c, du, dv, m, whole); }
     else pt_draw(model, c, du, dv, m, whole);
 }
-uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32_t mat) {
+static inline __attribute__((always_inline)) uint32_t pt_facing(uint32_t a0, uint32_t node, uint32_t model, uint32_t mat, const int flat) {   /* flat: 0x101610 */
     const int32_t n = (int32_t)W(node + 0x128);
     if (n <= 0) return 0;
     const uint32_t cnt = W(node + 0x84), fl = W(node + 0x88), stk = W(STACK), top = W(stk + 0xC);
     uint32_t e = W(node + 0x12C);
-    if (!pt_quad(model) || W(stk + 4) >= W(stk) || cnt > 4 || ((top | e) & 15)) return __real_func_00101890(a0, node, model, mat);
+    if (!pt_quad(model) || W(stk + 4) >= W(stk) || cnt > 4 || ((top | e) & 15)) return flat ? __real_func_00101610(a0, node, model, mat) : __real_func_00101890(a0, node, model, mat);
     const float *S = (const float *)(uintptr_t)top, *K = (const float *)(uintptr_t)CAMROT, *P = (const float *)(uintptr_t)node;
-    const float sx = pt_len(S), sy = pt_len(S + 4), size = F(W(node + 0x64)), tx = P[8], ty = P[9], tz = P[10];
-    const float turn = F(W(node + 0x74) + 8), zero = 0.0f;
+    const float sx = pt_len(S), sy = pt_len(S + 4), *const Z = (const float *)(uintptr_t)W(node + 0x64), size = Z[0], tx = P[8], ty = P[9], tz = P[10];
+    const float turn = flat ? 0.0f : F(W(node + 0x74) + 8), zero = 0.0f;
+    const uint32_t same = flat ? W(node + 0x60) : 0;
     const uint32_t type = W(model + 0x14);
-    float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* Matrix4_Multiply rounds its addresses down to 16, the SH-4 stack is less aligned */
+    float room[19], *const m = (float *)(((uintptr_t)room + 15) & ~(uintptr_t)15);   /* dc_mat4_x rounds its addresses down to 16, the SH-4 stack is less aligned */
     pt_many_t many = { 0, 0, 0 };
     m[8] = m[9] = 0.0f; m[10] = 1.0f;
     for (int32_t i = 0; i < n; i++, e += 0xC0) {
         const float *E = (const float *)(uintptr_t)e;
-        const float s = (zero + E[0x14]) + size * E[0x10];
-        if (s == 0.0f) { if (!many.n) pt_begin(); continue; }
+        float s = (zero + E[0x14]) + size * E[0x10], up = s;
+        if (flat) {
+            if (!(same & 2)) up = (zero + E[0x16]) + Z[2] * E[0x12];
+            if (!(same & 1)) s = (zero + E[0x15]) + Z[1] * E[0x11];
+        }
+        if (s == 0.0f && up == 0.0f) { if (!many.n) pt_begin(); continue; }
         __builtin_prefetch(E + 0x30); __builtin_prefetch(E + 0x38); __builtin_prefetch(E + 0x40); __builtin_prefetch(E + 0x48);
         float r3[3], w0 = 0.0f, w1 = 0.0f, w2 = 0.0f;
         for (int l = 0; l < 4; l++) {   /* column l of top * e's matrix, row 3 moved; w column of K * that */
@@ -226,7 +234,8 @@ uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32
         }
         m[3] = w0; m[7] = w1; m[11] = w2;
         for (int l = 0; l < 4; l++) m[12 + l] = ((K[l] * r3[0] + K[4 + l] * r3[1]) + K[8 + l] * r3[2]) + K[12 + l];   /* its row 3, whose w is 1 */
-        {   /* scale, turn, scale: the products with the identity's zeros stay (signs of zero) */
+        if (flat) { m[0] = sx * s; m[1] = m[2] = (zero * sx) * s; m[4] = m[6] = (zero * sy) * up; m[5] = sy * up; }
+        else {   /* scale, turn, scale: the products with the identity's zeros stay (signs of zero) */
             float si, co;
             pt_sincos((int32_t)turn + (int32_t)W(e + 0x60), &si, &co);
             const float zx = zero * sx, zy = zero * sy;
@@ -246,6 +255,8 @@ static inline int pt_gone(uint32_t model, const float *m) {   /* pt_behind for a
     for (int i = 0; i < 4; i++, v += step) if (!(((v[0] * m[3] + v[1] * m[7]) + v[2] * m[11]) + m[15] <= 0.0f)) return 0;
     return 1;
 }
+uint32_t __wrap_func_00101890(uint32_t a0, uint32_t node, uint32_t model, uint32_t mat) { return pt_facing(a0, node, model, mat, 0); }
+uint32_t __wrap_func_00101610(uint32_t a0, uint32_t node, uint32_t model, uint32_t mat) { return pt_facing(a0, node, model, mat, 1); }
 uint32_t __wrap_func_00101AB0(uint32_t a0, uint32_t node, uint32_t model, uint32_t mat) {
     const int32_t n = (int32_t)W(node + 0x128);
     if (n <= 0) return 0;

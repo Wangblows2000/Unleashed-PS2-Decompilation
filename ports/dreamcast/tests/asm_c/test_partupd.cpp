@@ -58,7 +58,7 @@ void *mips_resolve(u32 t) { if (t == 0x00104D30) return (void *)h_delete; return
 void *mips_resolve_w(u32 t, u32, u32, u32) { return mips_resolve(t); }
 /* the draw's callees: not reached here */
 #define NO(r, f, ...) r f(__VA_ARGS__) { abort(); }
-NO(u32, __real_func_00101890, u32, u32, u32, u32) NO(u32, __real_func_00101AB0, u32, u32, u32, u32) NO(u32, __real_func_00101120, u32, u32, u32, u32, u32, u32, u32, u32) NO(u32, func_000FFD20, u32)
+NO(u32, __real_func_00101890, u32, u32, u32, u32) NO(u32, __real_func_00101610, u32, u32, u32, u32) NO(u32, __real_func_00101AB0, u32, u32, u32, u32) NO(u32, __real_func_00101120, u32, u32, u32, u32, u32, u32, u32, u32) NO(u32, func_000FFD20, u32)
 NO(u32, func_000FF6E0, u32, u32, u32, u32) NO(u32, __wrap_func_00537B60, u32, u32) NO(u32, Matrix4_Multiply, u32, u32, u32) NO(u32, func_005184C0, u32, u32, u32)
 }
 #define TRACK (KEYS + 0x100 * (rnd() % 64))
