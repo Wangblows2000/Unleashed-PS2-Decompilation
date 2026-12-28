@@ -85,7 +85,7 @@ static inline void pt_begin(void) {
     W(SENT) = 1;
 }
 static inline __attribute__((always_inline)) void pt_mat(uint32_t d, const float *m, const int whole) {   /* whole: m has PROJ in it */
-    if (!whole) { Matrix4_Multiply(d, PROJ, (uint32_t)(uintptr_t)m); return; }
+    if (!whole) { dc_mat4_x(d, PROJ, (uint32_t)(uintptr_t)m); return; }
     const uint32_t *s = (const uint32_t *)(const void *)m;
     for (uint32_t i = 0; i < 64; i += 16, s += 4) { W(d + i) = s[0]; W(d + i + 4) = s[1]; W(d + i + 8) = s[2]; W(d + i + 12) = s[3]; }
 }
