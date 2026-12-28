@@ -33,7 +33,8 @@ while [ -z "$slot" ]; do
     if kill -0 "${f##*.}" 2>/dev/null; then head=$f; break; fi; rm -f "$Q/$f"
   done
   if [ "${head##*.}" = "$$" ]; then
-    N=${FLYCAST_SLOTS:-4}; case $me in 0*) ;; *) [ $N -ge 2 ] && N=$((N - 1));; esac
+    # $L.slots: live override, raises or lowers the cap without restarting waiters (as tools/input/run_script.py)
+    N=${FLYCAST_SLOTS:-4}; V=; read -r V 2>/dev/null < "$L.slots" || :; case ${V:-x} in *[!0-9]*) ;; *) N=$V;; esac; case $me in 0*) ;; *) [ $N -ge 2 ] && N=$((N - 1));; esac
     for i in $(seq 0 $((N - 1))); do
       exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
     done
