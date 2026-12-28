@@ -21,7 +21,10 @@ dc_vu1_glue.undo_n = 0@(void)0
 kind != 2;@1;
 &tb[c & 1]@tb
 vif.base = 0;@
-(uint32_t)(kind > 3)@0
+(uint32_t)(kind > 4)@0
+if (kind == 4) memcpy@if (0) memcpy
+DC_STRIP_LAYER2)) == DC_STRIP_LIT@DC_STRIP_LAYER2)) == 1234
+DC_STRIP_LIT | DC_STRIP_TWO | DC_STRIP_LAYER2@DC_STRIP_LIT | DC_STRIP_LAYER2
 | vif.mode | vif.mask@| vif.mode
 if (rec) c@if (rec & 1) c
 if (c | rec)@if (c)
