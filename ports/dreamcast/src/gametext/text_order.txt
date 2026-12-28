@@ -1,7 +1,7 @@
 # Written by tools/prof/order_text.py: hot resident functions, .bss and .data / .rodata objects in cache placement order (read by
 # tests/mem/coldsplit.py --textorder). FILE.o:NAME = a static of that object, @ = offset in the section (data: operand cache index),
 # always kept: what outgrows its slot goes behind the list. + = small one that fills the gap in front of the next item. Regenerate: docs/SH4_PERF.md "Cache simulator".
-+dc_sceDmaReset
+dc_sceDmaReset @100
 dc_skin_lf @260
 +__wrap_func_00517A20
 +__cxa_guard_release
