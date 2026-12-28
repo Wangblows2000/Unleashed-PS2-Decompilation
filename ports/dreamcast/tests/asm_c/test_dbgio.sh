@@ -1,7 +1,7 @@
 #!/bin/bash
 # Host test of src/platform/dc_dbgio.c (interrupt-driven SCIF console, never waits): tests/asm_c/test_dbgio.sh [SRC] [STEPS] [SEEDS]
 # Builds tests/asm_c/test_dbgio.c (SCIF/IRQ model, stub KOS headers in tests/asm_c/dbgio_stub) against SRC with the
-# production ring (64 KiB from the heap), the game disc's (8 KiB, static), a 256-byte ring (wraps, full ring and drops on most writes) and no heap (the
+# production ring (64 KiB from the heap), the game disc's (4 KiB, static), a 256-byte ring (wraps, full ring and drops on most writes) and no heap (the
 # 8 KiB static ring + note), runs each seed, then builds mutants that must FAIL: no TEND clear when bytes are queued,
 # no TIE (no background drain), interrupt-context writes synchronous (busy), waiting for room instead of dropping,
 # drops not counted, drop report never queued. Binaries under build-sh4/ (removed on exit), no output files.
