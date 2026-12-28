@@ -128,7 +128,6 @@ void ta_pal(uint32_t unit, const uint32_t *e) {
  * anew by KOS for the next scene, as always. Returns why: 8 / 4 the interrupt's bits, 1 / 2 the position of the pointers / vertices; 0: render it. */
 #define TA_ERR (1u << 3 | 1u << 2)
 #define HOLLY_ERR (*(volatile uint32_t *)0xA05F6908u)
-#define HOLLY_NRM (*(volatile uint32_t *)0xA05F6900u)
 extern uint32_t dc_holly_err __attribute__((weak)), dc_ta_err __attribute__((weak)), dc_holly_own __attribute__((weak));   /* src/platform/dc_kosfast.c */
 extern void (*dc_holly_end)(void) __attribute__((weak));
 uint32_t ta_tight;                          /* gs_pvr.c opb_fits: eighths of the pointer room taken off: 2 more for each scene held, 1 less after TIGHT_N good ones, or TIGHT_Q far from the limit. Not 0: scenes go in pieces (send_tight) */
@@ -209,37 +208,20 @@ static dc_dma_ticket ta_tks[TA_NCHUNKS + 1] __attribute__((aligned(32)));
 #define ta_tk (ta_tks + 1)
 #define ta_tkd ta_tks[0]                     /* a transfer known to be over, and all before it: one question a transfer, not one a chunk */
 #ifndef DC_NOSTATS
-static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* four lines of each chunk, those a DMA took: until it is handed out again nobody may write them */
-static uint8_t ck_lo[TA_NCHUNKS], ck_hi[TA_NCHUNKS];    /* the chunk's entries it took: others may be another scene's, still being written */
+static uint32_t ck_sum[TA_NCHUNKS], ck_n;   /* a few lines of each chunk of a spill as sent: until it is handed out again nobody may write it */
+static uint8_t ck_on[TA_NCHUNKS];
 static uint32_t ck_lines(uint32_t c) {
-    uint32_t h = 0, e = c * 7u % (TA_CHUNK / 4);
-    for (uint32_t i = 0; i < 4; i++, e += TA_CHUNK / 4) {
-        const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (((c << TA_CHUNK_SHIFT) + e) << 5));
-        if (e >= ck_lo[c] && e < ck_hi[c]) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
-    }
+    const uint32_t *p = (const uint32_t *)(const void *)(ta_pool + (c << (TA_CHUNK_SHIFT + 5))) + 8u * (c * 7u % (TA_CHUNK / 4));
+    uint32_t h = 0;
+    for (uint32_t i = 0; i < 4; i++, p += 8 * (TA_CHUNK / 4)) for (int k = 0; k < 8; k++) h = (h << 5 | h >> 27) + p[k];
     return h;
-}
-/* Entries a to b - 1 of the pool sent; not the run's last one, `end` (ta_pass.h tz_rest writes a clip over it, after its transfer) */
-static void ck_take(uint32_t a, uint32_t b, uint32_t end) {
-    if (b == end) b--;
-    for (uint32_t c = a >> TA_CHUNK_SHIFT; c <= (b - 1) >> TA_CHUNK_SHIFT && b > a; c++) {
-        const uint32_t o = c << TA_CHUNK_SHIFT;
-        ck_lo[c] = (uint8_t)(a > o ? a - o : 0); ck_hi[c] = (uint8_t)(b - o < TA_CHUNK ? b - o : TA_CHUNK);
-        ck_sum[c] = ck_lines(c);
-    }
 }
 #endif
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c);
 static void bus_free(const char *what);
 static void ta_sync(void);
-static void ends_again(void);
-#ifdef DC_BENCH
-#define TA_AT(k, call) do { const uint32_t w_ = dc_perf_pw[DCW_TA]; call; dc_perf_ta_at[k] += dc_perf_pw[DCW_TA] - w_; } while (0)
-#else
-#define TA_AT(k, call) do { call; } while (0)
-#endif
 static __attribute__((noinline)) uint32_t *grow_wait(uint32_t *const p, const dc_dma_ticket t) {
-    TA_AT(DCT_POOL, dc_dma_wait(DC_DMA_PVR, t));
+    dc_dma_wait(DC_DMA_PVR, t);
     ta_tkd = t;
     return p;
 }
@@ -255,8 +237,7 @@ static inline __attribute__((always_inline)) uint32_t *chunk_take(const int l, c
 #ifndef DC_NOSTATS
     if (t) {
         dc_dma_wait(DC_DMA_PVR, t);
-        if (ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, t);
-        ck_sum[c] = ck_hi[c] = 0;
+        if (ck_on[c] && ck_lines(c) != ck_sum[c]) guard_line(++ck_n, "pool chunk written while the DMA reads it", c, (uint32_t)l, t);
         ta_tk[c] = 0;                                       /* (its sum is compared once; for the wait an old number does no harm) */
     }
 #endif
@@ -352,10 +333,8 @@ static int wait_ready(void) {               /* pvr_wait_ready with the timeout r
  * write or free what the PVR may still read: wait again, however long it takes, each timeout reported. */
 uint32_t ta_wait_idle(void) {               /* returns us */
     const uint32_t t0 = (uint32_t)timer_us_gettime64();
-    while (pvr_state.render_busy || (!ta_is_open && pvr_state.ta_busy)) {
-        if (!ta_is_open) dc_dma_wait(DC_DMA_PVR, dc_dma_last(DC_DMA_PVR));      /* (KOS's wait does not look after the queue) */
-        if (kos_wait(pvr_state.render_busy) < 0) { render_tmo(); ends_again(); }
-    }
+    while (pvr_state.render_busy || (!ta_is_open && pvr_state.ta_busy))
+        if (kos_wait(pvr_state.render_busy) < 0) render_tmo();
     return (uint32_t)timer_us_gettime64() - t0;
 }
 /* A large scene needs set 0. Called with the last scene's render started (ta_open: the TA is idle), so if set 1 is next, set 0 is
@@ -414,14 +393,14 @@ static void opb_unit(void) {                /* ta_open, for every scene */
 }
 uint32_t ta_opb_sent(void) {
     if (opb_sh < 0) return 0;
-    TA_AT(DCT_REG, ta_sync());              /* what is still on its way is not in the register: the bound would be too low */
+    ta_sync();                              /* what is still on its way is not in the register: the bound would be too low */
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
     if (pos > PVR_GET(PVR_TA_OPB_END)) return 2u * TA_OPB_CAP;      /* full: nothing more fits (the scene will not be rendered: scene_over) */
     return pos > init ? (pos - init) >> 2 : 0;
 }
 uint32_t ta_vb_sent(void) {
     if (opb_sh < 0) return 0;
-    TA_AT(DCT_REG, ta_sync());
+    ta_sync();
     return PVR_GET(PVR_TA_VERTBUF_POS) - PVR_GET(PVR_TA_VERTBUF_START);   /* (Flycast: never advances) */
 }
 int ta_opb_quiet(uint32_t sent, uint32_t wait) {
@@ -831,9 +810,9 @@ static void chk_frame(void) {
 
 /* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
  * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
- * not waited for; anything written to the TA by the CPU (sq_send) first waits for the last one. So behind a DMA the small pieces go by
- * DMA too: up to TA_TAILS rests under TA_DMA_MIN a call (an interrupt each), and a list's end always (list_end). Nothing is waited for but
- * the pool's chunks (ta_grow). The order, and what may go wrong: docs/DMA.md, "A list ends without the CPU". The pool's
+ * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one.
+ * A list that stays open (ta_send_list keep_open: a spill) is not waited for at all: the chunks are (ta_grow), and the next
+ * pvr_list_begin (dc_dma_sq). Its rest under TA_DMA_MIN then goes by DMA too, up to TA_TAILS times a call (an interrupt each). The pool's
  * lines are written back before the first transfer of a run starts. A long run goes in parts, the first of TA_PART chunks: they are the
  * first to be handed out again (ta_release sorts them), so what comes next need not wait for the whole run. */
 #define TA_DMA_MIN 4096u
@@ -853,52 +832,26 @@ static void ta_sync(void) {
     if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); if ((int32_t)(ta_pending - ta_tkd) > 0) ta_tkd = ta_pending; ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
     bus_free("TA written beside its DMA");
 }
-/* Something of ours, or a texture upload, is on its way: a store queue burst would have to wait for it. */
-static int ta_behind(void) { return ta_pending || dc_dma_busy(DC_DMA_PVR); }
-static void sq_send(const void *p, uint32_t n) {
-    ta_sync();
-    sq_lock((void *)PVR_TA_INPUT);          /* (waits for the uploads: dc_dma_sq). pvr_prim: KOS's pvr_list_dma must be off (dc_platform.c) */
-    pvr_prim(p, n);
-    sq_unlock();
-}
-/* Small pieces that are not in the pool: 192 bytes at most, not written again before their transfer is over. */
-#define SMALL_N 8u
-static uint32_t sm_buf[SMALL_N][48] __attribute__((aligned(32)));
-static dc_dma_ticket sm_tk[SMALL_N];
-static uint32_t sm_i;
-static uint32_t *small_get(void) {
-    sm_i = (sm_i + 1) % SMALL_N;
-    dc_dma_wait(DC_DMA_PVR, sm_tk[sm_i]);
-    sm_tk[sm_i] = 0;
-    return sm_buf[sm_i];
-}
-static void small_put(uint32_t n) {         /* what small_get gave last */
-    if (ta_mode == TA_SUBMIT_DMA && ta_behind()) {
-        const dc_dma_ticket t = dc_dma_pvr(sm_buf[sm_i], 0, n, DC_DMA_TA, 0, NULL, NULL);
-        if (t) { sm_tk[sm_i] = ta_pending = t; ta_cur.dma_xfers++; return; }
-    }
-    sq_send(sm_buf[sm_i], n);
-}
 /* n entries from entry `off` of pool chunk c on, chunks that follow each other */
 static void send_run(uint32_t c, uint32_t off, uint32_t n, int open) {
     const uint8_t *src = ta_pool + (c << (TA_CHUNK_SHIFT + 5)) + (off << 5);
     uint32_t a = 0, part = TA_PART;
     ta_cur.bytes += 32 * n; ta_cur.xfers++;
-    if (ta_mode == TA_SUBMIT_DMA && (32 * n >= TA_DMA_MIN || (ta_tails && ta_behind() && ta_tails--))) {
+    if (ta_mode == TA_SUBMIT_DMA && (32 * n >= TA_DMA_MIN || (open && ta_pending && ta_tails && ta_tails--))) {
         dc_dma_wback(src, 32 * n);
         while (a < n) {
             uint32_t e = part * TA_CHUNK - off;
-            if (e > n || part > 5 * TA_PART) e = n;
+            if (!open || e > n || part > 5 * TA_PART) e = n;
             const dc_dma_ticket t = dc_dma_pvr(src + 32 * a, 0, 32 * (e - a), DC_DMA_TA, DC_DMA_CLEAN, NULL, NULL);
             if (!t) break;                  /* rejected: store queues keep the frame complete */
-            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) ta_tk[c + k] = t;
-            DC_STAT(ck_take((c << TA_CHUNK_SHIFT) + off + a, (c << TA_CHUNK_SHIFT) + off + e, (c << TA_CHUNK_SHIFT) + off + n));
+            for (uint32_t k = (off + a) >> TA_CHUNK_SHIFT; k <= (off + e - 1) >> TA_CHUNK_SHIFT; k++) { ta_tk[c + k] = t; DC_STAT(if ((ck_on[c + k] = (uint8_t)open)) ck_sum[c + k] = ck_lines(c + k)); }
             ta_pending = t; ta_cur.dma_xfers++;
             a = e; part *= 5;
         }
         if (a == n) return;
     }
-    sq_send(src + 32 * a, 32 * (n - a));
+    ta_sync();
+    pvr_prim(src + 32 * a, 32 * (n - a));
 }
 uint32_t ta_end_clip[TA_NLISTS];
 static int ta_lead;                         /* the opaque list is being sent, with the head of the translucent one at its end (ta_pass.h tz_lead) */
@@ -1021,11 +974,10 @@ void ta_strm_begin(void) { pvr_state.lists_enabled |= TA_HOLD; }
  * moves down to the tile matrix for several passes (128 bytes before it: the TA may store at the limit, KOS puts the background plane at the end). */
 static uint32_t g_over;
 int ta_pass_begin(void) {
-    ta_sync();
     if ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS) {
         const uint32_t t0 = (uint32_t)timer_us_gettime64(); uint32_t t = 0, due = 100000u;
         while ((pvr_state.lists_transferred & TA_LISTS) != TA_LISTS)
-            if ((t = (uint32_t)timer_us_gettime64() - t0) >= due) { due += 100000u; DC_CRUMB(CR_TA, 0xB0 + ta_pass, pvr_state.lists_transferred); render_tmo(); ends_again(); }
+            if ((t = (uint32_t)timer_us_gettime64() - t0) >= due) { due += 100000u; DC_CRUMB(CR_TA, 0xB0 + ta_pass, pvr_state.lists_transferred); render_tmo(); }
         t = (uint32_t)timer_us_gettime64() - t0;
         dc_perf_pass_waits++; if (t > dc_perf_pass_us) dc_perf_pass_us = t;
         dc_perf_pvr(DCW_TA, t);
@@ -1085,8 +1037,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     }
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
-    TA_AT(DCT_OPEN, ta_sync());             /* (KOS's wait does not look after the queue) */
-    TA_AT(DCT_OPEN, while (wait_ready() < 0) ends_again());  /* previous scene's TA data handed to the renderer: until then its set is not free */
+    while (wait_ready() < 0) ;              /* previous scene's TA data handed to the renderer: until then its set is not free */
     itp_open(rw, rh, !small);
     if (!small) ta_set0(rtt != 0, rw, rh);
     ta_pass = 0;
@@ -1100,73 +1051,25 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
         guard_line(++g_bad, "bad target (KOS refused)", rw, rh, stride);
         return 0;
     }
-    /* KOS's pvr_start_ta_rendering, which its pvr_list_begin does before a lock of the store queues (a wait for the uploads). The TA is ready: above. */
-    if (!pvr_state.vbuf_doublebuf) pvr_wait_render_done();
-    pvr_state.ta_checked_ready = 1;
-    pvr_state.curr_to_texture = pvr_state.next_to_texture;
-    pvr_state.to_txr_rp = pvr_state.next_to_txr_rp;
-    pvr_state.to_txr_w = pvr_state.next_to_txr_w; pvr_state.to_txr_h = pvr_state.next_to_txr_h;
-    pvr_state.to_txr_stride_px = pvr_state.next_to_txr_stride_px;
-    pvr_state.to_txr_addr = pvr_state.next_to_txr_addr;
-    pvr_state.ta_busy = 1;
     ta_is_open = 1;
     zk_open(rtt);
     return 1;
 }
 void ta_depths(int l, const ta_seg_t *seg, int nseg, int keep_open) { if (!(tz_done >> l & 1)) tz_pass(l, seg, nseg, keep_open); }
-static void none_put(uint32_t *e, int l, uint32_t clip) {
-    ta_none(e, l, clip);
-    CHK_ENTRIES(l, e, 4); ITP_ENTRIES(e, 4);
-    ta_cur.bytes += 128;
-}
 static void send_none(int l, uint32_t clip) {   /* list l open: ta_none behind what was sent */
-    none_put(small_get(), l, clip);
-    small_put(128);
-}
-/* The list's end: ta_none if its last strip was clipped, KOS's blank header (a list without one has no type), the end-of-list. KOS's
- * pvr_list_finish would send the last two by store queue, after a wait for the DMA. The last list's end starts the render, by interrupt, at any
- * moment from small_put on: what that reads (the fog) is staged before. */
-static uint8_t end_l[TA_NLISTS];            /* the lists as they ended last, the latest last */
-static void end_words(uint32_t *h, int l) { memset(h, 0, 64); h[0] = 0x80840012u | (uint32_t)list_id[l] << 24; }
-static void list_end(int l, uint32_t clip) {
-    uint32_t *const e = small_get(), *h = e;
-    if (clip) { none_put(e, l, clip); h += 32; }
-    end_words(h, l);
-    for (int k = 0; k < TA_NLISTS - 1; k++) end_l[k] = end_l[k + 1];
-    end_l[TA_NLISTS - 1] = (uint8_t)l;
-    fog_next(); if (!__real_pvr_begin_queued_render) render_regs();
-    pvr_state.lists_closed |= 1u << list_id[l];
-    small_put((uint32_t)(h + 16 - e) * 4u);
-    pvr_state.list_reg_open = PVR_LIST_NONE;
-}
-/* A wait for the TA has run out (100 ms) with nothing on its way: a list's end was lost, with a DMA that ended wrong or in the TA's FIFO, and the
- * scene would never be drawn. The first of its lists that has not ended gets another end; the next one, if it lacks one too, after the next 100 ms. An end
- * that came late after all must not be followed by a second: that would open and end the list in the next scene. So the look and the burst are one,
- * interrupts off, and an event not taken yet counts as come. */
-#define LIST_EVT (1u << ASIC_EVT_PVR_OPAQUEDONE | 1u << ASIC_EVT_PVR_TRANSDONE | 1u << ASIC_EVT_PVR_PTDONE)
-static void ends_again(void) {
-    uint32_t e[16] __attribute__((aligned(32))), miss = 0;
-    if (dc_dma_busy(DC_DMA_PVR)) return;
-    sq_lock((void *)PVR_TA_INPUT);          /* the FIFO is empty */
-    const int o = irq_disable();
-    if (pvr_state.ta_busy && pvr_state.list_reg_open == PVR_LIST_NONE && !(HOLLY_NRM & LIST_EVT)) miss = pvr_state.lists_closed & ~pvr_state.lists_transferred;
-    for (int k = 0; miss && k < TA_NLISTS; k++) if (miss >> list_id[end_l[k]] & 1) {
-        end_words(e, end_l[k]);
-        pvr_state.list_reg_open = list_id[end_l[k]];
-        pvr_prim(e, sizeof e);
-        pvr_state.list_reg_open = PVR_LIST_NONE;
-        break;
-    }
-    irq_restore(o);
-    sq_unlock();
-    if (miss) guard_line(++dc_perf_ta_again, "list end sent again", miss, dc_dma_stats.end_bad, dc_dma_stats.end_early);
+    uint32_t e[32] __attribute__((aligned(32)));
+    ta_none(e, l, clip);
+    ta_sync();
+    CHK_ENTRIES(l, e, 4); ITP_ENTRIES(e, 4);
+    ta_cur.bytes += sizeof e;
+    pvr_prim(e, sizeof e);
 }
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
     ta_cur.lbytes[l] -= b0;
     ta_depths(l, seg, nseg, keep_open);     /* before any byte of the list goes, and before the store queues are locked */
-    pvr_state.list_reg_open = list_id[l];   /* (no other is open: each ends in the call that sends its rest) */
+    pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
     ta_tails = TA_TAILS;
     void (*const send)(int, uint32_t, uint32_t, int) = __builtin_expect(ta_tight != 0, 0) && opb_sh >= 0 && !pvr_state.ta_target ? send_tight : send_range;
     uint32_t rs = 0, re = 0; int open = 0;
@@ -1178,22 +1081,25 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         rs = s; re = e; open = 1;
     }
     if (open) send(l, rs, re, keep_open);
-    uint32_t clip = keep_open ? 0 : ta_end_clip[l];
     if (ta_lead) {
-        send_none(l, clip);
+        send_none(l, ta_end_clip[l]);
         send_range(TA_TR, tl.s, tl.s + tl.n, 0);
-        clip = tl.end;
+        if (tl.end) send_none(l, tl.end);
         ta_lead = 0;
-    }
+    } else if (!keep_open && ta_end_clip[l]) send_none(l, ta_end_clip[l]);
+    if (!keep_open) ta_sync();
     chk_list_end(l, keep_open);
-    if (!keep_open) list_end(l, clip);
+    if (!keep_open) { fog_next(); if (!__real_pvr_begin_queued_render) render_regs(); }   /* before the list's end: the last one starts the render */
+    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again, and waits for the DMA */
+    else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
     ta_cur.lbytes[l] += ta_cur.bytes;
     return ta_cur.bytes - b0;
 }
 void ta_close(void) {
     DC_CRUMB(CR_TA, 0xC, ta_cur.bytes);
-    pvr_scene_finish();                     /* (all lists have ended: it sends nothing. The scene's texture uploads went into the queue before the last end.) */
+    { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
+    pvr_scene_finish();
     ta_is_open = 0;
     chk_close();
     if (ta_cur.bytes == open_b0) {          /* nothing but KOS's blank list headers: measured, not an error */
@@ -1213,7 +1119,7 @@ void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t
     ta_lead = tz_lead(seg, nseg) != 0;
     for (int l = 0; l < TA_NLISTS; l++) {
         ta_send_list(l, seg, nseg, 0);
-        if (l == TA_OP && tl.n) { if (tl.clipped) ta_sync(); tz_rest(seg); }   /* (it writes the clip over an entry just sent) */
+        if (l == TA_OP && tl.n) tz_rest(seg);
     }
     ta_close();
 }

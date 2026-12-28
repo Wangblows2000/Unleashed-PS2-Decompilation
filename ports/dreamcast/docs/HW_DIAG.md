@@ -115,11 +115,6 @@ value stands for all names up to the next value. 4 vertices past TA_ISP_LIMIT, 8
 stages than fit in two rows (serial has them all, `BENCH: holly <stage> <bits>`). In a bench disc the `S` of a HANG report is that of the stage it hung in. The
 test of scenes with several passes (src/pvr/ta_passtest.h) is no longer on the disc, only in tests/pvr: a console hung in it.
 
-Next row, `TA: pool 0.31 reg 0.12 open 0.45 e0 l0 a0` (only if the error row left it room): column TA by place, ms an update over all stages: **pool** = the CPU wants a pool chunk
-that the DMA still reads, **reg** = the TA's position registers are read (they lag behind a transfer), **open** = the next scene waits until the TA has the last one. The rest of the column is the
-store queue bursts and the copy's clip line. Until hw-tailq most of it was the wait at each list's end. `e` transfer ends reported while the transfer ran, `l` ends that never came, `a`
-list ends sent again (docs/DMA.md, "A list ends without the CPU"): all three should be 0.
-
 Very last line, `DONE 1400s c cap ! left ? lost gd 1234, 812/75s`: the sweep's length, the marks in short, and the GD drive since boot: its longest read
 that was good at the first try (ms), then the first good read after its longest pause (ms / seconds of the pause; a drive that had stopped spinning
 shows here). The time limit of a read is 15 s (dc_gdread.h).

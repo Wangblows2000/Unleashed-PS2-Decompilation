@@ -11,7 +11,6 @@
 #include <stdint.h>
 #include <string.h>
 #include "dc_disc.h"
-#include "../dma/dc_dma.h"
 #include "dc_hwwatch.h"
 #include "dc_bench_stat.h"
 
@@ -61,7 +60,7 @@ static char note[56];
 /* Holly's error bits (SB_ISTERR: 4 vertices past TA_ISP_LIMIT, 8 object pointers past TA_OL_LIMIT) of each stage, its load too: "holly errors: 8 CHNd EGBd c SEAn".
  * dc_holly_err starts at 0 for every stage, so a HANG report's S in a bench disc is that stage's; the table's end puts the bits since boot back. */
 extern uint32_t dc_holly_err, dc_holly_start;       /* dc_kosfast.c; start: bits from before the first scene, "(start: 8)" */
-static char holly[2][72];
+static char holly[2][56];
 static int nholly;
 static uint32_t holly_all, holly_last;
 static void holly_row(const char *name) {
@@ -204,7 +203,7 @@ volatile uint32_t dc_bench_first, dc_bench_count;
 void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
-    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], w0[DCW_N], a0[DCT_N], a_ms[DCT_N], a_n, t_start;
+    static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], w0[DCW_N], t_start;
     static uint64_t busy0, win_us;
     static char m_count, m_play;                    /* row marks: countdown cap hit, left normal play in the window */
     if (st == ST_DONE) return;
@@ -265,7 +264,6 @@ void dc_bench_tick(void) {
                (unsigned long)(cms / 100 % 10), m_count == 'c' ? " (cap)" : "");
         for (int i = 0; i < DCP_N; i++) p0[i] = dc_perf_us[i];
         for (int i = 0; i < DCW_N; i++) w0[i] = dc_perf_pw[i];
-        for (int i = 0; i < DCT_N; i++) a0[i] = dc_perf_ta_at[i];
         busy0 = dc_disc_stats.busy_us;
         int o = irq_disable();
         bs_reset(&upd);
@@ -312,8 +310,6 @@ void dc_bench_tick(void) {
                      (unsigned long)C);
         if (n && !s->route) {                       /* (the screen has no line left for a 15th) */
             uint32_t w[DCW_N];                      /* tenths of a ms per update */
-            for (int i = 0; i < DCT_N; i++) a_ms[i] += dc_perf_ta_at[i] - a0[i];     /* (us) */
-            a_n += n;
             for (int i = 0; i < DCW_N; i++) w[i] = upto((dc_perf_pw[i] - w0[i]) / n / 100, 999);
             char *const b = split[nsplit / 2] + (nsplit & 1 ? 26 : 0);
             snprintf(b, 27, nsplit & 1 ? "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu" : "%-4s%3lu.%lu%3lu.%lu%3lu.%lu%3lu.%lu  ", s->name, (unsigned long)(w[0] / 10), (unsigned long)(w[0] % 10),
@@ -331,12 +327,6 @@ next:
     memset(&run, 0, sizeof run);
     if (++k < NSTAGE && (!dc_bench_count || (uint32_t)k < dc_bench_first + dc_bench_count)) { st = ST_POKE; return; }
     if (!nholly) snprintf(holly[nholly++], sizeof holly[0], "holly errors: none");
-    if (nholly < NELEM(holly) && a_n) {             /* column TA by place, all stages: hundredths of a ms an update; and what channel 2 and the TA lost */
-        uint32_t c[DCT_N];
-        for (int i = 0; i < DCT_N; i++) c[i] = upto(a_ms[i] / a_n / 10, 999);
-        snprintf(holly[nholly++], sizeof holly[0], "TA: pool %lu.%02lu reg %lu.%02lu open %lu.%02lu e%lu l%lu a%lu", (unsigned long)(c[0] / 100), (unsigned long)(c[0] % 100), (unsigned long)(c[1] / 100), (unsigned long)(c[1] % 100),
-                 (unsigned long)(c[2] / 100), (unsigned long)(c[2] % 100), (unsigned long)upto(dc_dma_stats.end_early, 999), (unsigned long)upto(dc_dma_stats.end_lost, 999), (unsigned long)upto(dc_perf_ta_again, 999));
-    }
     printf("BENCH| %s\n", holly[0]);
     if (nholly > 1) printf("BENCH| %s\n", holly[1]);
     int o = irq_disable(); dc_holly_err |= holly_all; irq_restore(o);      /* since boot again */

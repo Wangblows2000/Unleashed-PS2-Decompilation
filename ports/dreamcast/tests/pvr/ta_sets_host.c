@@ -65,8 +65,8 @@ static int until_done(void) {                               /* 100 ms at most */
 }
 int pvr_wait_render_done(void) { return pvr_state.render_busy ? until_done() : 0; }
 int pvr_wait_ready(void) { if (hook) return hook(), 0; return pvr_state.ta_busy ? until_done() : 0; }
-static void pvr_scene_begin(void) { if (pvr_state.ta_busy) BAD("a scene opened over one not rendered yet"); }   /* (ta_open sets ta_busy next, as KOS at the first list) */
-static int pvr_scene_begin_rtt(pvr_ptr_t p, uint32_t w, uint32_t h, uint32_t s) { pvr_scene_begin(); return 0; }
+static int pvr_scene_begin_rtt(pvr_ptr_t p, uint32_t w, uint32_t h, uint32_t s) { return 0; }
+static void pvr_scene_begin(void) {}
 /* ---- the parts of pvr_ta.c around it */
 #define TA_NLISTS 3
 typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;
@@ -74,8 +74,7 @@ static struct { uint32_t lbytes[3], bytes, passes; } ta_last, ta_cur;
 static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
 enum { CR_TA }; enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N }; static uint32_t pw[DCW_N]; static void dc_perf_pvr(int w, uint32_t us) { pw[w] += us; }
 static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
-static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; } static void bus_free(const char *w) {} static void ta_sync(void) {} static void ends_again(void) {}
-#define TA_AT(k, call) do { call; } while (0)
+static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; } static void bus_free(const char *w) {} static void ta_sync(void) {}
 typedef uint32_t dc_dma_ticket; enum { DC_DMA_PVR = 0 };
 static dc_dma_ticket dc_dma_last(int e); static void dc_dma_wait(int e, dc_dma_ticket t); static void dc_dma_fifo(void);
 #define itp_open(w, h, l) ((void)0)
@@ -86,7 +85,7 @@ static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_r
 #define zk_open(a) ((void)0)
 static kthread_t *thd_get_current(void) { return NULL; } static void thd_pass(void) {}
 static int n_wait, slow; static void list_irq(void) { n_wait++; now += slow; if (slow && n_wait % 13) return; if (!slow && n_wait == 1) return; static const int l[3] = { 0, 4, 2 }; pvr_state.lists_transferred |= 1u << l[slow ? n_wait / 13 - 1 : n_wait - 2]; }   /* the ends of the lists, one by one */
-enum { TA_OP }; static int ta_lead; static struct { uint32_t n, clipped; } tl; static uint32_t tz_lead(const ta_seg_t *g, int n) { (void)g; (void)n; return 0; } static void tz_rest(ta_seg_t *g) { (void)g; }
+enum { TA_OP }; static int ta_lead; static struct { uint32_t n; } tl; static uint32_t tz_lead(const ta_seg_t *g, int n) { (void)g; (void)n; return 0; } static void tz_rest(ta_seg_t *g) { (void)g; }
 static void tz_pass_end(void) {} static void chk_pass(void) {}
 static uint32_t cur_n;
 static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
@@ -94,6 +93,7 @@ static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
     const int s = reg_set();
     if (s != pvr_state.ta_target) BAD("registers on set %d, ta_target %d", s, pvr_state.ta_target);
     if (s == reading) BAD("scene of %u entries written into the set being rendered", (unsigned)g->e[0]);
+    if (pvr_state.ta_busy) BAD("scene of %u entries written over one not rendered yet", (unsigned)g->e[0]);
     if (g->e[0] > 128 && s) BAD("scene of %u entries in set 1", (unsigned)g->e[0]);
     return 0;
 }

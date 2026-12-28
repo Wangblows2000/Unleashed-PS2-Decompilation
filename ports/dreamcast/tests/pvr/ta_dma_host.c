@@ -19,7 +19,7 @@ enum { TA_OP, TA_PT, TA_TR, TA_NLISTS };
 enum { TA_SUBMIT_DMA, TA_SUBMIT_SQ };
 typedef struct { uint32_t s[3], e[3], ls[3], le[3]; } ta_seg_t;
 static uint8_t ta_pool[TA_NCHUNKS * TA_CHUNK * 32] __attribute__((aligned(4096)));   /* as the CPU sees it: through its cache */
-static uint8_t ram[sizeof ta_pool + 4096];                                                /* what the DMA reads */
+static uint8_t ram[sizeof ta_pool];                                                  /* what the DMA reads */
 static uint8_t ta_whole[TA_NCHUNKS]; static uint16_t ta_chunk[3][TA_NCHUNKS];
 static uint32_t *ta_wp[3], *ta_we[3], ta_cnt[3], ta_less[3], ta_opb_i[3], ta_farn[3], ta_used, ta_free = ~0u, ta_lim = TA_NCHUNKS;
 static int32_t ta_farz[3];
@@ -30,7 +30,7 @@ static uint32_t *ta_entry(int l, uint32_t i) { return (uint32_t *)(void *)(ta_po
 /* ---- the TA's input as it arrives, and as it should ---- */
 #define NS (1u << 20)
 static uint32_t got[NS], want[NS], ngot, nwant;
-static void put(const void *line) { const uint32_t *w = line; if (w[0] >> 16 == 0x8084 || w[0] >> 16 == 0x8284 || w[0] >> 16 == 0x8484) return; /* KOS's blank header */ CHECK(w[0] == w[7], "torn line"); if (ngot < NS) got[ngot++] = w[0]; }
+static void put(const void *line) { const uint32_t *w = line; CHECK(w[0] == w[7], "torn line"); if (ngot < NS) got[ngot++] = w[0]; }
 /* ---- the DMA: one 32-byte line every `ns` ---- */
 typedef uint32_t dc_dma_ticket;
 enum { DC_DMA_PVR, DC_DMA_AICA }; enum { DC_DMA_TA, DC_DMA_VRAM64, DC_DMA_VRAM32, DC_DMA_YUV }; enum { DC_DMA_FREE_SRC = 1, DC_DMA_CLEAN = 2 };
@@ -44,7 +44,7 @@ static void run(double t) {
     now = t;
 }
 static void until(uint32_t t) { const double t0 = now; while (qh < t) run(next_line > now ? next_line : now); waited += now - t0; }
-static uint32_t phys_off(const void *p);
+static uint32_t phys_off(const void *p) { return (uint32_t)((const uint8_t *)p - ta_pool); }
 static void dc_dma_wback(const void *p, size_t n) { memcpy(ram + phys_off(p), p, n); }
 static int refuse;
 static dc_dma_ticket dc_dma_pvr(const void *src, uint32_t dst, size_t len, int kind, unsigned flags, void *cb, void *arg) {
@@ -62,17 +62,10 @@ static void dc_dma_fifo(void) {}
 /* ---- KOS: store queues ---- */
 static int locked;
 static void idle(const char *w) { CHECK(qh == qt, "%s beside a DMA", w); }
-static void sq_lock(void *p) { until(qt); locked = 1; }                    /* (dc_dma_sq waits) */
-enum { PVR_LIST_NONE = -1, ASIC_EVT_PVR_OPAQUEDONE = 7, ASIC_EVT_PVR_TRANSDONE = 9, ASIC_EVT_PVR_PTDONE = 21 };
-#define PVR_TA_INPUT 0
-static uint32_t dc_perf_ta_again;
-#define HOLLY_NRM 0u
-static struct { size_t vtx_buf_used; int ta_busy, list_reg_open, lists_closed, lists_transferred; } pvr_state;
-static int irq_disable(void) { return 0; } static void irq_restore(int o) {}
-static int dc_dma_busy(int e) { return qh != qt; }
+static void pvr_list_begin(int l) { until(qt); locked = 1; }               /* sq_lock: dc_dma_sq waits */
 static void sq_unlock(void) { locked = 0; }
 static void pvr_prim(const void *p, uint32_t n) { idle("store queues"); CHECK(locked, "store queues not locked"); for (; n; n -= 32, p = (const char *)p + 32) put(p); }
-static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len, end_early; } dc_dma_stats;
+static void pvr_list_finish(void) { static const uint32_t end[8]; idle("end of list"); put(end); locked = 0; }
 #define CHK_ENTRIES(l, p, n) ((void)0)
 #define chk_list_end(l, k) ((void)0)
 /* fog colour / render start of pvr_ta.c: no render runs here, ta_release may write the registers (nothing to model) */
@@ -88,10 +81,6 @@ static void ta_none(uint32_t *e, int l, uint32_t c) { for (int i = 0; i < 32; i+
 static struct { uint32_t s, n, end; } tl;   /* ta_pass.h: no lead here */
 static void fog_next(void) { }                    /* (the fog table of the scene: registers only) */
 #include "ta.inc"
-static uint32_t phys_off(const void *p) {   /* the pool, and behind it the small pieces */
-    const uint8_t *const q = p, *const m = (const uint8_t *)sm_buf;
-    return q >= m && q < m + sizeof sm_buf ? (uint32_t)(sizeof ta_pool + (size_t)(q - m)) : (uint32_t)(q - ta_pool);
-}
 /* ---- the game: strips into three lists; a list goes when the pool is full ---- */
 static uint32_t val = 1, base[3];
 static uint32_t cpu = 300;                  /* ns an entry */
@@ -115,7 +104,7 @@ static void send(int l, int open) {
     ta_release(l);
 }
 static void scenes(int n, const char *what) {
-    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tks, 0, sizeof ta_tks); ta_pending = 0; memset(sm_tk, 0, sizeof sm_tk); guards = 0;
+    ngot = nwant = 0; now = waited = 0; qh = qt = qi = 0; val = 1; memset(ta_tks, 0, sizeof ta_tks); ta_pending = 0; guards = 0;
     double all = 0;
     for (int s = 0; s < n; s++) {
         const int st = rand() % 3; uint32_t left = 2000 + (uint32_t)rand() % 26000;
@@ -125,6 +114,7 @@ static void scenes(int n, const char *what) {
             entry(l);
         }
         for (int k = 0; k < 3; k++) { const int l = (st + k) % 3; if (l == st) { all += ta_cnt[l] * ns; } send(l, 0); }
+        idle("scene end");
         ta_used = 0; ta_free = ~0u;
     }
     until(qt);
@@ -138,6 +128,7 @@ typedef struct { uint32_t src_pa, dst, len; uint8_t kind, last; uint32_t seq; vo
 #define QN 64
 typedef struct { req_t q[QN]; volatile uint32_t head, tail; volatile int busy, stalled, waiters; volatile uint32_t done_seq, issued_seq; } engine_t;
 static engine_t eng[2]; static void *volatile freeq[QN]; static volatile uint32_t free_head, free_tail;
+static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len; } dc_dma_stats;
 enum { DCV_DMA, DCV_TASHORT }; static uint32_t dc_perf_vf[2];
 #define DC_CRUMB(a, b, c) ((void)0)
 static int ch2_on;                          /* CHCR2: DE 1, TE 0 */
@@ -170,6 +161,7 @@ static void ends(void) {
     CHECK(end1(DC_DMA_VRAM64, 0, 4096) && dc_dma_stats.end_bad == 304 && dc_perf_vf[DCV_DMA] == 304, "SAR2 moves after all: those at the start count (%u)", dc_dma_stats.end_bad);
 }
 /* ---- ta_itp.h: a scene's strips against the bytes a TA stores for them, some of them lost ---- */
+static struct { size_t vtx_buf_used; } pvr_state;
 #undef ITP_ENTRIES
 static uint32_t dc_perf_chk_us; static uint64_t timer_us_gettime64(void) { return 0; }
 #include "ta_itp.h"
@@ -222,7 +214,7 @@ int main(void) {
     ta_mode = TA_SUBMIT_SQ; scenes(4, "store queues"); ta_mode = TA_SUBMIT_DMA;
 #ifndef DC_NOSTATS
     {   /* a stray write into a chunk that is on its way: the guard says so */
-        guards = 0; ta_used = 0; ta_free = ~0u;
+        guards = 0; ta_used = 0; ta_free = ~0u; pvr_list_begin(0);
         while (ta_used < 3) entry(TA_OP);
         const ta_seg_t sg = { { 0 }, { ta_cnt[0] } }; ta_send_list(TA_OP, &sg, 1, 1); ta_release(TA_OP);
         memset(ta_pool, 1, 4096); entry(TA_OP); CHECK(guards == 1, "stray write: %d guard lines", guards);

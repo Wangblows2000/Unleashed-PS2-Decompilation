@@ -5508,7 +5508,6 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_ptr += op; opb_p[l] = ta_opb_draw[l] = 0; ta_opb_i[l] = 0;
     if (strm >= 0 && op) ta_opb_add(l);   /* < 0: closing */
     end_clips(&scn[si]);
-    ta_strm_vram = strm_vram;                               /* (the last list's end starts the render) */
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
 #pragma GCC pop_options
@@ -5723,6 +5722,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     }
     strm_stg = stg;
     strm_cut = 0;
+    ta_strm_vram = strm_vram;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);

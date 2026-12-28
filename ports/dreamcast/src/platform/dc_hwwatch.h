@@ -56,9 +56,6 @@ static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
 /* DCP_PVR by cause (bench table): the TA (its DMA, lists it has not worked off), the render before, the flip before, uploads */
 enum { DCW_TA, DCW_REND, DCW_FLIP, DCW_UPL, DCW_N };
 __attribute__((weak)) volatile uint32_t dc_perf_pw[DCW_N];
-/* bench: DCW_TA by place (pvr_ta.c): a pool chunk still being read, the TA's position registers, the next scene's opening; and list ends sent again */
-enum { DCT_POOL, DCT_REG, DCT_OPEN, DCT_N };
-__attribute__((weak)) volatile uint32_t dc_perf_ta_at[DCT_N], dc_perf_ta_again;
 static inline void dc_perf_pvr(int w, uint32_t us) { dc_perf_us[DCP_PVR] += us; dc_perf_pw[w] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */

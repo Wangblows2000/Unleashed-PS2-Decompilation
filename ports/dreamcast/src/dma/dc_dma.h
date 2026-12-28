@@ -14,10 +14,10 @@
  *     Set DC_DMA_FREE_SRC to have the module free() a malloc/memalign source in thread context after completion
  *     (deferred to the next dc_dma_* call from a thread, or dc_dma_poll()).
  *  3. TA (all that may not happen beside a ch2 DMA: docs/DMA.md "What the CPU may do while channel 2 runs"):
- *     a TA transfer must be complete before the CPU writes anything to the TA (pvr_list_finish(), pvr_prim(), SQ
- *     writes): dc_dma_wait(DC_DMA_PVR, ticket) first. More transfers may be queued behind it, a list's end too.
- *  4. Texture: a VRAM upload must be complete before a scene that samples it is rendered: queued before the transfer
- *     with the end of that scene's last list (pvr_ta.c list_end), or waited for before an end by store queue.
+ *     a TA transfer must be complete before anything else is written to the TA (pvr_list_finish(),
+ *     pvr_prim(), SQ writes, the next list): dc_dma_wait(DC_DMA_PVR, ticket) first.
+ *  4. Texture: a VRAM upload must be complete before a scene that samples it is rendered (dc_dma_wait before
+ *     pvr_scene_finish() of that scene, or wait on dc_dma_last(DC_DMA_PVR)).
  *  5. Sound RAM: the AICA reads the samples asynchronously; wait for the ticket before starting a channel on them.
  *     CPU PIO to the G2 bus during a G2 DMA must use KOS g2_* / snd_* accessors (g2_lock suspends the DMA).
  *  6. Sources may be any mapped CPU pointer: KOS P1/P2 heap/static buffers or PS2-original addresses mapped by
