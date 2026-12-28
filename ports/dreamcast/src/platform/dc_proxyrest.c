@@ -7,12 +7,14 @@
  *   (The enemies' code lifts a standing one by 2.2 mm each update and the step puts it down again, so the place before and after a step differ; the place
  *   after it is the same each time to 0.01 mm in 0x4E.  Taking the anchor's place, not its way, keeps rounding from growing.)
  *   Two steps in a row have to end within REST (0.02 mm) before one is left out, and every PERIOD-th runs: at most 7 * REST = 0.14 mm off.
+ *   Ground that goes while its body neither moves nor leaves the list (a part switched off in place) is seen by the PERIOD-th step.
  *   The contact list must still have the anchor's count: a new proxy at the address of an old one (restart) starts with an empty one.
  * One that walks takes every second step as a copy of the one before (place + the anchor's way): only at least FAR from the player, on the ground in both
  *   anchors, at walking speed (ways under STRIDE: with the change of the velocity less than the 0.1 the capsule keeps from walls, so the next step in full finds every wall), its way,
  *   its velocity and what its own code adds to the place between two steps steady from anchor to anchor, and no body in the list moving but its own.  The change of the velocity since the anchor is added (5 mm at most).
  *   Everything else runs the original: moving, falling, thrown or pushed enemies, a moving platform, the player walking beside one, a proxy with
  *   listeners, more than MAXPAIR bodies; and every caller outside the enemy and boss overlays (player, cameras).
+ *   But func_004CFE60 (a stage object's own update, one in 0x4E): for it the part for standing ones only.
  * Proxy: +0x24 phantom, +0xB4 listeners, +0xD4 contacts, +0xF0 capsule offset, +0x100 place, +0x110 velocity, +0x130 rotation (columns).
  * Phantom: +0x10 shape, +0x150 / +0x154 pairs {agent, body}.  Body: +8 its matrix (columns, place at +0x30). */
 #include <stdint.h>
@@ -38,6 +40,8 @@
 #define CAPSULE 0x0085F7D0u /* its table; end points at +0x20, +0x30 */
 #ifndef FROM_OVERLAY
 #define FROM_OVERLAY() ((uintptr_t)__builtin_return_address(0) >> 24 == 0x60u)   /* tools/overlays.py OVL_VA */
+extern char func_004CFE60[];
+#define FROM_OBJECT() ((uintptr_t)__builtin_return_address(0) - (uintptr_t)func_004CFE60 < 0x5E0u)
 #endif
 
 typedef struct { uint32_t body; float at[3], turn[3]; } pr_pair;
@@ -105,7 +109,8 @@ static int may_copy(const __typeof__(slot[0]) *s, const pr_in *now, float dt) {
 
 void __wrap_func_0020F470(uint32_t self, float dt) {
     pr_in now;
-    if (!FROM_OVERLAY() || !read_in(self, &now)) { __real_func_0020F470(self, dt); return; }
+    const int enemy = FROM_OVERLAY();
+    if (!(enemy || FROM_OBJECT()) || !read_in(self, &now)) { __real_func_0020F470(self, dt); return; }
     int k = -1, old = 0;
     for (int i = 0; i < SLOTS; i++) {
         if (slot[i].in.self == self) { k = i; break; }
@@ -123,7 +128,7 @@ void __wrap_func_0020F470(uint32_t self, float dt) {
         for (int i = 0; i < 4; i++) p[4 + i] = s->vel[i];
         return;
     }
-    if (known && touch > 0 && touch == s->touch && may_copy(s, &now, dt)) {
+    if (enemy && known && touch > 0 && touch == s->touch && may_copy(s, &now, dt)) {
         const float part = dt / s->dt;
         s->walks = 0; s->in.used = ++clock_;
         for (int i = 0; i < 3; i++) p[i] = now.in[i] + s->by[i] * part + (i == 1 ? 0.0f : (now.in[3 + i] - s->in.in[3 + i]) * dt);

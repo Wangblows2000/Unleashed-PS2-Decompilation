@@ -67,6 +67,7 @@ int main(void) {
     SEEN("new proxy at the address", G.p.w[0xD4 / 4] = 0); SEEN("other contacts", G.p.w[0xD4 / 4] = 2);
     SEEN("lost body", G.b[0].col[2] = 0); SEEN("ten bodies", G.h.w[0x154 / 4] = 10);
     { static phantom h2 __attribute__((aligned(16))); SEEN("other phantom", (h2 = G.h, G.p.w[9] = P(&h2))); }
+    from_ov = 2; rest(&G, 1.0f); { const int r = ran; for (int i = 0; i < 80; i++) step(&G, 0.0f, DT); CHECK(ran - r == 10, "object at rest: %d ran", ran - r); } SEEN("object pushed", vx = 0.002f); from_ov = 1;
     /* turning on the spot: free for the upright capsule, not for another shape or a capsule beside the axis */
 #define TURN(want, what, set) do { rest(&G, 1.0f); set; for (int i = 0; i < 20; i++) step(&G, 0.0f, DT); float *f = (float *)G.p.w; int n = 0; for (int i = 1; i <= 80; i++) { \
         const float a = 0.05f * i; f[0x130 / 4] = f[0x158 / 4] = cosf(a); f[0x138 / 4] = sinf(a); f[0x150 / 4] = -sinf(a); n += step(&G, 0.0f, DT); } CHECK(want ? n <= 11 : n == 80, "%s turning: %d of 80 ran", what, n); } while (0)
@@ -95,6 +96,7 @@ int main(void) {
       own = 0.05f; x = far = 0.0f; WALK(400, -0.6f, (void)0); CHECK(ran >= 200 && ran <= 206 && far < 1e-3f, "moved by its own code: %d ran, off by %g", ran, far);
       x = far = 0.0f; WALK(100, 1.6f, (void)0); CHECK(ran == 100, "both together too fast: %d ran", ran);
       x = far = 0.0f; WALK(100, 0.6f, own = i & 1 ? 0.05f : 0.03f); CHECK(ran == 100 && far < 1e-3f, "its own code jumps: %d ran, off by %g", ran, far); own = 0.0f;
+      from_ov = 2; x = far = 0.0f; WALK(100, 1.2f, (void)0); CHECK(ran == 100, "object moving: %d ran", ran); from_ov = 1;
       player = 0; x = far = 0.0f; WALK(100, 1.2f, (void)0); CHECK(ran == 100, "no player: %d ran", ran); player = P(man);
       { float *f = (float *)G.p.w; const float dts[4] = { DT, DT, 1.4f * DT, 0.7f * DT }; make(&G, 0.0f); x = 0.0f; for (int i = 0; i < 200; i++) { step(&G, 1.2f, dts[i & 3]); x += 1.2f * dts[i & 3]; } CHECK(fabsf(f[64] - x) < 2e-3f, "uneven updates: off by %g", f[64] - x); }
     }

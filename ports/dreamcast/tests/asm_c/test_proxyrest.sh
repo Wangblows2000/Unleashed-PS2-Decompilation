@@ -14,7 +14,7 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
   if $CC -o $T/m tests/asm_c/test_proxyrest.c $T/mut.c -lm && ! $T/m > $T/out; then echo "test_proxyrest: negative control ($1) FAILs as required"
   else echo "test_proxyrest: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
-neg "caller" 's/!FROM_OVERLAY() || //'
+neg "caller" 's/!(enemy || FROM_OBJECT()) || //'
 neg "place" 's/!near(a->in, b->in, 3, NEARP) || //'
 neg "velocity" 's/!near(a->in + 3, b->in + 3, 3, NEARV) || //'
 neg "rotation" 's/ || !near(a->in + 6, b->in + 6, 9, NEAR)//'
@@ -45,3 +45,5 @@ neg "no player" 's/!pl || //'
 neg "update length" 's/by\[i\] \* part/by[i]/'
 neg "both ways together" 's/ || !(mx \* mx + mz \* mz < STRIDE \* STRIDE)//'
 neg "what its code adds" 's/!near(add, s->shift, 3, STEADY) || //; s/near(add, s->shift, 3, STEADY) \&\& //'
+neg "object" 's/(enemy || FROM_OBJECT())/enemy/'
+neg "object as a walker" 's/if (enemy \&\& known/if (known/'
