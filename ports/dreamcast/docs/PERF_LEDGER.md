@@ -1654,21 +1654,21 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   program, whose positions are 0.0002 to 0.04 pixels off the native ones: frame 30 has one triangle fewer above 0.5 pixel, frame 34 another sum. The build without the patch differs from itself in the same way (frames 30 and 31, one input:
   74,988 and 74,993 above 0.5 pixel). Other sums come from headers: list, depth test and culling are part of them.
 
-## hw-restpose (2026-12-28): keyframed bodies with an unchanged pose are now really left alone (0x5D1680). NOT run in the game, ms ESTIMATED
+## hw-restpose (2026-12-28): keyframed bodies with an unchanged pose are now really left alone (0x5D1680). Ran in the 27 stages of 28 December without a fault (emulator, not a console); its gain was not measured on its own; ms ESTIMATED
 - The short way of dc_proxy.c never applied to a keyframed body whose island is awake: the step writes 1 / its time into the fourth words of its place (+0x11C) and of its new centre (+0x13C), the call writes the matrix's and 0,
   so "changed nothing" was never true. 0x4E at 14 s (c27, block trace): 13 calls an update, 8 of them with the pose of the update before, all 8 in full; RAM dumps show 30.0005 in both words and nothing else that changes.
 - Now both words are outside the sum and a call left out sets them itself: the memory is the call's, bit for bit.
 - Estimate: 8 x 0.023 = 0.18 ms an update in 0x4E (emulator model), 0.24 on the console; elsewhere by the number of resting platforms, switches and traps that are awake.
 - Host: tests/asm_c/test_setpose.sh; the world's step in it writes the two words now, two new controls.
 - Effects in 0x4E, same trace: 12 to 33 effect objects stepped, a third of them drawn; one outside the view costs its counters only (births and steps wait for the drawing). What is left is spread out: about 5 nodes born and 5 ended an update 0.4 ms, drawing 0.5, stepping 0.2.
-## hw-smallring (2026-12-28): rings under 20 pixels across as flat strips. ESTIMATE, not run in the game yet
+## hw-smallring (2026-12-28): rings under 20 pixels across as flat strips. Ran in the 27 stages of 28 December without a fault (emulator, not a console); its gain was not measured on its own; ms ESTIMATE
 - A ring drawn as its mesh is 104 vertices and a matrix: about 110 us in the emulator's model (0x4E), 45 to 50 where kept rings go in a row (hw-ringrow), whatever its size on the screen. Under 10 pixels in radius
   it is now one strip of 18 entries, up to 32 rings a tag: about 3 us a ring + 5 us a tag by the count of its instructions. 12 to 22 small rings in view: about -0.5 to -1 ms. Nothing where no small ring is in view.
 - Picture (host, 1,418 random rings of 12 to 20 pixels): 87 % of the pixels covered by either are covered by both, area 0.93 of the mesh's, middle 0.18 pixel off, the hole open in every ring seen from the front.
 - Small rings are drawn behind the near ones and without a culling header. No new buffer. pvrtest_run (-DRUN_FLAT=1, the real gs_pvr.c in Flycast): 2,055 rings put on vertices of the mesh before them; 1,856 of the 1,877 looked for lie on one, all with its depth and fog.
   Tests: tests/vu1/ringflat.sh (16 controls), tests/asm_c/test_rings.sh, test_meshcull.sh.
 
-## hw-onerun (2026-12-28): course meshes that differ in their texture alone as one tag and one loop. NOT run in the game yet, gain estimated
+## hw-onerun (2026-12-28): course meshes that differ in their texture alone as one tag and one loop. Ran in the 27 stages of 28 December without a fault (emulator, not a console); its gain was not measured on its own; gain estimated
 - c27s, 0x4E: 76 (4 s) and 102 (9 s) meshes an update are marked GP_CALL_NEXT, in 19 runs; 119 and 89 us each, of it 37 / 27 us instruction misses: reader, walker, registers, state, mesh test and record evict each other for every mesh.
 - `GP_MESHES_CODE` (dc_gspacket.h): registers and mesh are an entry of one tag while nothing else comes between; `dc_nnmesh_many` / `dc_strip_recs` take it whole: position and box test for up to 8 meshes, then registers and record for each. An answer from
   another drawn area or depth range is made again. Only rigid prelit packets; the rest of a tag goes one by one as before. Estimate: 17 us a mesh less, 0.8 to 1.3 ms in 0x4E.

@@ -1867,3 +1867,6 @@ left for them; when both are busy the four go back to the clock (`pick_victim`).
   Sound: streams are read by the native worker (cri_adxt_dc.c), which calls no game function while it plays and shares no lock with game code held over a
   page read; the disc reader runs no game code, so no read waits for itself. A page read is one more command in front of a refill, against a ring of 1.0-1.5 s.
   The CRI server threads can wait for a page at the start or end of a track: the game waits with them, the sound does not.
+
+## Release figures, `52676467f` (28 December)
+ANON pool 11904 KiB, `_end` 8c2230a0 (game), 8c22a7a0 (bench). Waiting for the disc per game update in play (emulator model): sec24 10 and thru24 7 waited code reads in the first 10 s on c29bgame (limit 25; c29game 9 and 9).

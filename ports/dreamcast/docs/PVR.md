@@ -1,5 +1,7 @@
 # GS -> PowerVR2 backend v2 (`src/pvr/`)
 
+Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
+
 Drop-in replacement for `src/platform/dc_gs_pvr.c` with the same API (`dc_gs_pvr.h`). The PS2 GIF stream (any path) is
 parsed on the SH-4 and written as TA parameters into RAM arenas. At the GS flip each PVR scene goes to the Tile
 Accelerator by one DMA per list range. The PVR2 does all rasterising, texturing, blending, depth and render-to-texture.

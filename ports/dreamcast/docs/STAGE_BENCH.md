@@ -83,3 +83,7 @@ The candidates were checked in the order the task gave:
 ## Results
 Per-build emulator numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.json`, `.txt`). Current numbers and the
 console figures: HANDOFF.md, docs/HW_33MS_PLAN.md, docs/PERF_LEDGER.md. Emulator milliseconds are not console time.
+
+## 28 December release (`a83a79dfd`, diagnostic disc)
+boot and the first three rows on the emulator (MYKd, SNWd, EUCd: 33 ms an update on average, worst 36, 43 and 38 ms, no graphics chip errors, store queue check 0 wrong of 1,041); the other rows did not run
+Console times are not measured yet; the estimates stand in `../HANDOFF.md`.

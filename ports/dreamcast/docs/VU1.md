@@ -1,5 +1,7 @@
 # VU1 (PS2 vector unit) on SH-4
 
+Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
+
 Build time: `tools/vu1_extract.py` finds MPG uploads in `orig/SLUS_218.46` -> `build/vu1/chunks.json`;
 `tools/vu1c.py` translates every unique chunk to C (`build/vu1/gen/vu1_gen_NN.c` + `vu1_gen_tab.c`, files are only
 rewritten when their content changes). Runtime: `src/platform/dc_vu1.c` (VU1 data memory, VIF1 UNPACK/regs/MPG/MSCAL,
@@ -1801,6 +1803,7 @@ A tag form is added in both: `R_x` in `row_read`, its call in `row_run`, and its
   path and the sky are neither hiders nor hidden.  The record's eyes: corners, middles and random places of its cells, then 600 others; a record
   in which they still see 2 pixels or more is left out.  At exact places of play 24-54 of 44-83 meshes in view are hidden (3.8-10.4 ms, estimated from the
   vertices), over a whole cell about half of that.  Test: tests/asm_c/test_hidden.sh (th-hidden), 10 controls.  Not measured on the console.
+  In the 28 December release one table ships, for stage 0x18 (larger than before, `1cf3a1b4....hid`); the table made for 0x07 is left out.
 - Rings behind course (hw-hidring, 2026-12-28; `dc_hid_ring` in src/platform/dc_hidden.c): the rings of the stage's set files that no camera place in the 5-unit
   cell sees, worked out like the hidden lists (assets/tools/sno/hidden_rings.py -> assets/hidden/MD5.rng, one bit a ring) and put behind their table; both together
   at most 8 KB.  Asked in the ring's draw 0x41D8B0 before its matrix.  A ring is known by its place (0.125 units), so one that was collected, dropped, is drawn to

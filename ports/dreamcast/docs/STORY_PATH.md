@@ -62,3 +62,12 @@ Deck once it is open, several in parallel, and keep the best; once a card is sav
   poke pad.
 - TChipTalk prompts inside stages have no skip by design (Start = pause).
 - `func_0031C470` is a syms.ld alias of `CPadInfo_SqDispatch0031C860`: never add it to GAME_WRAPS (recursion).
+
+## State, release `52676467f` (28 December, emulator only)
+| step | result |
+|---|---|
+| new game to first stage | PASS on c29bgame, and on c29fin with the real film skipped by Start: new game, film, Chip talk, first stage (stg011) |
+| first section, autosave | PASS on c29bgame: stg011 section 1 to the goal, result voice and jingle, autosave written to the VMU (close 0), section 2 loads; section 2 itself was not cleared by the script |
+| continue from VMU | PASS on c29bgame: power-on with that card, system data found, SELECT FILE, DATA:1 goes on at the start of section 2 |
+| pause: Continue / Restart / Quit | PASS on c29bgame: Continue four times, Restart, Quit with their Yes / No windows, each button pressed once; Quit was made visible by setting the town flag of the save, and led to the title |
+| town, world map and after | not reached on this build: with a new save the town start leads into the film and the Chip talk; the world map was only asked for by the debug request (mode 14), its picture stays black on c29bgame, c29game and c27s, the way through the story was not run |

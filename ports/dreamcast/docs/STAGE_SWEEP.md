@@ -200,3 +200,6 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 | u55 | stg172 EGB night t1 |  | b197p | FAULT |  |  |  | 0 | @10305 FAULT: evt 0040 pc 4002aa94 pr 8c073a1a tea 00000014 [pc func_000D57A0+0x18 / pr free_block+0x1B2] | 0x53_0x55_0x54 |
 | u55 | stg172 EGB night t1 | STG_E/EGB.ADX | b199p | INCOMPLETE | 931 | 95.9 | 16 | 5 |  | 0x53_0x55_0x54_0x0A_0x35 |
 | m14 | mode 14 |  | b197p | HANG | 1805 | 16.7 | 5353 | 0 | @9415 HANG beat 16060 main 4006fc36 400730a0 / aica-ad p9  s3 cond_wait    8c11e898 8c11e898 / adxf    p11 s3 sem_wait_t | mode_14 |
+
+## Result, release `52676467f` (28 December, emulator only)
+27 of 27 stages green on c29bgame (52676467f, pk29d; 28 Dec, short form of about 20 s of play, 0x4E long with pause and restart; plain core), ms on the timing model for 0x4E, Lancer and Raybird only; ms of the other rows are from c29game (acbe5ac33)

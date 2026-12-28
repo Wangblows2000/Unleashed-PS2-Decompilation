@@ -1,5 +1,7 @@
 # Compatibility ledger
 
+Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
+
 | System | Status | Notes |
 |---|---|---|
 | Entry/boot | Retained | KOS `main` -> original main 0x004FF610 (asm, AOT-translated). Reaches SEGA NN library init. |
