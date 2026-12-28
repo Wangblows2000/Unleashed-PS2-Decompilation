@@ -31,7 +31,7 @@ static inline int tri_(const float *t, const float *e, int f, pg_t *o, float sid
     o->n = m; return x1 > 0 && y1 > 0 && x0 < R && y0 < R;
 }
 static inline int tri(const float *t, const float *e, int f, pg_t *o) { return tri_(t, e, f, o, 1); }
-static inline int ras(const pg_t *g, int test) {
+static inline int ras_(const pg_t *g, int test, float *to) {
     for (int k = 1; k + 1 < g->n; k++) {
         const float *a = g->p[0], *b = g->p[k], *c = g->p[k + 1]; const float ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (fabsf(ar) < 1e-9f) continue;
         const float ia = 1 / ar, ux = (c[1] - a[1]) * ia, uy = -(c[0] - a[0]) * ia, vx = -(b[1] - a[1]) * ia, vy = (b[0] - a[0]) * ia, zu = b[2] - a[2], zv = c[2] - a[2], wx = -ux - vx;
@@ -42,12 +42,13 @@ static inline int ras(const pg_t *g, int test) {
             const float c0[3] = { u0, v0, w0 }, d0[3] = { ux, vx, wx };
             for (int j = 0; j < 3; j++) { if (d0[j] > 0) s = fmaxf(s, ceilf(-c0[j] / d0[j])); else if (d0[j] < 0) t = fminf(t, floorf(-c0[j] / d0[j])); else if (c0[j] < 0) t = -1; }
             const float q0 = a[2] + u0 * zu + v0 * zv, dq = ux * zu + vx * zv; const int xa = (int)s, xb = (int)t;
-            if (!test) { float *z = Z + y * R; for (int x = xa; x <= xb; x++) { const float q = q0 + x * dq; z[x] = z[x] > q ? z[x] : q; } }
+            if (!test) { float *z = to + y * R; for (int x = xa; x <= xb; x++) { const float q = q0 + x * dq; z[x] = z[x] > q ? z[x] : q; } }
             else { const float *z = E + y * R; int hit = 0; for (int x = xa; x <= xb; x++) hit |= q0 + x * dq >= z[x] * .999f; if (hit) return 1; }
         }
     }
     return 0;
 }
+static inline int ras(const pg_t *g, int test) { return ras_(g, test, Z); }
 static int beside(const float *b, const float *e, int f) {       /* the mesh's box wholly outside this side of the cube */
     static const int ax[6] = { 2, 2, 0, 0, 1, 1 }, ux[6] = { 0, 0, 2, 2, 0, 0 }, vx[6] = { 1, 1, 1, 1, 2, 2 };
     const int a = ax[f]; const float w = f & 1 ? e[a] - b[a] : b[3 + a] - e[a];
@@ -57,16 +58,32 @@ static int beside(const float *b, const float *e, int f) {       /* the mesh's b
 /* share of directions (1/1000) in which the first solid surface is met from behind: an eye in the ground or in a wall */
 static int behind(const float *e, const unsigned char *hide) {
     static float F[R * R]; pg_t g; int n = 0;
-    for (int f = 0; f < 6; f++) {
-        memset(Z, 0, sizeof Z);
-        for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1]; t++) if (tri(V + 9 * t, e, f, &g)) ras(&g, 0);
-        memcpy(F, Z, sizeof F); memset(Z, 0, sizeof Z);
-        for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1]; t++) if (tri_(V + 9 * t, e, f, &g, -1)) ras(&g, 0);
+    for (int f = 0; f < 6; f++) {                                /* F: faces met from the front, Z: from behind */
+        memset(F, 0, sizeof F); memset(Z, 0, sizeof Z);
+        for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1]; t++) {
+            if (tri_(V + 9 * t, e, f, &g, 1)) ras_(&g, 0, F); else if (tri_(V + 9 * t, e, f, &g, -1)) ras_(&g, 0, Z);
+        }
         for (int k = 0; k < R * R; k++) n += Z[k] > F[k] * 1.001f;
     }
     return (int)(n * 1000L / (6L * R * R));
 }
 void behinds(const float *e, int n, const unsigned char *hide, int *out) { for (int i = 0; i < n; i++) out[i] = behind(e + 3 * i, hide); }
+#define TL 8
+static float TM[R / TL][R / TL];                                 /* the farthest hider of each tile of E */
+static int covered(float x0, float x1, float y0, float y1, float q) {   /* every pixel of the rectangle has a hider nearer than 1 / q: the tests below could only say no */
+    const int a = (int)fmaxf(0, floorf(x0) - 1) / TL, b = (int)fminf(R - 1, floorf(x1) + 1) / TL, c = (int)fmaxf(0, floorf(y0) - 1) / TL, d = (int)fminf(R - 1, floorf(y1) + 1) / TL;
+    for (int y = c; y <= d; y++) for (int x = a; x <= b; x++) if (q >= TM[y][x] * .998f) return 0;
+    return 1;
+}
+static int box_covered(const float *b, const float *e, int f) {
+    static const int ax[6] = { 2, 2, 0, 0, 1, 1 }, ux[6] = { 0, 0, 2, 2, 0, 0 }, vx[6] = { 1, 1, 1, 1, 2, 2 }; static const float sw[6] = { 1, -1, 1, -1, 1, -1 };
+    float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, q = 0;
+    for (int k = 0; k < 8; k++) {
+        const float p[3] = { b[k & 1 ? 3 : 0] - e[0], b[k & 2 ? 4 : 1] - e[1], b[k & 4 ? 5 : 2] - e[2] }, w = p[ax[f]] * sw[f]; if (w < .15f) return 0;
+        const float r = 1 / w, x = (p[ux[f]] * r + 1) * (R * .5f), y = (p[vx[f]] * r + 1) * (R * .5f); x0 = fminf(x0, x); x1 = fmaxf(x1, x); y0 = fminf(y0, y); y1 = fmaxf(y1, y); q = fmaxf(q, r);
+    }
+    return covered(x0, x1, y0, y1, q);
+}
 /* hide, cand: a byte a mesh; vis: 1 = already known as seen, set for every one seen */
 void look(const float *e, const unsigned char *hide, const unsigned char *cand, unsigned char *vis) {
     pg_t g;
@@ -75,7 +92,10 @@ void look(const float *e, const unsigned char *hide, const unsigned char *cand, 
         for (int i = 0; i < nm; i++) if (hide[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1]; t++) if (tri(V + 9 * t, e, f, &g)) ras(&g, 0);
         for (int y = 0; y < R; y++) { const float *z = Z + y * R; float *o = H + y * R; o[0] = fminf(z[0], z[1]); o[R - 1] = fminf(z[R - 1], z[R - 2]); for (int x = 1; x < R - 1; x++) { const float m = z[x - 1] < z[x + 1] ? z[x - 1] : z[x + 1]; o[x] = m < z[x] ? m : z[x]; } }
         for (int y = 0; y < R; y++) { const float *z = H + y * R, *a = y ? z - R : z, *b = y < R - 1 ? z + R : z; float *o = E + y * R; for (int x = 0; x < R; x++) { const float m = a[x] < b[x] ? a[x] : b[x]; o[x] = m < z[x] ? m : z[x]; } }
-        for (int i = 0; i < nm; i++) if (cand[i] && !vis[i] && !beside(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1] && !vis[i]; t++) if (tri(V + 9 * t, e, f, &g)) {
+        for (int y = 0; y < R / TL; y++) for (int x = 0; x < R / TL; x++) { float m = 1e9f; for (int v = 0; v < TL; v++) for (int u = 0; u < TL; u++) m = fminf(m, E[(y * TL + v) * R + x * TL + u]); TM[y][x] = m; }
+        for (int i = 0; i < nm; i++) if (cand[i] && !vis[i] && !beside(bb[i], e, f) && !box_covered(bb[i], e, f)) for (int t = Tn[i]; t < Tn[i + 1] && !vis[i]; t++) if (tri(V + 9 * t, e, f, &g)) {
+            float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, q = 0; for (int j = 0; j < g.n; j++) { const float *p = g.p[j]; x0 = fminf(x0, p[0]); x1 = fmaxf(x1, p[0]); y0 = fminf(y0, p[1]); y1 = fmaxf(y1, p[1]); q = fmaxf(q, p[2]); }
+            if (covered(x0, x1, y0, y1, q)) continue;
             for (int j = 0; j < g.n; j++) { const int x = (int)floorf(g.p[j][0]), y = (int)floorf(g.p[j][1]); if (x >= 0 && y >= 0 && x < R && y < R && g.p[j][2] >= E[y * R + x] * .999f) { vis[i] = 1; break; } }
             if (!vis[i] && ras(&g, 1)) vis[i] = 1;
         }
