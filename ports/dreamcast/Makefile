@@ -80,6 +80,7 @@ build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off -mno-ieee
 build/obj/platform/dc_hkachunk.o build/obj/platform/dc_hkpose.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_island.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
+build/obj/platform/dc_proxyrest.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_cast.o: KOS_CFLAGS += -Os -fno-strict-aliasing -ffp-contract=off -fno-math-errno -mno-ieee
 build/obj/platform/dc_msgmap.o: KOS_CFLAGS += -Os -fno-strict-aliasing
 build/obj/platform/dc_gskfeat.o: KOS_CFLAGS += -Os -ffp-contract=off -fno-math-errno -mno-ieee   # small: it runs between callees in an 8 KB code cache
@@ -346,6 +347,8 @@ GAME_WRAPS += func_005826C0
 GAME_WRAPS += func_0054A410 func_0054A4D0 func_0059AF10 func_00595A50
 GAME_WRAPS += func_00631CE0 func_00592350
 GAME_WRAPS += func_005D97D0 func_005DAAB0
+# enemies that stand still keep the result of their last ground step 0x20F470 (src/platform/dc_proxyrest.c, host test th-proxyrest; not exact, bounded)
+GAME_WRAPS += func_0020F470
 GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E640 func_001EFF10
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
 GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450 func_005D1490
@@ -648,6 +651,9 @@ test-host: th-fskipauto
 # CRI ring chunk queue (src/platform/dc_rna.c): full queue, no chunk lost
 th-rnafull: ; sh tests/aica/host_rna_full.sh
 test-host: th-rnafull
+# enemies at rest (src/platform/dc_proxyrest.c) against a stand-in, with negative controls
+th-proxyrest: ; sh tests/asm_c/test_proxyrest.sh
+test-host: th-proxyrest
 # game behaviour policy (src/platform/dc_gamecut.c) against stub originals, with negative controls
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
