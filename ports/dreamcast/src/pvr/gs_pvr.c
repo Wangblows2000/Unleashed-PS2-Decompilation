@@ -1469,10 +1469,10 @@ static const pvtx_rec_t *rec_clut(const upl_t *U) {
     return NULL;
 }
 
-/* Palette RAM: 64 units of 16 entries (a 256-entry CLUT takes 16 aligned units). Units hold CLUT records keyed by
+/* Palette RAM: 64 units of 16 entries (a 256-entry CLUT takes 16 units from a bank's start on, or the first 8 of them: pb[].nu; the others are free for 16-entry ones). Units hold CLUT records keyed by
  * record identity (identical CLUTs at different CBPs or re-uploaded share a unit) + CSA + size. A unit is rewritten
  * once no frame in flight uses it; failing that, one not used by the frame being built, after a wait for the PVR (counted: pal_steal). */
-static struct { uint64_t id; uint32_t csa, ncol; uint8_t valid; uint16_t ge1, ge80; } pb[64];   /* indexed by first unit; id = CLUT hash;
+static struct { uint64_t id; uint32_t csa, ncol; uint8_t valid, nu; uint16_t ge1, ge80; } pb[64];   /* indexed by first unit; id = CLUT hash;
                                                                                 * PAL4: entries with GS alpha >= 1 / >= 0x80 */
 static uint32_t unit_last[64];                                                  /* frame stamp of last use */
 /* pbm: unit + 1 of the entry last found or bound for a key (direct mapped by key hash; 0: none). A key is in at most one
@@ -1487,7 +1487,6 @@ static inline unsigned pbm_slot(uint64_t id, uint32_t csa, unsigned ncol) {
     return (x ^ x >> 5 ^ x >> 13 ^ x >> 21) & (PBM_N - 1);
 }
 static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t cpsm, unsigned ncol) {   /* ui: clut_at's */
-    int nunit = ncol == 256 ? 16 : 1;
     ui = clut_ok(ui, cpsm);
     if (ui < 0) { warn_once(6, "CLUT upload not found for TEX0 (CBP)"); return -2; }
     const upl_t *U = &upl[ui];
@@ -1499,6 +1498,7 @@ static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t
         tex_miss(U, "clut", cpsm, U->rrw, U->rrh); TS.miss_clut++;
         return -2;
     }
+    const int nunit = ncol != 256 ? 1 : C->aux == 128 ? 8 : 16;      /* (aux 128: the texels use the first 128 entries, pvrtex.py pal128) */
     const unsigned ms = pbm_slot(id, csa, ncol);
     int f = (int)pbm[ms] - 1;
     if (!(f >= 0 && pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol))
@@ -1515,28 +1515,29 @@ static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t
      * loaded since the boot a stage's 30 to 40 lay in all four banks, and a button prompt (PAL8) was not drawn, picture after picture (Moray: `full` 100). They keep out
      * of bank p8_b while the others have a unit unused for PAL_COLD frames.  No bank free all the same: the one with the fewest units in use is emptied for the next frame,
      * and until frame p8_to they stay out of it as long as the others have any that is not in use */
-    static uint32_t p8_to; static uint8_t p8_b;
+    static uint32_t p8_to; static uint8_t p8_b, p8_n = 16;   /* (they keep out of the units the last 256-colour one needed) */
+    if (nunit > 1) p8_n = (uint8_t)nunit;
     int in = -1; uint32_t in_age = 0xFFFFFFFFu;       /* the oldest unit in p8_b */
     /* PAL8 from bank 0 upwards, PAL4 from unit 63 downwards */
-    for (int c = 0; c < 64; c += nunit) {
-        int u = nunit == 16 ? c : 63 - c;
+    for (int c = 0; c < 64; c += nunit > 1 ? 16 : 1) {
+        int u = nunit > 1 ? c : 63 - c;
         uint32_t newest = 0;
         for (int k = 0; k < nunit; k++) if (unit_last[u + k] > newest) newest = unit_last[u + k];
         if (newest >= frame_no) continue;             /* used by the frame being built */
-        if (nunit == 1 && u >> 4 == p8_b) { if (newest < in_age) { in_age = newest; in = u; } }
+        if (nunit == 1 && u >> 4 == p8_b && (u & 15) < p8_n) { if (newest < in_age) { in_age = newest; in = u; } }
         else if (newest < best_age) { best_age = newest; best = u; }
     }
     if (in_age < best_age && (best < 0 || best_age > r || (frame_no >= p8_to && frame_no - best_age < PAL_COLD))) { best = in; best_age = in_age; }
     if (best < 0) {
         int few = 17;
-        for (int q = 0; q < 4 && nunit == 16; q++) {
+        for (int q = 0; q < 4 && nunit > 1; q++) {
             int n = 0;
-            for (int k = 0; k < 16; k++) n += unit_last[16 * q + k] >= frame_no;
+            for (int k = 0; k < nunit; k++) n += unit_last[16 * q + k] >= frame_no;
             if (n < few && !(pb[16 * q].valid && pb[16 * q].ncol == 256)) { few = n; p8_b = (uint8_t)q; }
         }
         if (few < 17) {                                /* (what this frame drew with them stays: only their keys go) */
             p8_to = frame_no + PAL_COLD;
-            for (int k = 0; k < 16; k++) pb[16 * p8_b + k].valid = 0;
+            for (int k = 0; k < nunit; k++) pb[16 * p8_b + k].valid = 0;
             for (int i = 0; i < upl_hi; i++) if (ub[i].pu && !pb[(ub[i].pu & 127) - 1].valid) ub[i].pu = 0;
         }
         TS.pal_full++; dc_perf_lost++; return -1;
@@ -1547,7 +1548,7 @@ static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t
         const uint32_t *t = cd;
         uint32_t cnt = C->fmt, base = cnt >= 256 ? csa * 16 : 0;
         uint32_t g1 = 0, g8 = 0, pal[16];
-        for (unsigned i = 0; i < ncol; i++) {
+        for (unsigned i = 0; i < 16u * (unsigned)nunit; i++) {
             uint32_t e = base + i < cnt ? t[base + i] : 0;
             pal[i & 15] = e;
             if ((i & 15) == 15) ta_pal((uint32_t)best + (i >> 4), pal);
@@ -1557,10 +1558,10 @@ static __attribute__((noinline)) int pal_bind_new(int ui, uint32_t csa, uint32_t
         TS.clut_hit++;
     }
     for (int u = 0; u < 64; u++)                       /* entries overlapping the chosen units become invalid */
-        if (pb[u].valid) { int n = pb[u].ncol == 256 ? 16 : 1; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
+        if (pb[u].valid) { int n = pb[u].nu; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
     for (int i = 0; i < upl_hi; i++) if (ub[i].pu && !pb[(ub[i].pu & 127) - 1].valid) ub[i].pu = 0;   /* (those of units not rewritten are valid) */
     ub[ui].pu = PU(best, cpsm);
-    pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1; pbm[ms] = (uint8_t)(best + 1);
+    pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1; pb[best].nu = (uint8_t)nunit; pbm[ms] = (uint8_t)(best + 1);
     for (int k = 0; k < nunit; k++) unit_last[best + k] = frame_no;
     S.pal_new++;
     return best;
@@ -1573,7 +1574,7 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     if (__builtin_expect(u != 0, 1) && u >> 7 == (cpsm != 0)) {
         const uint32_t f = (u & 127) - 1;
         if (pb[f].csa == csa && pb[f].ncol == ncol) {
-            for (uint32_t k = f + (ncol == 256 ? 16 : 1); k-- > f; ) unit_last[k] = frame_no;
+            for (uint32_t k = f + pb[f].nu; k-- > f; ) unit_last[k] = frame_no;
             DC_STAT(S.pal_hit++);
             return (int)f;
         }

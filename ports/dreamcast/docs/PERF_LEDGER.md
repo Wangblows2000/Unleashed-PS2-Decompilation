@@ -1619,3 +1619,6 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - strm_reg: before a further pass, strm_known or a cut, TA_ITP_CURRENT (as in scene_over) takes the count's place; the rest of the scene and the next two are read, and strm_rest keeps more, as after a cut. In Flycast nothing changes: the cuts stay there.
 - ta_pack.sh with the modelled register: sudden large frames cut 3 -> 1 of 3 (several passes), 3 -> 0 (one pass, the game's way); equal frames of 81 sizes, cuts in their first ten: 457 -> 437. PASS in both forms.
 - Why a cut takes a second capture buffer is open: statistics discs now print "one more capture buffer" with the reason (8 lines at most).
+## hw-pal128 (2026-12-28): prompts take half a palette bank. NOT run in the game yet
+- 0x57 alone, idle: `cp_ev_aa_ps202` (128x64, beside `cp_ev_aa_ps201`) was not drawn in 101 pictures in a row on c26, 100 on c25: about 37 palettes of 16 colours + 2 of 256 need 69 of the 64 units. No two palettes of 16 have the same colours, all are in use.
+- The 37 T8 prompts: 128 colours are 42 to 61 dB and at most 7 of 255 off; ARGB4444 would be 33 to 45 dB and 22 off. Host model with this load: 300 of 300 draws lost -> 0.
