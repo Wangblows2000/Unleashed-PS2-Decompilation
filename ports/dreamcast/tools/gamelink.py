@@ -3,7 +3,7 @@
 usage: gamelink.py ROOT_SYMBOL... -> build/game/{obj/*.o, objs.list, syms.ld, stubs.c, report.txt}
 Undefined func refs -> decomp file by address; D_XXXXXXXX -> absolute symbol (PS2 data window, see dc_psmem.h);
 SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (reported, prints and halts)."""
-import functools, os, re, subprocess, sys
+import array, functools, hashlib, os, pickle, re, subprocess, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwmangle
 import abiwidth, unitcc
@@ -84,6 +84,30 @@ def blk_lines(txt):
         _BLK['d'] = d
     w = set(re.findall(r'[A-Za-z_]\w*', txt))
     return tuple(sorted(l for k in w & _BLK['d'].keys() for ids, l in _BLK['d'][k] if w.issuperset(ids)))
+# blocks.txt changes with every trace, and each time all 24,800 units were read and rewritten to learn that a few hundred of them have
+# other lines. blkwords.pickle: object -> (crc32 of every word of the text it was compiled from, digest of the lines they matched)
+BLKW_PATH = os.path.join(PORT, 'build', 'game', 'blkwords.pickle'); _BLKW = None; _BLKC = [None]
+def _crcs(txt): return {zlib.crc32(w.encode()) for w in set(re.findall(r'[A-Za-z_]\w*', txt))}
+@functools.lru_cache(None)
+def _prelude_crcs(): import mips2c; return _crcs(mips2c.PRELUDE)
+def blk_words(txt):   # a translation: without the words of the prelude they all begin with (P)
+    import mips2c; p = txt.startswith(mips2c.PRELUDE)
+    return (b'P' if p else b'-') + array.array('I', sorted(_crcs(txt[len(mips2c.PRELUDE):]) - _prelude_crcs() if p else _crcs(txt))).tobytes()
+def blk_digest(words):
+    """of the lines of blocks.txt whose identifiers all have their crc among the words (blk_lines' lines, perhaps one more), and the plugin"""
+    if _BLKC[0] is None:
+        d = {}
+        for l in open(BLOCKS):
+            if l.strip() and l[0] != '#': ids = [zlib.crc32(x.encode()) for x in blk_idents(l.split()[0])]; d.setdefault(ids[-1], []).append((ids, l.strip()))
+        _BLKC[0] = d, _files_sha([os.path.join(HERE, 'gccplugin', 'blkpack.cc')]) + str(os.path.exists(BLKPACK) and os.path.getsize(BLKPACK) > 0)
+    d, plug = _BLKC[0]; w = set(array.array('I', words[1:])) | (_prelude_crcs() if words[:1] == b'P' else set())
+    return hashlib.sha1('\n'.join([plug] + sorted(l for k in w & d.keys() for ids, l in d[k] if w.issuperset(ids))).encode()).digest()
+def blkw():
+    global _BLKW
+    if _BLKW is None:
+        try: _BLKW = pickle.load(open(BLKW_PATH, 'rb'))
+        except Exception: _BLKW = {}
+    return _BLKW
 # port include dir first: src/game/include/common.h wraps the decomp header with PS2 EABI 64-bit alignment
 XARGS_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'game', 'include', 'xargs.h')
 COMMON_WRAP = os.path.join(PORT, 'src', 'game', 'include', 'common.h')
@@ -485,7 +509,7 @@ def stat_add(key, dt=0.0):
 _M2C = None; _M2C_LOCK = threading.Lock()
 _VTK = [frozenset()]   # vtable addresses (main): obj_info reports the words of an object that are one
 def _worker_init(vtk):
-    import mips2c; mips2c.pool_init(); _VTK[0] = vtk
+    import mips2c; mips2c.pool_init(); mips2c.track_begin(); _VTK[0] = vtk
 def _worker_job(fn, a):
     STAT.clear(); r = fn(*a); return r, dict(STAT)
 def in_worker(fn, *a):
@@ -513,8 +537,57 @@ def reexec():
     sys.stdout.flush(); sys.stderr.flush()
     os.execv(sys.executable, [sys.executable] + sys.argv)
 def m2c_job(path, dst):
-    import mips2c; return m2c_pool().submit(mips2c.pool_job, path, dst)
+    import mips2c; return m2c_pool().submit(mips2c.track_job, path, dst)
+# Translations kept from link to link. A unit's translation depends on its source, the translator with its fixed tables
+# (m2c_static) and the rows of the link's tables it looked up (mips2c._READS). The tables change with every new native
+# function and every argmask run, and with them all 11,970 units were translated again, for the same text in nearly all of
+# them (c24: 1,558 s of worker time, then as much for the content keys). m2cdep.pickle: relative source path ->
+# (source (mtime_ns, size), its sha1, output (mtime_ns, size), records, their digest).
+M2CDEP_PATH = os.path.join(OUT, 'm2cdep.pickle'); _M2CDEP = None; _M2CDEP_LOCK = threading.Lock()
+def m2c_static():
+    """Everything else mips2c reads: its own text, symbols.txt, the hand-written lists, xargs.h, the options"""
+    import hashlib
+    fs = [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'), XARGS_H] + [os.path.join(PORT, 'src', 'game', x) for x in ('wide_indirect.txt', 'fret.txt')]
+    files = ('MASKS', 'MAYDEF', 'NOSP', 'DEVIRT', 'INLINE', 'HOTIND', 'FUNCS')   # tables: by row
+    return _files_sha(fs) + repr(sorted((k, v) for k, v in os.environ.items() if k.startswith('MIPS2C_') and k[7:] not in files)) + str(mtime(os.path.join(REPO, 'orig', 'SLUS_218.46')) is not None)
+def m2c_deps_load():
+    """main, after the tables of this link are written: keep the records whose rows all have the values of now"""
+    global _M2CDEP
+    import pickle, importlib.util
+    t = time.time(); st = m2c_static()
+    try: k, d = pickle.load(open(M2CDEP_PATH, 'rb'))
+    except Exception: k = None
+    if k != st: d = {}
+    if d:   # a second copy of the module: the tables as the workers load them (mips2c reads the may-def file at import)
+        sp = importlib.util.spec_from_file_location('mips2c_rows', os.path.join(HERE, 'mips2c.py')); m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m); m.load_tables(); tabs = m.plain_tables()
+        val = functools.lru_cache(None)(lambda r: m.row_text(tabs, r)); n = len(d)
+        d = {p: e for p, e in d.items() if m.reads_digest(e[3], val) == e[4]}
+        print(f'translations: {len(d)} of {n} read no changed row')
+    _M2CDEP = [st, d]; stat_add('mips2c records', time.time() - t)
+def _stk(p): s = os.stat(p); return s.st_mtime_ns, s.st_size
+def _sha(p):
+    import hashlib
+    with open(p, 'rb') as f: return hashlib.sha1(f.read()).hexdigest()
+def m2c_current(path, gen):
+    """gen is what mips2c would make of path now"""
+    e = _M2CDEP and _M2CDEP[1].get(_rp(path))
+    try: return bool(e) and _stk(gen) == e[2] and (_stk(path) == e[0] or _sha(path) == e[1])
+    except OSError: return False
+def m2c_record(path, gen, k, sha, reads, digest):
+    if _M2CDEP is None: return
+    with _M2CDEP_LOCK: _M2CDEP[1][_rp(path)] = (k, sha, _stk(gen), reads, digest)
+def m2c_deps_save():
+    if _M2CDEP is None: return
+    import pickle
+    with _M2CDEP_LOCK: pickle.dump(_M2CDEP, open(M2CDEP_PATH + '.tmp', 'wb'), 4)
+    os.replace(M2CDEP_PATH + '.tmp', M2CDEP_PATH)
 # Per-unit source classification, cached across runs keyed on (mtime_ns, size) of the source (saved with the nm cache).
+FACTS_PATH = os.path.join(OUT, 'facts.pickle')   # abiwidth.fact: what the sources say
+def facts_version():
+    import hashlib, inspect
+    fs = (native_ret64, scalar_proto, native_proto, argsp_reader, sdk_reads_argsp, fn_heads)
+    return hashlib.sha1((_files_sha([abiwidth.__file__]) + ''.join(map(inspect.getsource, fs)) + RET64_RX + repr([sorted(x) for x in (PROTO_INT, PROTO_FLT, PROTO_DROP)]) + MARK_RE.pattern).encode()).hexdigest()
 UCC = []   # tools/unitcc.UnitCC of this run (PCH for mips2c units, Steam Deck compile slots); empty: plain local compiles
 UCL_PATH = os.path.join(OUT, 'unitclass.pickle'); _UCL = None; XARGS_KEY = '\0'.join(XARGS_NAMES)
 FPB_RE = re.compile(rb'func_0068[6-9][0-9A-Fa-f]{3}\b')
@@ -600,16 +673,21 @@ def native_proto(path, a):
 PROTO_LIBC = {'strcmp': (2, 0), 'strncmp': (3, 0), 'strcpy': (2, 0), 'strncpy': (3, 0), 'strncat': (3, 0), 'strlen': (1, 0),
               'strchr': (2, 0), 'memset': (3, 0), 'memchr': (3, 0), 'memcmp': (3, 0), 'memcpy': (3, 0), 'memmove': (3, 0),
               'asinf': (0, 1), 'atan2f': (0, 2), 'log10f': (0, 1), 'powf': (0, 2), 'sqrtf': (0, 1), 'sinf': (0, 1), 'cosf': (0, 1)}
-_PLAT = [None]
+_PLAT = {}
+def fn_heads(path):
+    """(name, what stands before it, parameters) of the C function definitions of a file"""
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', open(path, errors='replace').read(), flags=re.S)
+    return re.findall(r'(?m)^[ \t]*((?:[\w\*]+[ \t\*]+)+?)\b(\w+)\s*\(([^()]*)\)\s*\{', t)
 def sdk_proto(name):
     if name in PROTO_LIBC: return PROTO_LIBC[name]
-    if _PLAT[0] is None:
+    if not _PLAT:
         pd = os.path.join(PORT, 'src', 'platform')
-        _PLAT[0] = '\n'.join(re.sub(r'/\*.*?\*/|//[^\n]*', ' ', open(os.path.join(pd, f), errors='replace').read(), flags=re.S)
-                             for f in sorted(os.listdir(pd)) if f.endswith('.c'))
-    ms = list(re.finditer(r'(?m)^[ \t]*((?:[\w\*]+[ \t\*]+)+?)\b%s\s*\(([^()]*)\)\s*\{' % re.escape(name), _PLAT[0]))
-    if len(ms) != 1 or re.search(r'\bstatic\b', ms[0].group(1)): return None
-    return scalar_proto(ms[0].group(1), ms[0].group(2))
+        for f in sorted(os.listdir(pd)):
+            if f.endswith('.c'):
+                for ret, n, ps in abiwidth.fact(os.path.join(pd, f), 'heads', lambda: fn_heads(os.path.join(pd, f))): _PLAT.setdefault(n, []).append((ret, ps))
+    ms = _PLAT.get(name, ())
+    if len(ms) != 1 or re.search(r'\bstatic\b', ms[0][0]): return None
+    return scalar_proto(*ms[0])
 def unit_class(path):
     global _UCL
     import pickle
@@ -640,8 +718,10 @@ def argsp_reader(a, ss, sdk):
     if not ss: return True
     p = ss[0][0]
     if p.startswith(os.path.join(OUT, 'bin2asm')) or unit_class(p)[0]: return False
-    try: return 'dc_mips_argsp' in open(p, errors='replace').read()
-    except OSError: return True
+    def names_it():
+        try: return 'dc_mips_argsp' in open(p, errors='replace').read()
+        except OSError: return True
+    return abiwidth.fact(p, 'argsp', names_it)
 _SDKR = {}
 def sdk_reads_argsp(name):
     """An SDK alias's native implementation may read dc_mips_argsp (the translated caller's stack args 9+) only if the
@@ -653,9 +733,11 @@ def sdk_reads_argsp(name):
         for root, _, fs in os.walk(os.path.join(PORT, 'src')):
             for f in fs:
                 if not f.endswith(('.c', '.cpp')): continue
-                t = open(os.path.join(root, f), errors='replace').read(); rd = 'dc_mips_argsp' in t
-                for m in re.finditer(r'^(?![\s#/*])[^;\n=]*?\b(\w+)\s*\([^;\n]*$', t, re.M):   # definition headers
-                    _SDKR.setdefault(m.group(1), set()).add(rd)
+                def defs():   # definition headers
+                    t = open(os.path.join(root, f), errors='replace').read()
+                    return 'dc_mips_argsp' in t, sorted(set(re.findall(r'^(?![\s#/*])[^;\n=]*?\b(\w+)\s*\([^;\n]*$', t, re.M)))
+                rd, ns = abiwidth.fact(os.path.join(root, f), 'defines', defs)
+                for n in ns: _SDKR.setdefault(n, set()).add(rd)
         _SDKR.setdefault('', set())
     d = _SDKR.get(name)
     if d is None: return name.startswith(('dc_', 'ps2_', 'sce', 'ADXF_'))
@@ -794,14 +876,18 @@ def compile_one(path, inst, addr=None):
     deps = [path]
     is_asm, is_mw, uses_x = unit_class(path)
     # synced sources enter as content stamps (content_stamp); ARGMASK_EFF / M2C_CFG / MWRET are generated in this tree
-    if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
+    gen = os.path.join(OUT, 'mips2c', os.path.basename(path)) if is_asm else None
+    m2c_ok = is_asm and m2c_current(path, gen)
+    if m2c_ok: deps += [gen]
+    elif is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
                         ARGMASK_EFF, MAYDEF, ARGMASK_FIXED_TXT, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
         # MAYDEF (column 3) and ARGMASK_FIXED_TXT (this link's natives: mips2c NATNEW, docs/ABI_AUDIT.md section 43) are
         # rewritten only on change: a unit re-translates in the link where the native set changes, not one link later
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
-    deps.append(content_stamp('blocks', [BLOCKS, os.path.join(HERE, 'gccplugin', 'blkpack.cc')]))
+    bw = blkw().get(rel + tag)   # built before there were records: the list as a whole
+    if bw is None: deps.append(content_stamp('blocks', [BLOCKS, os.path.join(HERE, 'gccplugin', 'blkpack.cc')]))
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))
     if not is_asm and os.path.exists(os.path.join(OUT, 'ti', rel + tag + os.path.splitext(path)[1])): deps.append(ti_stamp())
@@ -817,21 +903,25 @@ def compile_one(path, inst, addr=None):
         if ma >= max(m for m in dm if m is not None): put_text(vt_src + '.mwkey', mwabi_key(path, defs))
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
     if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None) \
-            and os.path.exists(obj + '.o2') == o2 and (not vt_src or os.path.exists(vt_src + '.diag')):
+            and (bw is None or blk_digest(bw[0]) == bw[1]) and os.path.exists(obj + '.o2') == o2 and (not vt_src or os.path.exists(vt_src + '.diag')):
         stat_add('cache: object up to date')
         if vt_src and (bad := mwabi_bad(vt_src)): return None, bad
     else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
         if is_asm:   # MIPS asm -> C (tools/mips2c.py)
-            src = os.path.join(OUT, 'mips2c', os.path.basename(path))
+            src = gen
             os.makedirs(os.path.dirname(src), exist_ok=True)
             # content-based cache: re-translate (cheap); when the generated C is unchanged the object is still valid
-            t = time.time(); rc, msg = m2c_job(path, src + '.new').result(); stat_add('mips2c (in-process pool)', time.time() - t)
-            if rc: return None, 'mips2c: ' + msg[-160:]
-            if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():   # the content key
-                os.remove(src + '.new'); stat_add('cache: mips2c output unchanged')   # below still checks flags
-            else: os.replace(src + '.new', src)
+            if m2c_ok: stat_add('cache: translation kept')
+            else:
+                k0, sha0 = _stk(path), _sha(path)
+                t = time.time(); rc, msg, reads, digest = m2c_job(path, src + '.new').result(); stat_add('mips2c (in-process pool)', time.time() - t)
+                if rc: return None, 'mips2c: ' + msg[-160:]
+                if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():   # the content key
+                    os.remove(src + '.new'); stat_add('cache: mips2c output unchanged')   # below still checks flags
+                else: os.replace(src + '.new', src)
+                m2c_record(path, src, k0, sha0, reads, digest)
         elif is_mw:   # MWCC C++ ABI rewrite incl. 12-byte pmfs (tools/mwabi.py)
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
@@ -855,14 +945,15 @@ def compile_one(path, inst, addr=None):
             if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
                 with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
             if (bad := mwabi_bad(src)): return None, bad
-        cmd, key, state = in_worker(unit_input, path, src, rel, tag, obj, o2, uses_x, defs, loc)
+        blkw().pop(rel + tag, None); cmd, key, state, words = in_worker(unit_input, path, src, rel, tag, obj, o2, uses_x, defs, loc)
+        def built(): blkw()[rel + tag] = (words, blk_digest(words)); return obj, None
         if state == 'moved': open(obj + '.key', 'w').write(key); stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
         if state:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
-            o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
+            o2_mark(obj, o2); stat_add('cache: content key unchanged'); return built()
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert); restores reports
             if os.path.exists(obj + '.layout') and os.path.getsize(obj + '.layout'): print(open(obj + '.layout').read(), end='', flush=True)
-            open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
+            open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return built()
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
             stat_add('cache: known compile failure'); return None, open(fail).read().split('\n', 1)[1]
@@ -880,6 +971,7 @@ def compile_one(path, inst, addr=None):
         in_worker(finish_obj, obj, addr)
         open(obj + '.key', 'w').write(key); ocache_put(key, obj); o2_mark(obj, o2)
         if os.path.exists(obj + '.fail'): os.remove(obj + '.fail')
+        return built()
     return obj, None
 
 def decomp_text(txt, cpp):
@@ -901,7 +993,7 @@ shared_text = functools.lru_cache(16)(decomp_text)   # a family file: one text f
 def unit_input(path, src, rel, tag, obj, o2, uses_x, defs, loc):
     """in_worker: from a unit's source (src: mips2c / mwabi output, or path itself) to what the compiler gets. Writes the
     rewritten source. -> (command line, content key, state of the object in the tree: 'same' = built from exactly this,
-    'moved' = so, under a key that spells the tree's absolute path, '' = another one or none)"""
+    'moved' = so, under a key that spells the tree's absolute path, '' = another one or none, blk_words of the text)"""
     txt = open(src, errors='replace').read()
     # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
     # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
@@ -941,8 +1033,8 @@ def unit_input(path, src, rel, tag, obj, o2, uses_x, defs, loc):
     if loc: key = __import__('hashlib').sha1((key + _files_sha(loc, '')).encode()).hexdigest()
     old = open(obj + '.key').read() if os.path.exists(obj) and os.path.exists(obj + '.key') else None
     if old is not None and old != key and not loc and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
-        return cmd, key, 'moved'
-    return cmd, key, 'same' if old == key else ''
+        return cmd, key, 'moved', blk_words(txt)
+    return cmd, key, 'same' if old == key else '', blk_words(txt)
 def finish_obj(obj, addr):
     """in_worker: symbol and section changes to a fresh object"""
     # decomp files may each define the game's operator new/delete (identical bodies): keep one
@@ -1239,7 +1331,7 @@ def nm_carry(obj, st0):
     st = os.stat(obj)
     with _NMC_LOCK:
         _nmc_load(); e = _NMC.get(obj)
-        if e and e[0] == (st0.st_mtime_ns, st0.st_size): _NMC[obj] = ((st.st_mtime_ns, st.st_size), e[1]); _NMC_DIRTY[0] = True
+        if e and e[0] == (st0.st_mtime_ns, st0.st_size): _NMC[obj] = ((st.st_mtime_ns, st.st_size), *e[1:]); _NMC_DIRTY[0] = True
 def nm_run(obj):
     out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
     return tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))
@@ -1262,6 +1354,8 @@ def nm_all(obj):
     return syms
 def nm_save():
     import pickle
+    m2c_deps_save()
+    if _BLKW: pickle.dump(dict(_BLKW), open(BLKW_PATH + '.tmp', 'wb'), 4); os.replace(BLKW_PATH + '.tmp', BLKW_PATH)
     if _NMC is not None and _NMC_DIRTY[0]:
         pickle.dump(_NMC, open(NMC_PATH + '.tmp', 'wb'), protocol=pickle.HIGHEST_PROTOCOL); os.replace(NMC_PATH + '.tmp', NMC_PATH)
     if _UCL is not None and _NMC_DIRTY[0]:
@@ -1848,29 +1942,6 @@ def main(roots):
         stat_add('function discovery (scan)', time.time() - t_disc)
     open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(inv) if 0x000D0000 <= a < 0x008CEA00))
     os.environ['MIPS2C_FUNCS'] = fa
-    # argument-register masks (tools/argmask.py): rerun when its inputs' content changes; argmask.txt is rewritten
-    # only when the masks change, so unchanged masks keep every translated unit cached
-    # mips2c.py enters as the part argmask can observe (py_slice): a translator edit outside it (most rounds) no
-    # longer re-runs argmask (serial: laptop 231 s in b56, 985 s in b53; Deck 273-389 s)
-    import hashlib
-    ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py', 'mips2c.py')]
-    fx_used = open(ARGMASK_FIXED_TXT).read() if PROTO_MASKS and os.path.exists(ARGMASK_FIXED_TXT) else ''
-    fixed_used = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (x.split() for x in fx_used.splitlines()) if len(q) >= 3}
-    key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins[:5]) + argmask_m2c_part(ins[3], ins[5])
-                       + (b'FIXED\n' + fx_used.encode() if fx_used else b'')).hexdigest()
-    kf = ARGMASK + '.key'
-    if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
-        aenv = dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp', ARGMASK_VSITES_OUT=VSITES + '.tmp')
-        aenv.pop('ARGMASK_FIXED', None)
-        if fx_used: aenv['ARGMASK_FIXED'] = ARGMASK_FIXED_TXT
-        r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
-                           capture_output=True, text=True, env=aenv)
-        for x in (MAYDEF, VSITES):   # rewritten only on change: unchanged summaries keep units cached
-            if not r.returncode and (not os.path.exists(x) or open(x).read() != open(x + '.tmp').read()): os.replace(x + '.tmp', x)
-        print(r.stdout.strip() or r.stderr.strip()[-300:])
-        if r.returncode: raise SystemExit('argmask failed')
-        open(kf, 'w').write(key)
-    os.environ['MIPS2C_MASKS'] = ARGMASK; os.environ['MIPS2C_MAYDEF'] = MAYDEF
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
     absdata = {}; cfree = {}   # data-address func_/lbl_ names -> address; C++ free-function refs -> func_ADDR
@@ -1898,14 +1969,16 @@ def main(roots):
         r = compile_one(path, inst, a)
         if r[0]: _NMV.pop(r[0], None); unit_post(r[0])   # memo only: an up-to-date object keeps its nm cache entry
         return r
-    VTK = _VTK[0] = frozenset(vtabs); vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
+    VTK = _VTK[0] = frozenset(vtabs); vtk_id = hashlib.sha1(repr(sorted(vtabs)).encode()).hexdigest()[:8]; vtw = {}   # object -> ((mtime_ns, size), its words that are vtable addresses)
     def unit_post(obj):   # in the thread that built the unit
         try:
             with _NMC_LOCK: _nmc_load(); e = _NMC.get(obj)
-            k, syms, w = in_worker(obj_info, obj, e and e[0])
-            if syms is None: syms = e[1]; stat_add('cache: nm')
+            st = os.stat(obj)   # the entry: (mtime_ns, size), symbols, (vtable set, words)
+            if e and e[0] == (st.st_mtime_ns, st.st_size) and len(e) == 3 and e[2][0] == vtk_id: k, syms, (_, w) = e; stat_add('cache: nm')
             else:
-                with _NMC_LOCK: _NMC[obj] = (k, syms); _NMC_DIRTY[0] = True
+                k, syms, w = in_worker(obj_info, obj, e and e[0])
+                if syms is None: syms = e[1]; stat_add('cache: nm')
+                with _NMC_LOCK: _NMC[obj] = (k, syms, (vtk_id, w)); _NMC_DIRTY[0] = True
             _NMV[obj] = syms; vtw[obj] = (k, w)
         except Exception: pass   # the walk reads it itself (and fails there as before)
     def unit(path, inst, a, urgent=True):
@@ -1979,6 +2052,55 @@ def main(roots):
         srcs = by_addr.get(a, [])
         if not srcs and in_code(a) and BIN2ASM: srcs = [(gen_path(a), None)]
         return srcs[:1]
+    abiwidth.facts_load(FACTS_PATH, facts_version(), _reroot)
+    if PROTO_MASKS and os.path.exists(PROTO_EXCL): proto_excl = {int(x, 16) for x in open(PROTO_EXCL).read().split()}
+    else: proto_excl = set()
+    def native_row(p):
+        """a mask row a native's prototype can narrow. A 0 0 row narrows nothing; it is still evaluated when the argmask run used
+        it as a fixed row (re-check below)"""
+        return PROTO_MASKS and len(p) >= 5 and p[4] == '-' and (p[1] != '0' or p[2] != '0' or int(p[0][5:], 16) in fixed_used)
+    def native_pr(a):
+        """the declared prototype of the decomp C++ unit this link takes for address a, or None"""
+        ss = srcs_for(a)
+        return (a not in sdk and a not in proto_excl and ss and ss[0][1] is None and ss[0][0].startswith(SRC + os.sep)
+                and ss[0][0].endswith('.cpp') and '/families/' not in ss[0][0] and unit_class(ss[0][0])[:2] == (False, False)
+                and f'func_{a:08X}' not in XARGS_NAMES and abiwidth.fact(ss[0][0], ('proto', a), lambda: native_proto(ss[0][0], a))) or None
+    # argument-register masks (tools/argmask.py): rerun when its inputs' content changes; argmask.txt is rewritten
+    # only when the masks change, so unchanged masks keep every translated unit cached
+    # mips2c.py enters as the part argmask can observe (py_slice): a translator edit outside it (most rounds) no
+    # longer re-runs argmask (serial: laptop 231 s in b56, 985 s in b53; Deck 273-389 s)
+    ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py', 'mips2c.py')]
+    fx_used = open(ARGMASK_FIXED_TXT).read() if PROTO_MASKS and os.path.exists(ARGMASK_FIXED_TXT) else ''
+    fixed_used = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (x.split() for x in fx_used.splitlines()) if len(q) >= 3}
+    # a fixed row whose function this link does not define natively any more would make the run below worthless (the check after
+    # the eff rows finds it and starts again): what that second run would get is written before the first
+    if fixed_used and os.path.exists(ARGMASK):
+        pr0 = {a2: (pr[0], pr[1]) for a2, n2 in sdk.items() if (pr := sdk_proto(n2))}; fix0 = dict(pr0)   # the last run's rows
+        for l in open(ARGMASK):
+            p = l.split()
+            if native_row(p) and (pr := native_pr(a := int(p[0][5:], 16))): pr0[a] = (pr[0], pr[1]); fix0[a] = (min(int(p[1]), pr[0]), min(int(p[2]), pr[1]))
+        fx_new, gone = argmask_fixed_next(fixed_used, fx_used, fix0, pr0)
+        if gone and fx_new is not None:
+            fx_used = fx_new; fixed_used = pr0
+            open(ARGMASK_FIXED_TXT + '.tmp', 'w').write(fx_used); os.replace(ARGMASK_FIXED_TXT + '.tmp', ARGMASK_FIXED_TXT)
+            print(f'gamelink: ARGMASK_FIXED: {len(gone)} rows this link does not back ({", ".join(f"{x:08X}" for x in gone[:8])}): written anew before argmask')
+    base = b''.join(open(x, 'rb').read() for x in ins[:5]) + argmask_m2c_part(ins[3], ins[5])
+    key = hashlib.sha1(base + (b'FIXED\n' + fx_used.encode() if fx_used else b'')).hexdigest()
+    kf = ARGMASK + '.key'
+    if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
+        aenv = dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp', ARGMASK_VSITES_OUT=VSITES + '.tmp')
+        # what the natives cannot change (most of the time) comes from the host's store, one file for all trees
+        aenv['ARGMASK_STATIC'] = os.path.join(os.path.dirname(OCACHE), 'argmask', hashlib.sha1(base + sys.version.encode()).hexdigest() + '.bin')
+        aenv.pop('ARGMASK_FIXED', None)
+        if fx_used: aenv['ARGMASK_FIXED'] = ARGMASK_FIXED_TXT
+        r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
+                           capture_output=True, text=True, env=aenv)
+        for x in (MAYDEF, VSITES):   # rewritten only on change: unchanged summaries keep units cached
+            if not r.returncode and (not os.path.exists(x) or open(x).read() != open(x + '.tmp').read()): os.replace(x + '.tmp', x)
+        print(r.stdout.strip() or r.stderr.strip()[-300:])
+        if r.returncode: raise SystemExit('argmask failed')
+        open(kf, 'w').write(key)
+    os.environ['MIPS2C_MASKS'] = ARGMASK; os.environ['MIPS2C_MAYDEF'] = MAYDEF
     # 64-bit returns (argmask column 6 'w', src/prof/patches/softfp_abi.md) apply only to callees linked as
     # translations: a decomp C/C++ callee returns its declared type (a 32-bit int leaves r1 undefined), so the flag is
     # dropped where the link uses a C/C++ unit. Written only when changed (asm units depend on this file).
@@ -1991,18 +2113,14 @@ def main(roots):
     eff, nat, pub = [], 0, 0
     width_rows = []; rev_names = collections.defaultdict(set)   # native 64-bit argument widths (abiwidth.eff_row)
     for n2, v2 in names.items(): rev_names[v2].add(n2)
-    proto_rows = {}; proto_excl = set(); proto_sdk = 0
+    proto_rows = {}; proto_sdk = 0
     nat_fix = {}; nat_path = {}   # ARGMASK_FIXED rows of this link (natives with a scalar prototype, SDK aliases)
     nat_pr = {}   # their declared prototypes: upper bounds of nat_fix whatever the argmask rows (argmask_fixed_next)
-    if PROTO_MASKS and os.path.exists(PROTO_EXCL): proto_excl = {int(x, 16) for x in open(PROTO_EXCL).read().split()}
     for l in open(ARGMASK):
         p = l.split()
-        # a 0 0 row narrows nothing; it is still evaluated when the argmask run used it as a fixed row (re-check below)
-        if PROTO_MASKS and len(p) >= 5 and p[4] == '-' and (p[1] != '0' or p[2] != '0' or int(p[0][5:], 16) in fixed_used):
+        if native_row(p):
             a = int(p[0][5:], 16); ss = srcs_for(a)
-            if (a not in sdk and a not in proto_excl and ss and ss[0][1] is None and ss[0][0].startswith(SRC + os.sep)
-                    and ss[0][0].endswith('.cpp') and '/families/' not in ss[0][0] and unit_class(ss[0][0])[:2] == (False, False)
-                    and f'func_{a:08X}' not in XARGS_NAMES and (pr := native_proto(ss[0][0], a))):
+            if pr := native_pr(a):
                 ni, nf = min(int(p[1]), pr[0]), min(int(p[2]), pr[1])
                 nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]; nat_pr[a] = (pr[0], pr[1])
                 if (ni, nf) != (int(p[1]), int(p[2])):
@@ -2012,19 +2130,18 @@ def main(roots):
             a = int(p[0][5:], 16); ss = srcs_for(a)
             if (a not in sdk and ss and ss[0][0].endswith((".cpp", ".c")) and not ss[0][0].startswith(os.path.join(OUT, "bin2asm"))
                     and '/asm_c/' not in ss[0][0] and not unit_class(ss[0][0])[0]
-                    and (p[4] != '-' or abiwidth.has_wide(abiwidth._file(ss[0][0])[0]))):
-                r = None
-                for n2, ret2, ps2, k2 in abiwidth.sigs(abiwidth.unit_text(*ss[0]), {f'func_{a:08X}'} | rev_names[a]):
-                    if k2 == 'def': r = abiwidth.regs(ret2, ps2); break
+                    and (p[4] != '-' or abiwidth.fact(ss[0][0], 'wide', lambda: abiwidth.has_wide(abiwidth._file(ss[0][0])[0])))):
+                ns = {f'func_{a:08X}'} | rev_names[a]
+                r = abiwidth.fact(ss[0][0], ('regs', ss[0][1], *sorted(ns)), lambda: next((abiwidth.regs(ret2, ps2) for _, ret2, ps2, k2 in abiwidth.sigs(abiwidth.unit_text(*ss[0]), ns) if k2 == 'def'), None))
                 nw = abiwidth.eff_row(p, r)
                 if nw is not None:   # translated callers pass what the linked native definition reads
                     width_rows.append(f'{p[0]} {p[4]} -> {nw} ({os.path.relpath(ss[0][0], REPO)})')
                     l = ' '.join(p[:4] + [nw] + p[5:]) + '\n'
             p = l.split()
         if len(p) >= 6 and p[5] == 'w':
-            ss = srcs_for(int(p[0][5:], 16))
+            ss = srcs_for(a := int(p[0][5:], 16))
             if ss and not ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) and not unit_class(ss[0][0])[0] \
-                    and not native_ret64(ss[0], int(p[0][5:], 16), names):   # a 64-bit native return keeps r0:r1
+                    and not abiwidth.fact(ss[0][0], ('ret64', ss[0][1], a, *sorted(rev_names[a])), lambda: native_ret64(ss[0], a, names)):   # a 64-bit native return keeps r0:r1
                 l = ' '.join(p[:5]) + '\n'; nat += 1
         p = l.split()
         if len(p) >= 4 and int(p[0][5:], 16) in sdk:   # SDK alias: native code, column 4 = whether it names dc_mips_argsp
@@ -2136,11 +2253,14 @@ def main(roots):
           f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
           f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}, '
           f'ARGMASK_FIXED rows: {len(fixed_used)} used, {len(nat_fix)} for the next run')
+    abiwidth.facts_save(FACTS_PATH, facts_version())   # not lost with a link that fails
+    m2c_deps_load()
     # warm start: queue the units the previous run linked (link order). A source basename shared by two units (e.g. a
     # decomp func_X.cpp and the bin2asm func_X.cpp) maps to one generated mips2c/hw path: those stay walk-ordered.
     UL = os.path.join(OUT, 'units.list')
     if os.path.exists(UL) and os.environ.get('GAMELINK_WARM', '1') == '1':
         prev = [r for r in (l.rstrip('\n').split('\t') for l in open(UL)) if len(r) == 3 and re.fullmatch(r'-|\d+', r[1]) and re.fullmatch(r'[0-9A-F]{8}', r[2])]
+        o = dict.fromkeys(r[0] for r in prev); o = dict(zip(o, _reroot(o))); prev = [[o[p], i, a] for p, i, a in prev]   # a copied tree: its own paths
         bn = collections.Counter(os.path.basename(p) for p in {p for v in by_addr.values() for p, _ in v} | {r[0] for r in prev})
         b2a = os.path.join(OUT, 'bin2asm')
         for p, i, a in prev:
@@ -2340,6 +2460,7 @@ def main(roots):
         a2 = unit_addr[(p2, i2)]
         for n2 in {f'func_{a2:08X}'} | rev_names[a2]: nat_names.setdefault(n2, (p2, i2))
     wm = abiwidth.decl_def_mismatches(dec, nat_names)
+    abiwidth.facts_save(FACTS_PATH, facts_version(), True)
     if wm:
         raise SystemExit('gamelink: 64-bit argument width mismatch between a decomp declaration and the linked definition '
                          '(declare the same width on both sides; tools/abiwidth.py):\n' + '\n'.join(

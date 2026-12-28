@@ -355,6 +355,28 @@ every instance: 726 MB of text for 6,817 family units (boost_function0_from_fnpt
   keys, symbols and vtable words equal. mwabi.py's own output varies with Python's hash seed (order of inserted
   members): compare with PYTHONHASHSEED=0.
 
+### Follow-up: a link after a change of native C (2026-12-28)
+
+Every new native function changes the tables the translations read. c24's link on the Deck, 3,168 s: argmask twice (240 s each), then all
+11,970 units translated again for nearly always the same text. Every output is byte-identical to the old way's.
+
+- argmask.py: static() is what the natives (ARGMASK_FIXED) cannot change, kept in ~/.cache/dcport/argmask/<key>.bin for all trees of the
+  host; main() is the rest. The last liveness loop hands a changed value to the predecessors instead of asking each for all its successors
+  (two of the minutes). 240 s -> 110 s, 12 s with the kept part.
+- No second argmask run: whether every fixed row still has its native is checked before the run (it was found out after it).
+- mips2c.track_job records which table rows a unit read; `build/game/m2cdep.pickle` keeps them with the source, the output and a digest of
+  the rows. A unit is translated again only when one of its rows changed (test_unit_cache T0-T6).
+- `build/game/facts.pickle` (abiwidth.fact): what gamelink asks the source files (prototypes, 64-bit widths, dc_mips_argsp), by file date
+  and size. nmcache.pickle also holds an object's vtable words, so an object that is up to date is not opened.
+- `build/game/blkwords.pickle`: the words each unit spells (crc32) and the blocks.txt lines they matched. A new blocks.txt re-reads the units
+  it concerns; before, all 24,800 (test_unit_cache B1-B5).
+- After gamelink: coldsplit and place.py run readelf / nm in parallel; the MOVCA.L check is a target beside gamelink; overlays.py keeps
+  mips2c loaded instead of starting Python for each of the 218 chunks.
+
+Measured on the Deck (load 30, nice 19), objects and tables compared with the old way's on c25 (24,721 objects, 0 differ): one source and one
+blocks.txt line changed, 126 s without argmask (12 s kept, 90 s when argmask.py itself is new); the first run in a tree writes the records, 320 s.
+A change of the compiler plugin, a common header or the flags still compiles every unit once per host (28 min): the object store is for the rest.
+
 ### Follow-up: nm memo (assets/tools/gamelink_nm_memo.patch)
 
 **Problem.** After the cache patch, nm_all still ran os.stat and took the nm-cache lock on every call: 171,303 calls

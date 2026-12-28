@@ -138,8 +138,12 @@ def decode(a, i=None):
 CLOBBER = os.environ.get('ARGMASK_CLOBBER', '0') == '1'
 PAIR = {'ldr': ('ldl', 7), 'ldl': ('ldr', -7), 'lwr': ('lwl', 3), 'lwl': ('lwr', -3)}   # second op, its offset - first's
 
-def main():
-    out, sdk, fa = sys.argv[1], sys.argv[2], sys.argv[3]
+# What does not depend on ARGMASK_FIXED (the natives of the link): the call graph and every analysis of the original code.
+# It takes most of the time and hardly ever changes, while the natives change with nearly every link: gamelink names a file
+# for it (ARGMASK_STATIC, the name holds the content key of the inputs), and a run that finds the file only does the rest.
+def static(sdk, fa):
+    msgs = []; say = msgs.append; vsites = None; oin = []; odep = {}; ocb = {}; ovn = {}; cnodes = {}; hand = set(); ent = []; unk = set(); giv = []
+    owner = {}; own = []; rds = {}; kmd = []; inh = []; md = []
     excl = set()
     if sdk != '-' and os.path.exists(sdk):
         for l in open(sdk):
@@ -292,10 +296,10 @@ def main():
                 else: tnodes.update(onodes(v & 0xFFFFFFFF))
     for j, (lo, te, fe, img, sl, sh) in enumerate(ovl):   # overlay data words / code-built addresses (not jump tables)
         ro = oread[j]; rng = []
-        own = lambda t, o=ovl[j]: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
+        inov = lambda t, o=ovl[j]: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
         for n in range(OB[j], OB[j] + ((fe - lo - 0x40) >> 2)):
             mn, ops, t = dec[n]
-            if mn == 'jr' and ops and toks(ops[0])[0][0] != 'ra': jtable(n, toks(ops[0])[0][0], ro, lambda tb: te <= tb < fe, own, rng)
+            if mn == 'jr' and ops and toks(ops[0])[0][0] != 'ra': jtable(n, toks(ops[0])[0][0], ro, lambda tb: te <= tb < fe, inov, rng)
         jtw = {tb + 4 * e for tb, b in rng for e in range(b)}   # case labels, not code pointers
         for a in range(te, fe - 3, 4):
             if a in jtw: continue
@@ -312,10 +316,10 @@ def main():
     def mres(t): return (ix(t),) if tgt_ok(t) else (onodes(t) or (FULLNODE,))
     spaces = [(0, N, ix, mres, w, lambda tb: TEXT_END <= tb < DATA_END, tgt_ok)]
     for j, o in enumerate(ovl):
-        own = lambda t, o=o: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
+        inov = lambda t, o=o: t is not None and o[0] + 0x40 <= t < o[2] and not t & 3
         nd = lambda t, j=j: onode(j, t)
-        res = lambda t, own=own, nd=nd, j=j: (nd(t),) if own(t) else (ix(t),) if tgt_ok(t) else (onodes(t, j) or (FULLNODE,))
-        spaces.append((OB[j], OB[j] + ((o[2] - o[0] - 0x40) >> 2), nd, res, oread[j], lambda tb, o=o: o[1] <= tb < o[2], own))
+        res = lambda t, inov=inov, nd=nd, j=j: (nd(t),) if inov(t) else (ix(t),) if tgt_ok(t) else (onodes(t, j) or (FULLNODE,))
+        spaces.append((OB[j], OB[j] + ((o[2] - o[0] - 0x40) >> 2), nd, res, oread[j], lambda tb, o=o: o[1] <= tb < o[2], inov))
     nt = [0, 0, 0, 0]; rets = []; jkey = {}   # rets: (delay slot, return point, callee key); jkey: computed jumps
     for n, n1, nd, res, rd, tbok, tok in ((n, *sp[1:]) for sp in spaces for n in range(sp[0], sp[1])):
         mn, ops, t = dec[n]
@@ -363,18 +367,6 @@ def main():
                     dss = (SLOT0 + sl,) if sl is not None and sl < nslot else (CBNODE,); nt[3] += 1
                     jkey[n] = ('s', sl) if sl is not None and sl < nslot else 'cb'
         succ[ds] = dss; isds[ds] = 1
-    # ---- ARGMASK_FIXED=<file of `func_XXXXXXXX ni nf`>: functions the link defines natively (decomp C/C++ with a
-    # prototype, SDK aliases; written by tools/gamelink.py, ARGMASK_FIXED_TXT). What runs when such an address is CALLED
-    # reads exactly that row of the translated register file and nothing else (its own calls are native). Liveness
-    # only (the worklist below): every call edge to the entry (jal / j delay slot, vtable-slot and callback unions) goes
-    # to a proxy node holding the row. The entry's own node keeps the MIPS body, so its row (min'd with the prototype by
-    # gamelink) and any other flow into that address (fall-through, branch, a call's return point) stay the original's
-    # liveness. May-def, 64-bit and v0 analyses keep the unmodified graph.
-    fixed = {}
-    if os.environ.get('ARGMASK_FIXED'):
-        for l in open(os.environ['ARGMASK_FIXED']):
-            q = l.split()
-            if len(q) >= 3 and q[0].startswith('func_') and int(q[0][5:], 16) in fset: fixed[int(q[0][5:], 16)] = (int(q[1]), int(q[2]))
     preds = [[] for _ in range(total)]
     for n in range(total):
         for s in succ[n]: preds[s].append(n)
@@ -460,112 +452,16 @@ def main():
                         if code(x) and x not in seen: seen.add(x); st.append(x)
                 if cb: ocb[key] = v; return FULL
                 return v
-            for k, a in enumerate(addrs):
-                if a in fixed: v = bits(ARGI[:fixed[a][0]] + ARGF[:fixed[a][1]])   # native: reads its prototype
-                elif a in excl: v = FULL
-                else: v = oscan(ix(a), ('m', k))
-                oin.append(v)
+            # every function here; main() takes a native's row from its prototype
+            for k, a in enumerate(addrs): oin.append(FULL if a in excl else oscan(ix(a), ('m', k)))
             ovn = {n: oscan(n, ('o', n)) for k in range(nslot) for n in slotn.get(k, ())}   # overlay members
             cnodes = {d: tuple(s for s in succ[d] if s not in xs) for d, xs in rds.items()}   # call delay slot -> callee nodes
             for cn in cnodes.values():   # overlay call targets: their entry reads, like members (forwarding, below)
                 for s in cn:
                     if s >= OVB and s not in ovn: ovn[s] = oscan(s, ('o', s))
-            sm = dict(ocb)   # slot-union value of a member that tail-jumps through a non-vtable pointer
-            sown = [0] * nslot; ch = True
-            while ch:   # a this-adjusting thunk (`jr` through slot N) reads what slot N's members read: least fixed point
-                ch = False
-                for k in range(nslot):
-                    v = 0
-                    for f in slotf.get(k, ()): v |= sm.get(('m', fk(f)), oin[fk(f)]) if fk(f) >= 0 and addrs[fk(f)] == f else FULL
-                    for n in slotn.get(k, ()): v |= sm.get(('o', n), ovn[n])
-                    if v != sown[k]: sown[k] = v; ch = True
-                for key, ks in odep.items():
-                    v = 0
-                    for k in ks: v |= sown[k]
-                    if key in sm:
-                        if sm[key] | v != sm[key]: sm[key] |= v; ch = True
-                    elif key[0] == 'm' and oin[key[1]] | v != oin[key[1]]: oin[key[1]] |= v; ch = True
-                    elif key[0] == 'o' and key[1] in ovn and ovn[key[1]] | v != ovn[key[1]]: ovn[key[1]] |= v; ch = True
-            # Forwarding (docs/ABI_AUDIT.md section 43): own[] reads nothing at a call, so a register passed on unread
-            # into a call was missing although the callee reads it. func_004CFE60 hands its entry f12 over
-            # func_004CE7C0 (which leaves it alone) to func_0016F6D0 -> 0x1F9670 -> 0x517FD0 `mul.s f0, f0, f12`; E1
-            # dropped it where the may-def rule passed it. Column 3 now also holds, for each call in the own flow, what
-            # that call reads at its target minus what is defined on every path from the entry to it (Y: backward
-            # liveness over the own graph, the call's delay slot first). Read at the target: the callee's column 3
-            # (ARGMASK_FIXED: its prototype; SDK alias: FULL), an overlay entry's own column 3, a vtable-slot call the
-            # slot row; FULL for any other computed call, a call out of the text or into the middle of a function. One
-            # least fixed point over Y, column 3 and the slot rows (rows and slot unions only grow).
-            fix0 = {k for k, a in enumerate(addrs) if a in fixed or a in excl}
-            b0 = {('m', k): oin[k] for k in range(nf)}; b0.update((('o', n), v) for n, v in ovn.items())
-            s0 = dict(sm); sF = list(sown); col = dict(b0); Y = [0] * total
-            ent = {ix(a): ('m', k) for k, a in enumerate(addrs)}; ent.update((n, ('o', n)) for n in ovn)
-            def enode(key): return ix(addrs[key[1]]) if key[0] == 'm' else key[1]
-            def colv(key, memb=False):   # column 3 of an entry; memb: its slot-union value (s0: own reads only)
-                if key[0] == 'm' and key[1] in fix0: return b0[key]
-                v = (s0[key] if memb and key in s0 else b0[key]) | Y[enode(key)]
-                for k in odep.get(key, ()): v |= sF[k]
-                return v & FULL
-            mslot = {}; dep = {}; cal = {}; ssite = {}
-            for k in range(nslot):
-                for f in slotf.get(k, ()):
-                    if fk(f) >= 0 and addrs[fk(f)] == f: mslot.setdefault(('m', fk(f)), []).append(k)
-                for n in slotn.get(k, ()): mslot.setdefault(('o', n), []).append(k)
-            for key, ks in odep.items():
-                for k in ks: dep.setdefault(k, []).append(key)
-            for d, cn in cnodes.items():
-                for s in cn:
-                    if s in ent: cal.setdefault(s, []).append(d)
-                    elif SLOT0 <= s < OVB: ssite.setdefault(s - SLOT0, []).append(d)
-            def cread(d):
-                v = 0
-                for s in cnodes[d]:
-                    if s in ent: v |= col[ent[s]]
-                    elif SLOT0 <= s < OVB: v |= sF[s - SLOT0]
-                    else: return FULL   # FULLNODE, CBNODE (computed non-slot call), the middle of a main function
-                return v
-            work = list(cnodes); inw = bytearray(total); dirty = set()
-            for d in work: inw[d] = 1
-            while work or dirty:
-                while work:
-                    n = work.pop(); inw[n] = 0
-                    o = cread(n) if n in cnodes else 0
-                    for s in (rds[n] if n in rds else succ[n]):
-                        if code(s): o |= Y[s]
-                    v = o & ~dfn[n] & FULL
-                    if v != Y[n]:
-                        Y[n] = v
-                        if n in ent: dirty.add(ent[n])
-                        for p in preds[n]:
-                            if code(p) and not inw[p] and (p not in rds or n in rds[p]): inw[p] = 1; work.append(p)
-                while dirty:
-                    key = dirty.pop(); v = colv(key)
-                    if v != col[key]:
-                        col[key] = v
-                        for d in cal.get(enode(key), ()):
-                            if not inw[d]: inw[d] = 1; work.append(d)
-                    for k in mslot.get(key, ()):
-                        v = sF[k] | colv(key, True)
-                        if v != sF[k]:
-                            sF[k] = v; dirty.update(dep.get(k, ()))
-                            for d in ssite.get(k, ()):
-                                if not inw[d]: inw[d] = 1; work.append(d)
-            nfw = sum(1 for k in range(nf) if col[('m', k)] != oin[k]); nsw = sum(1 for k in range(nslot) if sF[k] != sown[k])
-            oin = [col[('m', k)] for k in range(nf)]; sown = sF
-            print(f'argmask: column 3 forwarding: {nfw} of {nf} functions and {nsw} of {nslot} slot rows read more through their calls')
-            if os.environ.get('ARGMASK_DEBUG'):
-                for k in range(nslot):
-                    fm = sorted(f for f in slotf.get(k, ()) if not (fk(f) >= 0 and addrs[fk(f)] == f) or oin[fk(f)] == FULL)
-                    print(f'slot {k}: {sown[k]:04x}; FULL members {len(fm)} main ({" ".join(f"{f:08X}{chr(33) if f in excl else chr(64) if f in fixed else chr(32)}" for f in fm[:12])}), '
-                          f'{sum(1 for n in slotn.get(k, ()) if ovn[n] == FULL)} of {len(slotn.get(k, ()))} overlay')
-            # ---- the rows follow what mips2c passes on (E1, docs/ABI_AUDIT.md section 46). A value an argument register
-            # holds before a call reaches a later call only when that callee reads it (Y: column 3) or the function's own
-            # code reads it after the call (own); in a function with such an own read (E1X: hand-written code) all the
-            # call cannot write stays. So a return edge keeps just that, for the liveness below and for `given`.
             hand = {fk(d) for d, x, _ in rets if d < N and own[x] & FULL}
-            for d, x, c in rets:
-                k = own[x] | (~callmd(c) if d < N and fk(d) in hand else Y[x] & ~callmd(c))
-                retmask[(d, x)] = retmask.get((d, x), 0) | (k & FULL)
-            retmask = {k: v | ~FULL for k, v in retmask.items()}
+            # kmd, inh: per return edge what the call can write, and whether its caller is in `hand`
+            kmd = [callmd(c) & FULL for d, x, c in rets]; inh = [d < N and fk(d) in hand for d, x, c in rets]
             # given: the argument registers a function's callers hand it. (a) A register no call site holds (written since
             # its last call, or given to the caller itself and still there) is no parameter. (b) Every direct call site
             # hands over every parameter, so a register one of them does not hold is none either. (c) Arguments fill a0..
@@ -651,67 +547,12 @@ def main():
                             if k in anyp: v |= al | bits(ARGI[:4])
                         v = v & giv[k] if cut else v | giv[k]
                         if v != giv[k]: giv[k] = v; ch = True
-            # reads: at an entry, what the function's own code or a direct callee it hands the register on to reads
-            rdn = [0] * total; ecol = {n: own[n] & FULL for n in ent}; users = {}
-            for a, (ni, nf2) in fixed.items(): ecol[ix(a)] |= bits(ARGI[:ni] + ARGF[:nf2])
-            for d, cn in cnodes.items():
-                for x in cn:
-                    if code(x): users.setdefault(x, []).append(d)
-            work = list(cnodes); inw = bytearray(total)
-            for n in work: inw[n] = 1
-            while work:
-                n = work.pop(); inw[n] = 0
-                o = 0
-                for x in cnodes.get(n, ()): o |= FULL if x == FULLNODE else ecol[x] | rdn[x] if code(x) else 0
-                for x in (rds[n] if n in rds else succ[n]):
-                    if code(x): o |= rdn[x]
-                v = o & ~dfn[n] & FULL
-                if v != rdn[n]:
-                    rdn[n] = v
-                    for q in preds[n]:
-                        if code(q) and not inw[q] and (q not in rds or n in rds[q]): inw[q] = 1; work.append(q)
-                    for q in users.get(n, ()):
-                        if not inw[q]: inw[q] = 1; work.append(q)
-            given = {n: FULL if owner[n] in unk else giv[owner[n]] | ecol[n] | rdn[n] for n in ent}
-            print(f'argmask: given: {len(hand)} functions read an argument register after a call; {len(unk)} entries without a call site; '
-                  f'{sum(1 for a in addrs if given[ix(a)] == FULL)} of {len(addrs)} functions given everything')
-            with open(MDOUT, 'w') as fh:
-                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}{" f" if a in fixed else ""} g{given[ix(a)]:04x}\n')
-                for k in range(nslot): fh.write(f'slot{k} ffff {sown[k]:04x}\n')
-    # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
-    lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
-    if fixed:
-        prox = {}
-        luse = list(use); ldfn = list(dfn); lsucc = list(succ); moved = {}
-        for a, (ni, nf) in sorted(fixed.items()):
-            prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0); lsucc.append(())
-        for p in range(total):
-            if not any(x in prox for x in succ[p]): continue
-            if CBNODE <= p < OVB: call = True                       # callback / vtable-slot unions: calls
-            elif isds[p] and p >= 1 and dec[p - 1][0] in ('jal', 'j'): call = True   # delay slot of a direct call / jump
-            else: call = False
-            if not call: continue
-            lsucc[p] = tuple(prox[x] if x in prox and x != p + 1 else x for x in succ[p])   # p + 1: a jal's return point
-            for x in succ[p]:
-                if x in prox and x != p + 1: nred += 1; moved.setdefault(x, set()).add(p)
-        ltot = len(luse); lpreds = preds + [[] for _ in range(ltot - total)]
-        for x, ps in moved.items():
-            lpreds[x] = [p for p in preds[x] if p not in ps]; lpreds[prox[x]].extend(ps)
-    # ---- worklist least fixed point
-    live = [0] * ltot; live[FULLNODE] = luse[FULLNODE]; rmn = {d for d, _ in retmask}
-    work = list(range(ltot)); inw = bytearray(b'\1') * ltot
-    while work:
-        n = work.pop(); inw[n] = 0
-        o = 0
-        if retmask and n in rmn:
-            for s in lsucc[n]: o |= live[s] & retmask.get((n, s), -1)
-        else:
-            for s in lsucc[n]: o |= live[s]
-        v = luse[n] | (o & ~ldfn[n])
-        if v != live[n]:
-            live[n] = v
-            for p in lpreds[n]:
-                if not inw[p]: inw[p] = 1; work.append(p)
+            owner = {n: owner[n] for n in ent}
+    jds = bytearray(total)   # delay slots of direct calls / jumps
+    for p in range(1, total): jds[p] = isds[p] and dec[p - 1][0] in ('jal', 'j')
+    S = dict(addrs=addrs, excl=excl, N=N, total=total, nslot=nslot, slotf=slotf, slotn=slotn, use=use, dfn=dfn, succ=succ, preds=preds, jds=jds, rets=rets,
+             nt=nt, nstarts=len(starts), novl=len(ovl), ntn=len(tnodes), onodes=total - OVB, own=own, rds=rds, retmask=retmask, kmd=kmd, md=md, oin=oin, odep=odep, ocb=ocb,
+             ovn=ovn, cnodes=cnodes, inh=inh, nhand=len(hand), ent=ent, unk=unk, giv=giv, owner=owner, msgs=msgs)
     # ---- incoming stack args: mips2c's rule (a translation copies its incoming area only when its code reads at or
     # above its own frame). Extent: the inventory extent; when that has no `jr ra` (mid-function / tail-call entry)
     # also bin2asm's flow extent (find_end: what a bin2asm unit translates), instead of forcing 1 as before: a
@@ -738,43 +579,6 @@ def main():
         try: fe = min(a + B.find_end(a), TEXT_END)
         except BaseException: return 1   # no flow end: as before
         return inscan(a, fe)[0] or inscan(a, max(end, fe))[0]   # bin2asm's extent; the union for a longer asm text
-    if os.environ.get('ARGMASK_DEBUG'):
-        from collections import Counter
-        print('callback union', hex(live[CBNODE]), len(taken), 'address-taken')
-        print('slot unions', [hex(live[SLOT0 + k]) for k in range(min(nslot, 48))])
-        # seeds: nodes whose successor is FULLNODE -> owning function (nearest start <= node)
-        import bisect
-        seeds = Counter()
-        for n in range(N):
-            if FULLNODE in succ[n]:
-                k = bisect.bisect_right(addrs, B.BASE + 4 * n) - 1
-                mn = dec[n - 1][0] if n else '?'
-                seeds[mn] += 1
-        print('FULLNODE edges by preceding insn', seeds.most_common(8))
-        print('jal/j out of text:', sorted({hex(dec[n - 1][2]) for n in range(1, N) if FULLNODE in succ[n] and dec[n - 1][0] in ('jal', 'j')})[:20])
-        # which functions are all-live through their own code (no call/indirect reaching FULL): top candidates
-        u7 = Counter(); ex = {}
-        for n in range(N):
-            if use[n] & 0x8080:
-                u7[dec[n][0]] += 1; ex.setdefault(dec[n][0], (hex(B.BASE + 4 * n), dec[n][1]))
-        print('readers of t3/f19:', u7.most_common(15)); print(list(ex.items())[:15])
-        def explain(a, bit):
-            n = ix(a); path = []; seen = set()
-            while n not in seen:
-                seen.add(n)
-                if use[n] & bit: return path + [f'USE@{B.BASE + 4 * n:08X} {dec[n][0]} {",".join(dec[n][1])}' if n < N else f'node{n}']
-                nxt = [x for x in succ[n] if live[x] & bit]
-                if not nxt: return path + ['?']
-                m = nxt[0]
-                if m < N and n < N and abs(m - n) > 1: path.append(f'{B.BASE + 4 * n:08X}->{B.BASE + 4 * m:08X}')
-                n = m
-            return path + ['loop']
-        for a in (0x000D18D0, 0x000D1950, 0x000D2090):
-            print(hex(a), 'f19:', explain(a, 0x8000)[-6:]); print('   t3:', explain(a, 0x80)[-6:])
-        cand = [a for a in addrs if live[ix(a)] & 0x8080]
-        inslot = {f for fs in slotf.values() for f in fs}
-        print('t3/f19-live functions in vtable slots:', len([a for a in cand if a in inslot]), [hex(a) for a in cand if a in inslot][:30])
-        print('all-live sample', [hex(a) for a in cand[:12]])
     # ---- 64-bit register arguments (MW passes an 8-byte struct / u64 by value in ONE 64-bit GPR; GCC SH-4 and the
     # translated ABI use two 32-bit slots). A function's argument is wide when its code reads the upper half: stored
     # with sd/sdl/sdr/sq, or dsrl32/dsra32 of it, directly or through register copies (daddu/or x, a, zero; callee-saved
@@ -1076,25 +880,6 @@ def main():
         for k in list(vkeep):
             if any(c not in vkeep for c in vcal[k]): vkeep.discard(k); changed = True
     keepv0 = {addrs[k] for k in vkeep} - wret
-    def counts(m):
-        return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
-    lines = []; si = sf = full = 0
-    for k, a in enumerate(addrs):
-        lv = live[ix(a)] & (given[ix(a)] if given else FULL)
-        ni, nf = counts(lv); si += ni; sf += nf; full += lv == FULL
-        if a in excl: continue
-        wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
-        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else ' k' if a in keepv0 else '') + '\n')
-    # tail-call entries: bin2asm ends a function at a `j` that leaves it forward (find_end: tail call out of the
-    # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
-    # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
-    # liveness as row (the callers' rows already flow through it; a target that stays a label in its function is an
-    # unused name). Column 4 keeps the row-less rule (dc_mips_argsp published); columns 5-6 come from the scans above.
-    for t in tails:   # column 4: the same rule up to the next inventory start (mips2c's callee guard checks it)
-        ni, nf = counts(live[ix(t)]); k = bisect.bisect_right(addrs, t)
-        wd = ','.join(r for r in ARGI[:ni] if r in wide[t]) or '-'   # columns 5-6: scanned like inventory entries
-        lines.append(f'func_{t:08X} {ni} {nf} {inargs(None, t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000))} {wd}'
-                     + (' w' if t in wret else '') + '\n')
     # vtable-slot call sites (ARGMASK_VSITES_OUT, build-xlate/REVIEW.md B53-A): `J <jalr address> <slot>` for every
     # main-text jalr argmask resolves to a slot union, `S <slot> <overlay members 0/1> <member addresses>` per slot. gamelink
     # unions the members' effective column 4 (linked code) and lets mips2c skip dc_mips_argsp where no member reads it.
@@ -1150,7 +935,7 @@ def main():
             if tg:
                 (g, c), = tg.most_common(1)
                 vl.append(f'D {at:08X} {g:08X}\n'); nd += 1; nu += len(tg) == 1
-        print(f'argmask: {nd} vtable call sites with a predicted target ({nu} single-candidate; {nnv} this-calls in non-virtual methods)')
+        say(f'argmask: {nd} vtable call sites with a predicted target ({nu} single-candidate; {nnv} this-calls in non-virtual methods)')
         # inline candidates (build-xlate/REVIEW.md B56-L): `I <function> <tail-call target|-> <core>` for every function
         # whose flow up to its first control transfer qualifies (mips2c.inline_core; instructions as bin2asm writes
         # them); gamelink keeps the ones linked as translations of these words
@@ -1168,7 +953,7 @@ def main():
             if q:
                 vl.append(f'I {a:08X} {q[0][5:] if q[0] else "-"} ' + '|'.join(f'{mn} {", ".join(o)}'.rstrip() for mn, o in q[1]) + '\n')
                 ni2 += 1; nl2 += q[0] is None
-        print(f'argmask: {ni2} inline candidates ({nl2} leaves, {ni2 - nl2} tail-call thunks)')
+        say(f'argmask: {ni2} inline candidates ({nl2} leaves, {ni2 - nl2} tail-call thunks)')
         # tail calls (build-xlate/REVIEW.md B56-S): `T <function> <target>` for every `j G` to a function entry that leaves
         # with the frame popped (no own frame, or `addiu sp, sp, +N` in the jump's block or delay slot): on MIPS G then
         # reads its stack args from the caller's outgoing area; `R <function>` for a computed `jr` (not ra) leaving the
@@ -1190,15 +975,274 @@ def main():
             if not pop: continue
             if mn == 'j': vl.append(f'T {f:08X} {t:08X}\n'); nt2 += 1
             else: vl.append(f'R {f:08X}\n'); nr2 += 1
-        print(f'argmask: {nt2} tail calls / {nr2} computed tail jumps at the entry sp')
-        with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(''.join(vl))
+        say(f'argmask: {nt2} tail calls / {nr2} computed tail jumps at the entry sp')
+        vsites = ''.join(vl)
+    # column 4 of the rows (tail-call entries: the same rule up to the next inventory start, mips2c's callee guard checks it)
+    ina = [0 if a in excl else inargs(k, a) for k, a in enumerate(addrs)]
+    for t in tails:
+        k = bisect.bisect_right(addrs, t); ina.append(inargs(None, t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000)))
+    S.update(wide=wide, wret=wret, keepv0=keepv0, nwx=nwx, tails=tails, ina=ina, vsites=vsites)
+    return chains(S)
+
+def chains(S):
+    """S over runs of instructions instead of single ones: n + 1 joins n when it is its only successor and n its only predecessor,
+    and nothing asks for the value at n + 1 itself. The numbering keeps the order (main text, pseudo nodes, overlays), so a call's
+    delay slot, the end of its run, still stands right in front of its return point. A quarter of the nodes is left."""
+    total, N, succ, preds, use, dfn, jds = (S[x] for x in ('total', 'N', 'succ', 'preds', 'use', 'dfn', 'jds'))
+    def ix(a): return (a - B.BASE) >> 2
+    head = bytearray(total)
+    for n in range(N, N + 2 + S['nslot']): head[n] = 1
+    for l in (map(ix, S['addrs']), map(ix, S['tails']), S['ent'], S['ovn'], (x for _, x, _ in S['rets']), (s for c in S['cnodes'].values() for s in c)):
+        for n in l: head[n] = 1
+    new = [0] * total; starts = []
+    for n in range(total):
+        if not n or head[n] or len(succ[n - 1]) != 1 or succ[n - 1][0] != n or len(preds[n]) != 1: starts.append(n)
+        new[n] = len(starts) - 1
+    m = len(starts); u2 = [0] * m; d2 = [0] * m; s2 = [()] * m; j2 = bytearray(m); starts.append(total)
+    for i in range(m):
+        u = d = 0
+        for n in range(starts[i], starts[i + 1]): u |= use[n] & ~d; d |= dfn[n]
+        u2[i] = u; d2[i] = d; s2[i] = tuple(new[x] for x in succ[n]); j2[i] = jds[n]
+    p2 = [[] for _ in range(m)]
+    for i in range(m):
+        for x in s2[i]: p2[x].append(i)
+    ky = lambda k: k if k[0] == 'm' else ('o', new[k[1]])
+    S.update(total=m, N=new[N], use=u2, dfn=d2, succ=s2, preds=p2, jds=j2, own=[S['own'][n] for n in starts[:-1]] if S['own'] else [],
+             pos={a: new[ix(a)] for a in S['addrs'] + S['tails']}, rds={new[d]: {new[x] for x in xs} for d, xs in S['rds'].items()},
+             rets=[(new[d], new[x]) for d, x, _ in S['rets']], retmask={(new[d], new[x]): v for (d, x), v in S['retmask'].items()},
+             ovn={new[n]: v for n, v in S['ovn'].items()}, cnodes={new[d]: tuple(new[x] for x in c) for d, c in S['cnodes'].items()},
+             odep={ky(k): v for k, v in S['odep'].items()}, ocb={ky(k): v for k, v in S['ocb'].items()},
+             slotn={k: {new[n] for n in v} for k, v in S['slotn'].items()}, ent=[new[n] for n in S['ent']], owner={new[n]: k for n, k in S['owner'].items()})
+    return S
+
+def static_cached(sdk, fa):
+    import marshal, zlib
+    p = os.environ.get('ARGMASK_STATIC')
+    if not p: return static(sdk, fa)
+    try:
+        with open(p, 'rb') as f: S = marshal.loads(zlib.decompress(f.read()))
+        os.utime(p); return S
+    except Exception: pass   # none yet, or a damaged one
+    S = static(sdk, fa); d = os.path.dirname(p); os.makedirs(d, exist_ok=True); t = f'{p}.{os.getpid()}.tmp'
+    with open(t, 'wb') as f: f.write(zlib.compress(marshal.dumps(S), 1))
+    os.replace(t, p)
+    for x in sorted((os.path.join(d, x) for x in os.listdir(d) if x.endswith('.bin')), key=os.path.getmtime)[:-4]: os.remove(x)
+    return S
+
+def main():
+    out, sdk, fa = sys.argv[1], sys.argv[2], sys.argv[3]
+    import bisect, gc
+    gc.disable()   # millions of small tuples and nothing cyclic: the collector would only walk them again and again
+    S = static_cached(sdk, fa)
+    (addrs, excl, N, total, nslot, slotf, slotn, use, dfn, succ, preds, jds, rets, nt, nstarts, novl, ntn, onodes, pos,
+     own, rds, retmask, kmd, inh, nhand, md, oin, odep, ocb, ovn, cnodes, gent, unk, giv,
+     owner, msgs, wide, wret, keepv0, nwx, tails, ina, vsites) = (S[x] for x in (
+        'addrs excl N total nslot slotf slotn use dfn succ preds jds rets nt nstarts novl ntn onodes pos '
+        'own rds retmask kmd inh nhand md oin odep ocb ovn cnodes ent unk giv '
+        'owner msgs wide wret keepv0 nwx tails ina vsites').split())
+    fset = set(addrs); given = None; MDOUT = os.environ.get('ARGMASK_MAYDEF_OUT')
+    FULLNODE = N; CBNODE = N + 1; SLOT0 = N + 2; OVB = SLOT0 + nslot
+    ix = pos.__getitem__   # address -> node
+    def fk(a): return bisect.bisect_right(addrs, a) - 1
+    def code(x): return not N <= x < OVB
+    # ---- ARGMASK_FIXED=<file of `func_XXXXXXXX ni nf`>: functions the link defines natively (decomp C/C++ with a
+    # prototype, SDK aliases; written by tools/gamelink.py, ARGMASK_FIXED_TXT). What runs when such an address is CALLED
+    # reads exactly that row of the translated register file and nothing else (its own calls are native). Liveness
+    # only (the worklist below): every call edge to the entry (jal / j delay slot, vtable-slot and callback unions) goes
+    # to a proxy node holding the row. The entry's own node keeps the MIPS body, so its row (min'd with the prototype by
+    # gamelink) and any other flow into that address (fall-through, branch, a call's return point) stay the original's
+    # liveness. May-def, 64-bit and v0 analyses keep the unmodified graph.
+    fixed = {}
+    if os.environ.get('ARGMASK_FIXED'):
+        for l in open(os.environ['ARGMASK_FIXED']):
+            q = l.split()
+            if len(q) >= 3 and q[0].startswith('func_') and int(q[0][5:], 16) in fset: fixed[int(q[0][5:], 16)] = (int(q[1]), int(q[2]))
+    for m in msgs: print(m)
+    if MDOUT:   # the may-def file (column 3, `given`): static() has the original's side, here the natives of the link come in
+            nf = len(addrs)
+            for k, a in enumerate(addrs):
+                if a in fixed:   # native: reads its prototype
+                    oin[k] = bits(ARGI[:fixed[a][0]] + ARGF[:fixed[a][1]]); odep.pop(('m', k), None); ocb.pop(('m', k), None)
+            sm = dict(ocb)   # slot-union value of a member that tail-jumps through a non-vtable pointer
+            sown = [0] * nslot; ch = True
+            while ch:   # a this-adjusting thunk (`jr` through slot N) reads what slot N's members read: least fixed point
+                ch = False
+                for k in range(nslot):
+                    v = 0
+                    for f in slotf.get(k, ()): v |= sm.get(('m', fk(f)), oin[fk(f)]) if fk(f) >= 0 and addrs[fk(f)] == f else FULL
+                    for n in slotn.get(k, ()): v |= sm.get(('o', n), ovn[n])
+                    if v != sown[k]: sown[k] = v; ch = True
+                for key, ks in odep.items():
+                    v = 0
+                    for k in ks: v |= sown[k]
+                    if key in sm:
+                        if sm[key] | v != sm[key]: sm[key] |= v; ch = True
+                    elif key[0] == 'm' and oin[key[1]] | v != oin[key[1]]: oin[key[1]] |= v; ch = True
+                    elif key[0] == 'o' and key[1] in ovn and ovn[key[1]] | v != ovn[key[1]]: ovn[key[1]] |= v; ch = True
+            # Forwarding (docs/ABI_AUDIT.md section 43): own[] reads nothing at a call, so a register passed on unread
+            # into a call was missing although the callee reads it. func_004CFE60 hands its entry f12 over
+            # func_004CE7C0 (which leaves it alone) to func_0016F6D0 -> 0x1F9670 -> 0x517FD0 `mul.s f0, f0, f12`; E1
+            # dropped it where the may-def rule passed it. Column 3 now also holds, for each call in the own flow, what
+            # that call reads at its target minus what is defined on every path from the entry to it (Y: backward
+            # liveness over the own graph, the call's delay slot first). Read at the target: the callee's column 3
+            # (ARGMASK_FIXED: its prototype; SDK alias: FULL), an overlay entry's own column 3, a vtable-slot call the
+            # slot row; FULL for any other computed call, a call out of the text or into the middle of a function. One
+            # least fixed point over Y, column 3 and the slot rows (rows and slot unions only grow).
+            fix0 = {k for k, a in enumerate(addrs) if a in fixed or a in excl}
+            b0 = {('m', k): oin[k] for k in range(nf)}; b0.update((('o', n), v) for n, v in ovn.items())
+            s0 = dict(sm); sF = list(sown); col = dict(b0); Y = [0] * total
+            ent = {ix(a): ('m', k) for k, a in enumerate(addrs)}; ent.update((n, ('o', n)) for n in ovn)
+            def enode(key): return ix(addrs[key[1]]) if key[0] == 'm' else key[1]
+            def colv(key, memb=False):   # column 3 of an entry; memb: its slot-union value (s0: own reads only)
+                if key[0] == 'm' and key[1] in fix0: return b0[key]
+                v = (s0[key] if memb and key in s0 else b0[key]) | Y[enode(key)]
+                for k in odep.get(key, ()): v |= sF[k]
+                return v & FULL
+            mslot = {}; dep = {}; cal = {}; ssite = {}
+            for k in range(nslot):
+                for f in slotf.get(k, ()):
+                    if fk(f) >= 0 and addrs[fk(f)] == f: mslot.setdefault(('m', fk(f)), []).append(k)
+                for n in slotn.get(k, ()): mslot.setdefault(('o', n), []).append(k)
+            for key, ks in odep.items():
+                for k in ks: dep.setdefault(k, []).append(key)
+            for d, cn in cnodes.items():
+                for s in cn:
+                    if s in ent: cal.setdefault(s, []).append(d)
+                    elif SLOT0 <= s < OVB: ssite.setdefault(s - SLOT0, []).append(d)
+            def cread(d):
+                v = 0
+                for s in cnodes[d]:
+                    if s in ent: v |= col[ent[s]]
+                    elif SLOT0 <= s < OVB: v |= sF[s - SLOT0]
+                    else: return FULL   # FULLNODE, CBNODE (computed non-slot call), the middle of a main function
+                return v
+            work = list(cnodes); inw = bytearray(total); dirty = set()
+            for d in work: inw[d] = 1
+            while work or dirty:
+                while work:
+                    n = work.pop(); inw[n] = 0
+                    o = cread(n) if n in cnodes else 0
+                    for s in (rds[n] if n in rds else succ[n]):
+                        if code(s): o |= Y[s]
+                    v = o & ~dfn[n] & FULL
+                    if v != Y[n]:
+                        Y[n] = v
+                        if n in ent: dirty.add(ent[n])
+                        for p in preds[n]:
+                            if code(p) and not inw[p] and (p not in rds or n in rds[p]): inw[p] = 1; work.append(p)
+                while dirty:
+                    key = dirty.pop(); v = colv(key)
+                    if v != col[key]:
+                        col[key] = v
+                        for d in cal.get(enode(key), ()):
+                            if not inw[d]: inw[d] = 1; work.append(d)
+                    for k in mslot.get(key, ()):
+                        v = sF[k] | colv(key, True)
+                        if v != sF[k]:
+                            sF[k] = v; dirty.update(dep.get(k, ()))
+                            for d in ssite.get(k, ()):
+                                if not inw[d]: inw[d] = 1; work.append(d)
+            nfw = sum(1 for k in range(nf) if col[('m', k)] != oin[k]); nsw = sum(1 for k in range(nslot) if sF[k] != sown[k])
+            oin = [col[('m', k)] for k in range(nf)]; sown = sF
+            print(f'argmask: column 3 forwarding: {nfw} of {nf} functions and {nsw} of {nslot} slot rows read more through their calls')
+            if os.environ.get('ARGMASK_DEBUG'):
+                for k in range(nslot):
+                    fm = sorted(f for f in slotf.get(k, ()) if not (fk(f) >= 0 and addrs[fk(f)] == f) or oin[fk(f)] == FULL)
+                    print(f'slot {k}: {sown[k]:04x}; FULL members {len(fm)} main ({" ".join(f"{f:08X}{chr(33) if f in excl else chr(64) if f in fixed else chr(32)}" for f in fm[:12])}), '
+                          f'{sum(1 for n in slotn.get(k, ()) if ovn[n] == FULL)} of {len(slotn.get(k, ()))} overlay')
+            # ---- the rows follow what mips2c passes on (E1, docs/ABI_AUDIT.md section 46). A value an argument register
+            # holds before a call reaches a later call only when that callee reads it (Y: column 3) or the function's own
+            # code reads it after the call (own); in a function with such an own read (E1X: hand-written code) all the
+            # call cannot write stays. So a return edge keeps just that, for the liveness below and for `given`.
+            for (d, x), m, h in zip(rets, kmd, inh):
+                k = own[x] | (~m if h else Y[x] & ~m)
+                retmask[(d, x)] = retmask.get((d, x), 0) | (k & FULL)
+            retmask = {k: v | ~FULL for k, v in retmask.items()}
+            # reads: at an entry, what the function's own code or a direct callee it hands the register on to reads
+            rdn = [0] * total; ecol = {n: own[n] & FULL for n in gent}; users = {}
+            for a, (ni, nf2) in fixed.items(): ecol[ix(a)] |= bits(ARGI[:ni] + ARGF[:nf2])
+            for d, cn in cnodes.items():
+                for x in cn:
+                    if code(x): users.setdefault(x, []).append(d)
+            work = list(cnodes); inw = bytearray(total)
+            for n in work: inw[n] = 1
+            while work:
+                n = work.pop(); inw[n] = 0
+                o = 0
+                for x in cnodes.get(n, ()): o |= FULL if x == FULLNODE else ecol[x] | rdn[x] if code(x) else 0
+                for x in (rds[n] if n in rds else succ[n]):
+                    if code(x): o |= rdn[x]
+                v = o & ~dfn[n] & FULL
+                if v != rdn[n]:
+                    rdn[n] = v
+                    for q in preds[n]:
+                        if code(q) and not inw[q] and (q not in rds or n in rds[q]): inw[q] = 1; work.append(q)
+                    for q in users.get(n, ()):
+                        if not inw[q]: inw[q] = 1; work.append(q)
+            given = {n: FULL if owner[n] in unk else giv[owner[n]] | ecol[n] | rdn[n] for n in gent}
+            print(f'argmask: given: {nhand} functions read an argument register after a call; {len(unk)} entries without a call site; '
+                  f'{sum(1 for a in addrs if given[ix(a)] == FULL)} of {len(addrs)} functions given everything')
+            with open(MDOUT, 'w') as fh:
+                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}{" f" if a in fixed else ""} g{given[ix(a)]:04x}\n')
+                for k in range(nslot): fh.write(f'slot{k} ffff {sown[k]:04x}\n')
+    # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
+    lpreds, luse, ldfn, ltot, nred = preds, use, dfn, total, 0
+    if fixed:
+        prox = {}
+        luse = list(use); ldfn = list(dfn); moved = {}
+        for a, (ni, nf) in sorted(fixed.items()):
+            prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0)
+        for p in sorted({p for x in prox for p in preds[x]}):
+            if CBNODE <= p < OVB: call = True                       # callback / vtable-slot unions: calls
+            elif jds[p]: call = True   # delay slot of a direct call / jump
+            else: call = False
+            if not call: continue
+            for x in succ[p]:   # p + 1: a jal's return point
+                if x in prox and x != p + 1: nred += 1; moved.setdefault(x, set()).add(p)
+        ltot = len(luse); lpreds = preds + [[] for _ in range(ltot - total)]
+        for x, ps in moved.items():
+            lpreds[x] = [p for p in preds[x] if p not in ps]; lpreds[prox[x]].extend(ps)
+    # ---- worklist least fixed point: live[n] = use[n] | (what its successors read, less what n defines). A changed node hands its value to
+    # its predecessors; asking each predecessor for all its successors again took two minutes (the slot unions have thousands)
+    live = list(luse); work = [n for n in range(ltot) if live[n]]; inw = bytearray(ltot)
+    for n in work: inw[n] = 1
+    while work:
+        n = work.pop(); inw[n] = 0; v = live[n]
+        for p in lpreds[n]:
+            o = v & ~ldfn[p]
+            if o & ~live[p]:
+                x = live[p] | o & retmask.get((p, n), -1)
+                if x != live[p]:
+                    live[p] = x
+                    if not inw[p]: inw[p] = 1; work.append(p)
+    def counts(m):
+        return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
+    lines = []; si = sf = full = 0
+    for k, a in enumerate(addrs):
+        lv = live[ix(a)] & (given[ix(a)] if given else FULL)
+        ni, nf = counts(lv); si += ni; sf += nf; full += lv == FULL
+        if a in excl: continue
+        wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
+        lines.append(f'func_{a:08X} {ni} {nf} {ina[k]} {wd}' + (' w' if a in wret else ' k' if a in keepv0 else '') + '\n')
+    # tail-call entries: bin2asm ends a function at a `j` that leaves it forward (find_end: tail call out of the
+    # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
+    # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
+    # liveness as row (the callers' rows already flow through it; a target that stays a label in its function is an
+    # unused name). Column 4 keeps the row-less rule (dc_mips_argsp published); columns 5-6 come from the scans above.
+    for j, t in enumerate(tails):
+        ni, nf = counts(live[ix(t)])
+        wd = ','.join(r for r in ARGI[:ni] if r in wide[t]) or '-'   # columns 5-6: scanned like inventory entries
+        lines.append(f'func_{t:08X} {ni} {nf} {ina[len(addrs) + j]} {wd}'
+                     + (' w' if t in wret else '') + '\n')
+    if vsites is not None:
+        with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(vsites)
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
     print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments ({nwx} by the wider evidence); {len(wret & set(addrs))} return 64-bit v0; '
           f'{len(keepv0 - excl)} keep v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
-          f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
-          f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
+          f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {nstarts} vtables; '
+          f'{novl} overlays ({onodes} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {ntn} overlay entries address-taken'
           + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows, {nred} call edges to them' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
 
 if __name__ == '__main__':
