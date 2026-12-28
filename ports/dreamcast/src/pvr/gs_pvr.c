@@ -3906,18 +3906,57 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
     const float a = fa - s->fl[0], b = (fa + 2147483648.0f) - fb * ((s->fl[0] + 2147483648.0f) / s->fl[1]), m = 8388608.0f;   /* at 1 / w = 0, and where the scene's line is 0 */
     return (a <= m) & (a >= -m) & (b <= m) & (b >= -m);
 }
+/* a header: c0, h's other words (the second one: the caller) */
+static inline __attribute__((always_inline)) void hdr_put(uint32_t *const d, const uint32_t c0, const uint32_t *const h) {
+    ta_movca(d, c0);
+#if defined(__sh__)
+    const uint32_t *s = h + 2; uint32_t *e = d + 8;
+    __asm__ volatile("fschg\n\tfmov @%0+,dr0\n\tfmov @%0+,dr2\n\tfmov @%0+,dr4\n\tfmov dr4,@-%1\n\tfmov dr2,@-%1\n\tfmov dr0,@-%1\n\tfschg"
+                     : "+r"(s), "+r"(e) : : "memory", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5");
+#else
+    for (int i = 2; i < 8; i++) d[i] = h[i];
+#endif
+}
+/* c's ua .. vb (= u v x y), fb and fa from the rows' uv and the state's ua .. vb */
+static inline __attribute__((always_inline)) void run_uv(dc_strip_k_t *const c, const float *t, const float *f, float *const u, float *const v, float *const x, float *const y) {
+#if defined(__sh__)
+    float *o = &c->fa + 6;
+    register float u_ __asm__("fr1"), v_ __asm__("fr5"), x_ __asm__("fr2"), y_ __asm__("fr7");
+    __asm__ volatile("fmov.s @%2+,fr4\n\tfmov.s @%1+,fr1\n\tfmov.s @%2+,fr5\n\tfmov.s @%1+,fr0\n\tfmul fr4,fr1\n\tfmov.s @%2+,fr6\n\tfmac fr0,fr4,fr5\n\tfmov.s @%1+,fr2\n\t"
+                     "fmov.s @%2+,fr7\n\tfmov.s @%1+,fr0\n\tfmul fr6,fr2\n\tfmov.s @%1+,fr3\n\tfmac fr0,fr6,fr7\n\tfmov.s @%1+,fr0\n\tfmov.s fr7,@-%0\n\tfmov.s fr2,@-%0\n\tfmov.s fr5,@-%0\n\t"
+                     "fmov.s fr1,@-%0\n\tfmov.s fr3,@-%0\n\tfmov.s fr0,@-%0"
+                     : "+r"(o), "+r"(t), "+r"(f), "=f"(u_), "=f"(v_), "=f"(x_), "=f"(y_) : : "memory", "fr0", "fr3", "fr4", "fr6");
+    *u = u_; *v = v_; *x = x_; *y = y_;
+#else
+    c->ua = *u = t[0] * f[0]; c->ub = *v = t[1] * f[0] + f[1]; c->va = *x = t[2] * f[2]; c->vb = *y = t[3] * f[2] + f[3]; c->fb = t[4]; c->fa = t[5];
+#endif
+}
+_Static_assert(offsetof(dc_strip_k_t, fb) - offsetof(dc_strip_k_t, fa) == 4 && offsetof(dc_strip_k_t, ua) - offsetof(dc_strip_k_t, fa) == 8 && offsetof(dc_strip_k_t, vb) - offsetof(dc_strip_k_t, fa) == 20, "run_uv");
+/* list l's words of ta_hot from one address */
+enum { H_WP = offsetof(ta_hot_t, wp) / 4, H_CNT = offsetof(ta_hot_t, cnt) / 4, H_WE = offsetof(ta_hot_t, we) / 4, H_LESS = offsetof(ta_hot_t, less) / 4 };
 #define UV_SER 0x40000000u                           /* lserial: with 16-bit texture coordinates */
 #define TAB_SER 0x80000000u                          /* lserial: the state's header with the table's fog in place of the vertices' */
 uint32_t gs_pvr_vu_fgen PVR_HOT = 0;                 /* (here for its place in memory: GCC puts what is defined last first) */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
+/* the rows' matrix for the vertex loops, column by column: x kx + w ox, y ky + w oy, z, w */
+static inline __attribute__((always_inline)) void mat_cols(float *m, const float *a, const float kx, const float ox, const float ky, const float oy) {
+#if defined(__sh__)
+    const float *b = a + 4, *c = a + 8, *w = a + 12; uint32_t n = 4;
+    m += 4;
+    __asm__ volatile("1: fmov.s @%4+,fr4\n\tfmov.s @%1+,fr0\n\tfmov %7,fr5\n\tfmul fr4,fr5\n\tfmov %9,fr6\n\tfmov.s @%3+,fr7\n\tfmul fr4,fr6\n\tfmov.s fr4,@-%0\n\tfmac fr0,%6,fr5\n\t"
+            "fmov.s @%2+,fr0\n\tfmov.s fr7,@-%0\n\tfmac fr0,%8,fr6\n\tdt %5\n\tfmov.s fr6,@-%0\n\tfmov.s fr5,@-%0\n\tbf.s 1b\n\tadd #32,%0"
+            : "+r"(m), "+r"(a), "+r"(b), "+r"(c), "+r"(w), "+r"(n) : "f"(kx), "f"(ox), "f"(ky), "f"(oy) : "memory", "t", "fr0", "fr4", "fr5", "fr6", "fr7");
+#else
+    for (int j = 4; j; j--, a++) { const float w = a[12]; *m++ = a[0] * kx + ox * w; *m++ = a[4] * ky + oy * w; *m++ = a[8]; *m++ = w; }
+#endif
+}
 /* a run's matrix: the rows r in TA pixels, by the depth step rz */
 static inline __attribute__((always_inline)) void run_mat(dc_strip_s_t *const s, const dc_rows_t *const r, const float rz) {
-    const float *g = &fk.kx, *w4 = r->R[0];
-    const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
-    const float zi = 1.0f / rz;
-    float *m = s->M;
-    int j = 4;
-    do { const float w = w4[12]; *m++ = (w4[0] * kx + ox * w) * zi; *m++ = (w4[4] * ky + oy * w) * zi; *m++ = w4[8] * zi; *m++ = w * zi; w4++; } while (--j);
+    const float *g = &fk.kx;
+    const float fx = *g++, fy = *g++, ox = -(*g++ + 0.5f) * fx, oy = -(*g + 0.5f) * fy;
+    float zi = 1.0f;
+    mat_cols(s->M, r->R[0], 16.0f * fx, ox, 16.0f * fy, oy);
+    if (__builtin_expect(rz != 1.0f, 0)) { zi = 1.0f / rz; for (int j = 0; j < 16; j++) s->M[j] *= zi; }
     s->mr = r; s->zf = rz; s->zi = zi;
 }
 void gs_pvr_vu_run_mat(dc_strip_s_t *const s) { run_mat(s, s->r, s->zf); }
@@ -3925,7 +3964,8 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (__builtin_expect(strm_done >> cur.list & 1, 0)) late_tr();              /* (list_front's; a kept mesh's state has gone already: gs_pvr_tp_new, and no list ends while they wait) */
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
-    uint32_t *d = ta_wp[l];
+    u32a *const H = (u32a *)&ta_hot + l;
+    uint32_t *d = (uint32_t *)H[H_WP];
     const dc_tp_t *const q = tp_go;                  /* a kept mesh's: read where it lies */
     const uint32_t *h = q ? q->hdr : (const uint32_t *)&cur.hdr;
     uint32_t c0 = h[0];
@@ -3937,10 +3977,11 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
         if (tab) { c0 &= ~4u; ser |= TAB_SER; }
         DC_STAT(S.fog_t += tab); DC_STAT(S.fog_v += tab ^ 1);
     }
-    const float *f = q ? &q->ua : &fk.ua;
-    const float *u4 = r->uv;
-    const float ua = *f++, ub = *f++, va = *f++, vb_ = *f;
-    float u = *u4++ * ua, v = *u4++ * ua + ub, x = *u4++ * va, y = *u4++ * va + vb_;
+    dc_strip_k_t *const c = &s->k;
+    float u, v, x, y;
+    const float *const f = q ? &q->ua : &fk.ua;       /* (into c and k at once: nothing called from here on reads or writes them, and no float has to outlive a call) */
+    run_uv(c, r->uv, f, &u, &v, &x, &y);
+    if (q) { const u32a *const i = (const u32a *)f; u32a *const o = (u32a *)&k->ua; const uint32_t i0 = i[0], i1 = i[1], i2 = i[2], i3 = i[3]; o[0] = i0; o[1] = i1; o[2] = i2; o[3] = i3; }
     uint32_t uv = 0;                                 /* 16-bit texture coordinates (dc_strip.c post): uv16's rule (ta_pack), from the mesh's bounds */
     if (__builtin_expect(gs_pvr_uv_next != 0, 0) && s->um < 1.0e30f && (c0 & 8) && !((h[3] >> 27 & 7) < 5 && h[3] >> 26 & 1) && !((*(const u32a *)&r->xu | *(const u32a *)&r->xv) << 1)) {
         uv = (uint32_t)(s->um * __builtin_fabsf(u) + __builtin_fabsf(v) <= u2f((130u - (h[2] >> 3 & 7)) << 23)) & (uint32_t)(s->vm * __builtin_fabsf(x) + __builtin_fabsf(y) <= u2f((130u - (h[2] & 7)) << 23));
@@ -3950,20 +3991,19 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (lserial[l] != ser || r->cull != PVR_CULLING_SMALL) {
         if (__builtin_expect((strm_done | rs_n) != 0 && !q, 0)) strm_order();      /* (kept: gs_pvr_tp_new.  Twice for one state, the table's fog and the vertices', is as once) */
         lserial[l] = r->cull != PVR_CULLING_SMALL ? 0 : ser;
-        if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = ta_wp[l]; }
-        if (d == ta_we[l]) d = ta_grow(l);
-        ta_movca(d, c0);
-        for (int i = 7; i; i--) { const uint32_t x = *++h; *++d = x; }
-        d[-6] = (d[-6] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | cu;
-        if (tab) d[-5] = (d[-5] & ~(3u << 22)) | PVR_FOG_TABLE << 22;
-        d++; ta_wp[l] = d; ta_cnt[l]++; ta_less[l] += TA_ENTRY_VRAM;
+        if (cur.clip_en ? (sn->cm[l] ^ 2) | (cur.cr ^ sn->cr[l]) : sn->cm[l] ^ 1) { clip_to(sn, l, cur.clip, cur.clip_en); d = (uint32_t *)H[H_WP]; }
+        if (d == (uint32_t *)H[H_WE]) d = ta_grow(l);
+        hdr_put(d, c0, h);
+        d[1] = (h[1] & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | cu;
+        if (tab) d[2] = (d[2] & ~(3u << 22)) | PVR_FOG_TABLE << 22;
+        d += 8; H[H_WP] = (uint32_t)(uintptr_t)d; H[H_CNT]++; H[H_LESS] += TA_ENTRY_VRAM;
         if (l == TA_TR) sn->tr_seen = 1; else if (l == TA_PT) sn->pt_seen = 1;
         if (cur.reads) { sn->reads |= (uint16_t)cur.reads; sn->self |= sn->src >= 0 && (cur.reads >> sn->src & 1); }
     }
-    if (d == ta_we[l]) d = ta_grow(l);
-    k->d = d; k->dend = ta_we[l]; k->less = &ta_less[l];
+    if (d == (uint32_t *)H[H_WE]) d = ta_grow(l);
+    k->d = d; k->dend = (uint32_t *)H[H_WE]; k->less = &ta_less[l];
     k->vs = 16 + (c0 >> 3 & 1 ? (c0 & 1 ? 4 : 8) : 0) + (c0 & 4);     /* as vu_consts */
-    if (q) { k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; k->ua = ua; k->ub = ub; k->va = va; k->vb = vb_; }   /* (the rest of k: gs_pvr_tp_flush) */
+    if (q) { k->fogmask = q->fogmask; k->rgbor = q->rgbor; k->alut = q->alut; k->mode = q->mode; }   /* (ua .. vb above, the rest of k: gs_pvr_tp_flush) */
     else fk_copy(k);
     if (tab) k->fogmask = 0;
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
@@ -3974,9 +4014,6 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
         run_mat(s, r, rz);
         fk.geo &= ~1u;
     }
-    dc_strip_k_t *const c = &s->k;
-    c->ua = u; c->ub = v; c->va = x; c->vb = y;
-    c->fb = *u4++; c->fa = *u4;
     const uint8_t *const at = k->alut;
     c->cm = ~0u; c->co = tl; c->fogmask = fog; s->fn = s->fns[fog != 0]; s->at = NULL;
     if (at != c8lut) { if (at == alut_p) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)*at << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k's are one value) */
