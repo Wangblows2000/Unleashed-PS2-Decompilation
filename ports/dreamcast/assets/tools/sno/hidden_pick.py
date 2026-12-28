@@ -7,7 +7,7 @@ PART: the .part files of hidden.py runs of the same scene (records and their pro
    that would cost a list more than SPLIT of its worth get a list of their own.
 3. What brings most for its bytes, until ROOM is full; a list that is there already and hides nearly as much is taken again.
 4. The same for what was chosen with other eyes: all logged ones, circles between those of step 2 (yaw + 15, other pitches and radius), random ones in the cells; again until nothing new is chosen.
-5. The check, with eyes nothing was chosen by (circles yaw + 7, random ones): what they still see is printed and taken out.  OUT.part keeps steps 2 and 4, a new start goes on from there."""
+5. The check, with eyes nothing was chosen by (other circles, other random ones): what they still see is printed and taken out, then new eyes, until such a round sees less than 2 pixels of a mesh.  OUT.part keeps steps 2 and 4, a new start goes on from there."""
 import sys, os, pickle, time, hashlib, ctypes, multiprocessing as mp, numpy as np
 import hidden_turn as HT
 from hidtab import table
@@ -39,7 +39,9 @@ def main():
     cells = lambda r: [(r['box'][0] * 4 + (m & 3), r['box'][1] * 4 + (m >> 2 & 3), r['box'][2] * 4 + (m >> 4)) for m in map(int, np.flatnonzero(r['mask']))]
     bit = lambda c: (c[0] & 3) + 4 * (c[1] & 3) + 16 * (c[2] & 3); weight = lambda r: sum(near.get(c, 0) + .02 for c in cells(r)); worth = lambda h: float(GAIN[h].sum())
     say(len(R), 'good records,', len(logged), 'logged places,', len(E), 'eyes with the turned ones')
-    l = ctypes.CDLL(build(1024)); l.setup(P(T), P(TN), nm); main.look = lambda a: look(l, MM, FULL, nm, *a)
+    l, low = ctypes.CDLL(build(1024)), ctypes.CDLL(build(64)); l.setup(P(T), P(TN), nm); low.setup(P(T), P(TN), nm); real = {x.tobytes() for x in logged.astype(np.float32)}
+    cb = np.zeros(len(logged), np.int32); low.behinds(P(np.ascontiguousarray(logged, np.float32)), len(logged), P(FULL.astype(np.uint8)), P(cb)); wall = max(300, -int(-2 * np.percentile(cb, 99) // 50) * 50)      # hidden.py's
+    main.look = lambda a: look(l, low, wall, real, MM, FULL, nm, *a); say('eyes with more than', wall, 'of 1000 directions met from behind are in a wall: not used, but for logged places')
     store = sys.argv[2] + '.part'; old = {}
     if os.path.exists(store):
         with open(store, 'rb') as h:
@@ -47,7 +49,7 @@ def main():
                 try: k, v = pickle.load(h); old[k] = v
                 except (EOFError, pickle.UnpicklingError): break
     def seen(jobs):                       # [(eyes, on, asked)] -> what each set of eyes sees of the meshes asked for
-        key = [hashlib.md5(np.asarray(e, np.float32).tobytes() + o.tobytes() + h.tobytes()).digest() for e, o, h in jobs]; new = [j for j, k in enumerate(key) if k not in old]; t = time.time()
+        key = [hashlib.md5(np.asarray(e, np.float32).tobytes() + o.tobytes() + h.tobytes() + b'2').digest() for e, o, h in jobs]; new = [j for j, k in enumerate(key) if k not in old]; t = time.time()
         with open(store, 'ab') as f, mp.get_context('fork').Pool(procs) as p:
             for n, (j, v) in enumerate(p.imap_unordered(call, [(j, jobs[j]) for j in new], 1)):
                 old[key[j]] = v; pickle.dump((key[j], v), f); f.flush()
@@ -62,7 +64,7 @@ def main():
         for c in cells(r):
             j = by.get(c)
             if j: j = sorted(rng.permutation(j).tolist(), key=lambda z: K[z])[:EYES]; jobs.append((E[j], r['on'], r['hid'])); at.append((i, c))
-    say(len(jobs), 'cells of records with eyes,', sum(len(j[0]) for j in jobs), 'eyes'); out = seen(jobs); per = {}
+    say(len(jobs), 'cells of records with eyes,', sum(len(j[0]) for j in jobs), 'eyes'); out = [x[0] for x in seen(jobs)]; per = {}
     for (i, c), v in zip(at, out):
         if v.any(): per.setdefault(i, []).append((c, v))
     say('cells with a mesh showing', sum(map(len, per.values())), 'in', len(per), 'records'); extra = []
@@ -109,7 +111,7 @@ def main():
         d = {}
         for e in X: d.setdefault(tuple(np.floor(e / 5).astype(int).tolist()), []).append(e)
         return d
-    X = group(circles(logged, files, no, 15, (-45, -15, 15, 45), (.8, 1.25))); Y = group(circles(logged, files, no, 7, (-22, 8, 37), (1.1,))); done = set(); own = lambda q, c: q['mask'][bit(c)]
+    X = group(circles(logged, files, no, 15, (-45, -15, 15, 45), (.8, 1.25))); done = set(); own = lambda q, c: q['mask'][bit(c)]
     def test(pk, X, seed, each, few, every):    # cells of the table with a mesh showing; each: circle eyes a cell, few: random ones in a cell with a logged place in or beside it, every: in any other
         jobs, at = [], []
         for r in pk:
@@ -119,29 +121,37 @@ def main():
                 if c in vis: e.append(E[[j for j in by[c] if K[j] == 0]])
                 k = (seed, c, r['hid'].tobytes())
                 if e and k not in done: done.add(k); jobs.append((np.concatenate(e), r['on'], r['hid'])); at.append((r, c))
-        out = seen(jobs) if jobs else []; bad = [(r, c, v) for (r, c), v in zip(at, out) if v.any()]
+        out = seen(jobs) if jobs else []; bad = [(r, c, v[0]) for (r, c), v in zip(at, out) if v[0].any()]; say('   eyes in a wall', sum(x[1] for x in out), '; most pixels of a mesh, eye:', sorted(((x[2], x[3]) for x in out if x[0].any()), key=lambda x: -x[0])[:5])
         for r, c, v in bad:                                       # out of every record that hides it from this cell
             for q in R:
                 if q['box'] == r['box'] and own(q, c): q['hid'] = q['hid'] & ~v
         R[:] = [r for r in R if worth(r['hid']) >= LEAST * .7]
-        return sum(len(j[0]) for j in jobs), len(jobs), len(bad), max((worthv(v) for _, _, v in bad), default=0)
-    turn = last = 0
+        return sum(len(j[0]) for j in jobs), len(jobs), len(bad), max((worthv(v) for _, _, v in bad), default=0), max((x[2] for x in out if x[0].any()), default=0)
+    turn = last = 0; good = False
     while True:
         pk = choose(); b = pack(pk); n, v = cover(pk); say('table', turn, len(pk), 'records', len(b), 'bytes; logged places with a list', n, 'of', len(logged), 'mean vertices', round(v))
-        if time.time() - t0 > limit: last = 0; break
-        a = test(pk, X, 1, 24, 6, 1); say('other eyes: %d in %d cells, a mesh shows in %d, at most %d vertices of it' % a); turn += 1
+        if time.time() - t0 > limit: break
+        a = test(pk, X, 1, 24, 6, 1); say('other eyes: %d in %d cells, a mesh shows in %d, at most %d vertices of it, %.1f pixels' % a); turn += 1
         if a[2]: continue
-        if last: break
-        a = test(pk, Y, 2, 16, 8, 0); say('CHECK with eyes nothing was chosen by: %d in %d cells, a mesh shows in %d, at most %d vertices of it' % a); last = 1
-        if not a[2]: break
-    ok = bool(last)
+        if good: break
+        last += 1; Y = group(circles(logged, files, no, 7 + 5 * last % 30, (-37 + 4 * last % 15, -22 + 4 * last % 15, 8 + 4 * last % 15, 37 + 4 * last % 15), (.9 + .1 * (last % 5),)))
+        a = test(pk, Y, 1 + last, 16, 8, 0); say('CHECK', last, 'with eyes nothing was chosen by: %d in %d cells, a mesh shows in %d, at most %d vertices of it, %.1f pixels' % a)
+        if not a[2]: good = True; break
+        good = a[4] < 2                                           # as hidden.py's proof; what showed is out all the same
+    ok = good and not a[2]
     if ok: open(sys.argv[2], 'wb').write(b)
     say('finished, table written' if ok else 'NOT FINISHED, no table'); return 0 if ok else 2
 def build(r):
     import subprocess, tempfile
     d = tempfile.mkdtemp(); so = d + '/v.so'; subprocess.check_call(['gcc', '-DR=%d' % r, '-O3', '-march=native', '-ffast-math', '-w', '-shared', '-fPIC', '-o', so, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hidden_vis.c'), '-lm']); return so
-def look(l, MM, FULL, nm, e, on, hid):
-    e = np.ascontiguousarray(e, np.float32); h = (on[MM] & FULL).astype(np.uint8); v = np.zeros((len(e), nm), np.uint8); l.looks(P(e), len(e), P(h), P(hid.astype(np.uint8)), P(v)); return v.any(0) & hid
+def look(l, low, wall, real, MM, FULL, nm, e, on, hid):      # -> meshes seen, eyes left out, the most pixels (of the game's picture) one eye sees of a mesh, that eye
+    e = np.ascontiguousarray(e, np.float32); h = (on[MM] & FULL).astype(np.uint8); b = np.zeros(len(e), np.int32); low.behinds(P(e), len(e), P(h), P(b)); ok = (b <= wall) | np.array([x.tobytes() in real for x in e]); out = int((~ok).sum()); e = np.ascontiguousarray(e[ok]); v = np.zeros((len(e), nm), np.uint8)
+    if len(e): l.looks(P(e), len(e), P(h), P(hid.astype(np.uint8)), P(v))
+    px, at = 0., None
+    for q in np.flatnonzero(v.any(1))[:8]:
+        n = np.zeros(nm, np.int32); l.count(P(e[q:q + 1]), P(h), P(np.ascontiguousarray(v[q])), P(n)); z = round(float(n.max()) * .665, 1)
+        if z >= px: px, at = z, e[q].round(1).tolist()
+    return v.any(0) & hid, out, px, at
 def call(a): return a[0], main.look(a[1])
 def circles(logged, files, no, *a): return HT.places(files, no, *a)[0]
 if __name__ == '__main__': sys.exit(main())
