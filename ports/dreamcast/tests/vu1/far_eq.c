@@ -174,7 +174,7 @@ int main(int argc, char **argv) {
                 static uint32_t rl[40 * 6 * DC_NM1_VMAX + 32]; const uint32_t FL = DC_STRIP_CLIP | DC_STRIP_LIT | (rnd() & 1 ? DC_STRIP_ENV : 0), nv6 = (uint32_t)(p - rec) / 5; uint32_t e5 = 0, l5 = 0, c5 = 0, c6 = 0, e6 = 0;
                 for (uint32_t i = 0; i < nv6; i++) { memcpy(rl + 6 * i, rec + 5 * i, 16); rl[6 * i + 4] = rnd(); rl[6 * i + 5] = rnd(); }
                 for (int i = 0; i < 16; i++) { SL.N[i] = i % 4 < 3 && i < 12 ? rf(-1, 1) / 32768 : 0; SL.C[i] = rf(0, 60) * 0x1p23f; } for (int i = 0; i < 4; i++) { SL.V[i] = rf(-1, 1) / 32768; S.E[0][i] = SL.N[4 * i]; S.E[1][i] = SL.V[i]; }
-                SL.a = 255; const dc_nm1_all_t A = H.all;
+                SL.a = 255; SLr = S.r; const dc_nm1_all_t A = H.all;
                 for (int i = 0; i < 3; i++) {
                     t16 = i == 2; kl = l0; kh = h0; anew(at0); v.tpc = 34; pp = rl; S.r->fam = FL; S.r->wok = 0; LK.base = NULL; if (!i) { H.all.r2 = H.all.rmax = 65535; H.all.rsmin = 0; } else H.all = A;
                     uint32_t cc = 0;

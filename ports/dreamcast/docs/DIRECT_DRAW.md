@@ -200,9 +200,12 @@ A full queue comes only from the frames 48 to 51 (`row`: static meshes in a row)
 two of these frames differ. Look at the entries a frame before believing a PASS: with the corpora lit_close_ml, lit_em_ml and lit_nc_ml whole frames draw nothing in both builds (mesh data read as GIF
 registers, with hw-c25 too; cause not found).
 
-**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c26 of 03:00 (`run_eq.sh` with `RUN_VFOG`, the game's pool, dr
-and three lit corpora, 48 frames): no frame differs, 650 of 3,624 meshes kept instead of 502, queues of 1 to 8; one `vq` line (frame 11, mesh 23: the strip is closed, the difference described above). Control: without the
-lights brought back 4 frames differ. In the game (0x18, c25) most queues end at a plain mesh that has no room, which hw-tproom (c26) changes.
+**Lit meshes of one layer too (hw-keepall, NOT MEASURED)**, environment maps among them: `dc_strip_lit`, their lights in a record beside the rows, `lit_go` draws. Against hw-c27 cee422d38 (`run_eq.sh`, `-DRUN_VFOG -DRUN_REC -DRUN_SEEN`, the game's pool, dr
+and three lit corpora, 52 frames): 4,872 meshes kept instead of 2,492; 49 frames equal, 3 differ. Frame 4: two triangles more, the harness's strip without a PRIM behind a mesh that does not show (it goes on
+with the kept mesh before it; no packet of the game does that). Frames 6 and 7: 194 vertices of one mesh with constant w 4.3e-7 nearer. Control: without the lights brought back 4 frames differ.
+The harness needs one z row for all meshes of a frame (2b4a69849, `RUN_MIX` = the old way): the corpora were recorded with near planes of 5 to 84, and which batch may move the depth fit then depends on how they are grouped.
+`SLr` names the rows whose lights SL holds: a test that fills SL by hand sets it (far_eq.c).
+In the game (0x18, c25) most queues end at a plain mesh that has no room, which hw-tproom (c26) changes.
 
 **Open**: the game, ms. `src/gametext/text_order.txt` is from an older trace: the gain needs a new order with the first pass's functions (`dc_nnmesh_run`,
 `dc_strip_plain`, `keep`, `gs_pvr_vu_run`, `build_state`, `put_const`) apart from each other and the second pass's (`plain_go`, `gs_pvr_vu_run_open`, `dc_strip_f`, `vu_close`) likewise; between the two it does not matter.
