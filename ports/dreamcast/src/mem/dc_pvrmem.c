@@ -135,6 +135,14 @@ void dc_pvrmem_not_code(void *p) {                /* a code slot changes hands (
     if (a && ha[i] && (hn[i] & PM_CODE)) { hn[i] &= ~PM_CODE; pm.used_code -= hn[i] & ~PM_FL; note_use(); }
     irq_restore(o);
 }
+void dc_pvrmem_is_code(void *p) {                 /* the other way: a raw slot's block becomes a code slot (dc_cold_l2_take) */
+    const uint32_t a = (uint32_t)(uintptr_t)p;
+    const int o = irq_disable();
+    unsigned i = h_slot(a);
+    while (ha[i] && ha[i] != a) i = (i + 1) & (PM_NA - 1);
+    if (a && ha[i] && !(hn[i] & PM_CODE)) { pm.used_code += hn[i] & ~PM_FL; hn[i] |= PM_CODE; note_use(); }
+    irq_restore(o);
+}
 uint32_t dc_pvrmem_other_peak(uint32_t *now) {
     const int o = irq_disable();
     const uint32_t u = pm.used - pm.used_code, p = pm.opeak > u ? pm.opeak : u;

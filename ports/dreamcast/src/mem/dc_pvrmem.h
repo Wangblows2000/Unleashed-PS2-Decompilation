@@ -35,6 +35,7 @@ DC_PVRMEM_WEAK void *dc_pvrmem_alloc_top(uint32_t bytes);   /* NULL when no hole
 DC_PVRMEM_WEAK void *dc_pvrmem_alloc_code(uint32_t bytes);  /* the same, a code cache slot */
 DC_PVRMEM_WEAK int dc_pvrmem_trim(void *p, uint32_t bytes);   /* block p keeps its first bytes, the rest goes back; 0: not done */
 DC_PVRMEM_WEAK void dc_pvrmem_not_code(void *p);            /* a code cache slot given to another tenant */
+DC_PVRMEM_WEAK void dc_pvrmem_is_code(void *p);             /* a block of another tenant given to the code cache */
 DC_PVRMEM_WEAK uint32_t dc_pvrmem_other_peak(uint32_t *now);   /* most bytes held by all but the code slots since the last call; now: held now */
 DC_PVRMEM_WEAK uint32_t dc_pvrmem_largest(void);
 DC_PVRMEM_WEAK unsigned dc_pvrmem_span(uint32_t bytes, uint32_t size, const uint32_t *blk, const uint32_t *use, unsigned n, unsigned *first);   /* cheapest run of these blocks that makes a hole of bytes */

@@ -705,7 +705,7 @@ static void rawslots(void) {
             memset(play_pi, 1, sizeof play_pi); l2_cap[0] = l2_cap[1] = ~0u;
             const int f = dc_cold_l2_spare(l2_keep), g = dc_cold_l2_spare(l2_keep - 1u); l2_cap[1] = l2_nv; const int h = dc_cold_l2_spare(~0u);
             l2_cap[0] = c0; l2_cap[1] = c1;
-            if (f >= 0 || g || h) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);
+            if (f >= 0 || g != f || h != f) FAIL("spare: %d, VRAM short %d, at the cap %d", f, g, h);   /* the raw tier's block comes over as it is */
         }
         memcpy(play_pi, sp, sizeof sp);
     }

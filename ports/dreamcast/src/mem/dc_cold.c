@@ -1078,7 +1078,7 @@ int dc_cold_l2_spare(uint32_t vram_free) {
     for (uint32_t k = 0; k < PK_PG; k++) n += pk_e[k].n && !pk_e[k].dead && pk_e[k].hits < PK_HOT && play_pi[pk_e[k].pg];   /* packed: needs no slot */
     for (uint32_t k = 0; k < FK_N; k++) n -= fk_pl[k] && !fk_in[k] && fk_gen[k] == fk_now;
     irq_restore(old);
-    if (n < 0 && (vram_free < l2_keep || l2_nv + pk_n >= l2_cap[0] || l2_nv + pk_n >= l2_cap[1])) n = 0;   /* dc_cold_l2_grow could not take a slot given back */
+    (void)vram_free;                                      /* (< 0 with little VRAM free too: the block comes over by dc_cold_l2_take) */
     return n;
 }
 /* The compressed ANON store wants a VRAM zframe back and code slots stand where it was (dc_zvram_grow: they grow into it as soon as a
