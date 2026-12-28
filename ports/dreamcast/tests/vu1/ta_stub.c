@@ -15,7 +15,7 @@
 #endif
 struct { uint32_t *wp[3], cnt[3], free, used, *we[3], less[3], lim, pass; } ta_hot;   /* pvr_ta.h ta_hot_t */
 #define ta_less ta_hot.less
-uint32_t ta_farn[3]; uint16_t ta_farr[3][128][2];   /* dc_strip.c ta_far (pvr_ta.h) */
+uint32_t ta_farn[3]; int32_t ta_farz[3]; uint16_t ta_farr[3][128][2];   /* dc_strip.c ta_far (pvr_ta.h) */
 uint8_t ta_whole[1024];                    /* pvr_ta.c: chunks ta_opb_est reads whole (ta_look) */
 #define CH TA_STUB_CH                    /* entries per pool chunk (gs_pvr.c: 128) */
 #ifndef TA_STUB_POOL
@@ -23,6 +23,7 @@ uint8_t ta_whole[1024];                    /* pvr_ta.c: chunks ta_opb_est reads 
 #endif
 #define POOL TA_STUB_POOL                 /* entries (SH-4 sdview: smaller, reset per run) */
 static uint32_t pool[POOL * 8] __attribute__((aligned(32)));
+uint8_t ta_pool[32];                       /* (pvr_ta.h ta_look asks for a chunk's number: none of ours) */
 static uint32_t used, committed;          /* entries: chunk starts at multiples of CH */
 static uint8_t c8[256], alut[256];
 static int open_, inited;
