@@ -178,7 +178,7 @@ static struct {
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
              vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     unsigned cut_kib;     /* frames cut by the TA pool: most KiB of one (stored for its streamed scenes, input of the rest) */
-    uint64_t build_ns, fast_ns, pack_ns, opb_ns; uint32_t pack_n;
+    uint64_t build_ns, fast_ns, pack_ns, opb_ns; uint32_t pack_n, opb_near, opb_look;
 } S;
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
@@ -4692,7 +4692,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us, opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u, other lists into the translucent one from a point on %u (%u punch-through states), headers with 16-bit texture coordinates %u | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, captures in place (own source) %u, no VRAM: into one it samples / another target's %u, scenes lost %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us (looked %u, near chunks alone %u), opaque after its list's end %u states (punch-through behind them %u times), strips before a clip change %u, new lists in the scene %u times, cuts for the vertex buffer %u, other lists into the translucent one from a point on %u (%u punch-through states), headers with 16-bit texture coordinates %u | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
@@ -4706,7 +4706,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000), U_(S.pack_n), U_(S.opb_ns / 1000), S.late, S.raise, S.clip_n, S.passes, S.flush_vb, S.shut, S.late_pt, S.uv16,
+           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, U_(gs_pvr_stats.cap_own), U_(gs_pvr_stats.cap_other), U_(gs_pvr_stats.cap_lost), S.cut_kib, U_(S.pack_ns / 1000), U_(S.pack_n), U_(S.opb_ns / 1000), U_(S.opb_look), U_(S.opb_near), S.late, S.raise, S.clip_n, S.passes, S.flush_vb, S.shut, S.late_pt, S.uv16,
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(nus), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
@@ -5182,8 +5182,35 @@ static uint32_t opb_scan(int si, uint32_t run) {
     }
     return n;
 }
+/* More words than ta_opb_quiet allows, the register read: only the chunks with walls close by (ta_whole) are looked at, each once (ta_whole 2, its pointers in
+ * opb_wp). They count double, for the pool that follows may hold as many, and so does a whole pool of the scene's mean. Dragoon and Gaia 1 take 35,000 words a
+ * picture and had every entry's chunk sampled at every spill. */
+static uint16_t opb_wp[TA_NCHUNKS];
+static __attribute__((noinline)) int opb_near(void) {
+    if (TA_GAME_PASSES > 1) return 0;                                /* (a further pass has less room) */
+    const uint32_t w = ta_opb_mid(strm_in);
+    const uint32_t lim = TA_OPB_CAP / 4u * 3u, q = w + w / 16u * (32u * TA_POOL_ENTRIES / strm_in);
+    if (!w || q > lim) return 0;
+    uint32_t p = 0;
+    for (int l = 0; l < TA_NLISTS; l++) for (uint32_t s = 0, n = ta_cnt[l]; s < n; s += TA_CHUNK) {
+        const uint32_t c = ta_chunk[l][s >> TA_CHUNK_SHIFT];
+        if (!ta_whole[c]) continue;
+        if (ta_whole[c] == 1) {
+            uint16_t t[TA_TILES]; const uint32_t d = ta_opb_draw[l];
+            memcpy(t, ta_opb_pool[l], sizeof t);
+            const uint32_t v = ta_opb_est(l, s, s + TA_CHUNK < n ? s + TA_CHUNK : n, TA_CHUNK);
+            memcpy(ta_opb_pool[l], t, sizeof t); ta_opb_draw[l] = d;
+            opb_wp[c] = v < 0xFFFFu ? (uint16_t)v : 0xFFFFu; ta_whole[c] = 2;
+        }
+        p += opb_wp[c];
+    }
+    if (q + 2u * (p + p / 7u) > lim) return 0;
+    DC_STAT(S.opb_near++);
+    return 1;
+}
 static int opb_fits(int si) {
-    if ((opb_off = ta_opb_quiet(strm >= 0 ? strm_in : 0, (ta_used - ta_nfree) * TA_CHUNK)) != 0) { opb_lim = TA_NCHUNKS; if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile); return 1; }
+    if ((opb_off = ta_opb_quiet(strm >= 0 ? strm_in : 0, (ta_used - ta_nfree) * TA_CHUNK) || (strm >= 0 && opb_near())) != 0) { opb_lim = TA_NCHUNKS; if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile); return 1; }
+    DC_STAT(S.opb_look++);
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, ow = strm >= 0 ? strm_ow : 0;
     uint32_t cap = TA_OPB_CAPP(strm >= 0 ? ta_pass + (uint32_t)strm_more : 0) - TA_OPB_OP * TA_TILES;
