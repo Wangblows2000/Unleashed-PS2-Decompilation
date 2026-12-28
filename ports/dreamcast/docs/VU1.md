@@ -2278,6 +2278,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 plainly inside; `plain_rare` has everything else (first batch drawn, near plane, small, new alpha minimum, depth range, chunk end). 38 lines of code for a mesh against 107 of `strip_run` and its frame (counted in the
 traces of b8999956d); `strip_run`'s entries to the bit, and it goes on from the first batch this one does not do. No state records as in hw-onepath: `build_state` changes three header words when only the
 texture is another, so a record would hold what `cur` has. Check: `tests/pvr/run_eq.sh`, OLD = 9751a0714's sources against these.
+A batch beyond an edge that is also near the eye is left out in `scan` (it went through `plain_rare`), and those at the head of a chain do not end it. `keep` asks the batches of a mesh
+near the eye in `dc_near_k` (dc_strip_sh4.c; `tests/sh4/near_k.sh`): the nearest and the farthest depth, and the vertices of the batches that may be cut.
+Why batches come to `near_batch` and show nothing (late 0x06, c21b's image, without the meshes that their box drops): 181 of 293, 158 of them with every vertex beyond one edge. The bounds in the packet
+do not tell: the least sphere a batch can have rejects 13 of 206, sphere and mesh box together 4 of 181; a box a batch would reject 113 (another converter format).
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
