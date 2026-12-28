@@ -949,28 +949,46 @@ enum { KEPT = 1 << 28 };                                          /* fr of a kep
 /* A batch by its box (dc_nm1_boxes; a mesh without them: 0).  1: nothing of it can be seen, all of it behind the near plane or beyond one edge of the drawn area (tests()' planes, the box's reach in place
  * of the radius).  2, only in an open run: in front of the near plane, inside the clipper's window and the depth range known, no vertex looked at: it goes like any other.  A flat batch near the eye
  * reaches far less along most of the planes' normals than its sphere, which crosses nearly all of them there */
+static float BX[2][4][7] __attribute__((aligned(32)));            /* the drawn area's edges (S.p[0..3]); the way inside each of the clipper's window's edges, times w (inwin's), in grid units: n, c, |n| of n P + c */
+NI void box_rows(void) {
+    S.gnok |= 2;
+    for (int i = 0; i < 4; i++) {
+        const float *const p = S.p[i], *const X = S.G[i >> 1], *const W = S.G[2], a = i & 1 ? 1.0f : -1.0f, c = GSW * 0.999f - a * GSC;
+        float *const e = BX[0][i], *const w = BX[1][i];
+        for (int j = 0; j < 4; j++) { e[j] = p[j]; w[j] = c * W[j] + a * X[j]; }
+        e[3] = -p[4];
+        w[3] -= (S.mg[i >> 1] + 2.0f * GSC * S.mg[2]) * SLACK;
+        for (int j = 0; j < 3; j++) { e[4 + j] = fabsf(e[j]); w[4 + j] = fabsf(w[j]); }
+    }
+}
+/* for four of BX: 1 where the whole box is on the side n points to, |n| b - (n P + c) < 0; the first one highest.  FIPR's error is under the planes' slack (tests() has it too) */
+AI uint32_t box_sides(const float *p, const float x, const float y, const float z, const float bx, const float by, const float bz) {
+    register float x_ __asm__("fr0") = x, y_ __asm__("fr1") = y, z_ __asm__("fr2") = z, w_ __asm__("fr3") = 1.0f;
+    register float a_ __asm__("fr8") = bx, b_ __asm__("fr9") = by, c_ __asm__("fr10") = bz, d_ __asm__("fr11") = -1.0f;
+    uint32_t o = 0;
+#define L3 "fmov.s @%[p]+,fr4\n\tfmov.s @%[p]+,fr5\n\tfmov.s @%[p]+,fr6\n\t"
+#define T4 "fmov.s @%[p]+,fr7\n\tfipr fv0,fv4\n\t" L3 "fipr fv8,fv4\n\t"
+#define C1 "fcmp/gt fr7,%[k]\n\t"
+#define R1 "rotcl %[o]\n\t"
+    __asm__(L3 T4 L3 C1 R1 T4 L3 C1 R1 T4 L3 C1 R1 T4 C1 R1 : [p] "+r"(p), [o] "+r"(o)
+            : "f"(x_), "f"(y_), "f"(z_), "f"(w_), "f"(a_), "f"(b_), "f"(c_), "f"(d_), [k] "f"(0.0f), "m"(BX) : "fr4", "fr5", "fr6", "fr7", "t");
+#undef L3
+#undef T4
+#undef C1
+#undef R1
+    return o;
+}
 NI uint32_t boxed(const dc_nnmesh_pk_t *const t, const float *const grid, const uint32_t open) {
     const dc_nm1_t *const h = (const dc_nm1_t *)((const char *)grid - offsetof(dc_nm1_t, grid));
     if (!(h->fmt & DC_NM1_BOX)) return 0;
+    if (!(S.gnok & 2)) box_rows();                                /* (first: no value is kept across the call) */
     const uint8_t *const b = dc_nm1_boxes(h) + 3 * (t - dc_nm1_batches(h));
     const float s = (float)t->r * (1.0001f / 255.0f), x = (float)t->q[0], y = (float)t->q[1], z = (float)t->q[2], bx = (float)b[0] * s, by = (float)b[1] * s, bz = (float)b[2] * s;
-    const float *p = S.G[2];
-    const float w = ((p[0] * x + p[1] * y) + p[2] * z) + p[3], e = ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) + S.e, w0 = w - e, w1 = w + e;
+    const float *const p = S.G[2], w = dot3(p[0], p[1], p[2], x, y, z) + p[3], e = dot3(fabsf(p[0]), fabsf(p[1]), fabsf(p[2]), bx, by, bz) + S.e, w0 = w - e, w1 = w + e;
     if (w1 < S.r->lo) return 1;
-    p = S.p[0];
-    for (int i = 0; i < 4; i++, p += 5) if (((p[0] * x + p[1] * y) + p[2] * z) - ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) > p[4]) return 1;
+    if (box_sides(BX[0][0], x, y, z, bx, by, bz)) return 1;
     if (!(open & (uint32_t)(w0 > S.r->lo) & (uint32_t)(w1 * S.qlo < 0.999999f) & (uint32_t)(w0 * S.qhi > 1.000001f))) return 0;
-    static float I[4][4];                                         /* the way inside each of the clipper's window's edges, times w (inwin's), in grid units */
-    if (!(S.gnok & 2)) {
-        S.gnok |= 2;
-        for (int i = 0; i < 4; i++) {
-            const float *const X = S.G[i >> 1], *const W = S.G[2], a = i & 1 ? 1.0f : -1.0f, c = GSW * 0.999f - a * GSC;
-            for (int j = 0; j < 4; j++) I[i][j] = c * W[j] + a * X[j];
-            I[i][3] -= (S.mg[i >> 1] + 2.0f * GSC * S.mg[2]) * SLACK;
-        }
-    }
-    p = I[0];
-    for (int i = 0; i < 4; i++, p += 4) if (!((((p[0] * x + p[1] * y) + p[2] * z) + p[3]) - ((fabsf(p[0]) * bx + fabsf(p[1]) * by) + fabsf(p[2]) * bz) > 0.0f)) return 0;
+    if (box_sides(BX[1][0], x, y, z, bx, by, bz) != 15) return 0;
     near_q(w0);
     return 2;
 }
