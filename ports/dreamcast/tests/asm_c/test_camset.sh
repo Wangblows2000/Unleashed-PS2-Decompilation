@@ -19,7 +19,7 @@ done
 $CXX -c -o $T/h.o tests/asm_c/test_camset.cpp
 part() { sed -n '1,/^#define MO_A /p' $1; sed -n '/^\/\* func_000F60E0/,$p' $1; }   # the rest of the file has its own test
 part src/platform/dc_matobj.c > $T/n.c
-link() { $CXX -Wl,-Ttext-segment=0x58000000 -o $1 $T/h.o $T/m_*.o -x c $2; }
+link() { $CXX -Isrc/platform -Wl,-Ttext-segment=0x58000000 -o $1 $T/h.o $T/m_*.o -x c $2; }
 link $T/t $T/n.c
 $T/t
 [ "$NEG" = 0 ] && exit 0

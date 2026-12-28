@@ -54,6 +54,22 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 
 They need the linked assets, `orig/`, `~/Desktop/game` and, for th-hull, the masks of a link (`build/game/argmask_eff.txt`). th-movie, th-quad say SKIP where their input is missing.
 
+### State of test-host, 28 December 2026, 15:50 (the run was not finished)
+
+Of 99 targets **51 are green**, 7 red or cut off, 2 skipped, 39 had not run. Most ran before `26a47a108` was merged (it changes dc_vmem.c, dc_mips_rt.c, dc_hud.c); th-mem did not run again after it.
+
+| target | state |
+|---|---|
+| th-gamefast, th-meshcull, th-drawsub | cut off by a 15-minute limit on a busy laptop: comparisons passed, not all wrong versions tried |
+| th-gspacket | comparison passes; one wrong version ("textures: number of tags") no longer matched the code. Script repaired, not run again |
+| th-nncull | the same: the wrong version "ring limit of another scale" did not compile. Script repaired, not run again |
+| th-matobj | its first part passes; test_camset did not compile (`-Isrc/platform` missing). Script repaired, not run again |
+| th-vram | stopped at l2file_host: an include path broken by build directories linked into RAM, not seen with ordinary ones; not run again |
+| th-quad, th-hull | SKIP: need `build-vu1/obj` and the masks of a link |
+| not run | th-eesched, th-bench, th-csdscene, th-csdfast, th-csdtrack, th-csdplace, th-csddraw, th-msgfind, th-msgmap, th-ps2mem, th-cridtr, th-critick, th-nnmat, th-nntex, th-hkachunk, th-hksolver, th-hkcontact, th-hkagents, th-hkdepth, th-hkbox, th-hkboxman, th-hkepa, th-hkmotion, th-hkmanifold, th-hkexport, th-hkasample, th-hkpose, th-mopp, th-sapout, th-lights, th-handle, th-simplex, th-gsktri, th-displist, th-gdread, th-textline, th-cardpage, th-quadrun, th-bits |
+
+Not in test-host: `tests/pvr/ta_pack.sh` ends with "the TA's register saves no cut", as expected while `strm_reg` is off.
+
 ## On demand: changed path -> tests (host tests first, emulator after)
 
 | path | tests |
