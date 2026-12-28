@@ -1690,9 +1690,25 @@ static void sl_tick(void) {                              /* reporter thread, in 
  * eviction). The gameplay VU1 microcode is only read before the play, not pinned: the programs still in it are those without a native version,
  * which a play runs now and then; its page leaves its frame for a VRAM slot (1 ms back) and has the rank of the next tier there (l2_due). */
 static uint32_t first_pages(uint32_t *pg) { return dc_overlay_hot_pages ? dc_overlay_hot_pages(pg, PW_MAX / 4) : 0; }
+/* The stage is set up (func_000EBE40, state 7 of the action mode, has asked for state 8, the play): what the play runs first comes now, pinned, on the
+ * game's thread, behind the loading screen. The next update is the play's first: the word this waits for stands for one update only, and a look every 250 ms
+ * missed it in half of the plays, which then read these pages from the disc in their first updates (0.3-0.6 s). Kept in VRAM through the load they cost the
+ * slots of the stage's file pages. */
+extern uint32_t __real_func_000EBE40(uint32_t);
+uint32_t __wrap_func_000EBE40(uint32_t self) {
+    const uint32_t v = __real_func_000EBE40(self);
+    uint32_t pg[PW_MAX];
+    if (!cold_lo || !__cold_tier_play || *(volatile uint32_t *)(uintptr_t)(self + 0x20) != MS_PLAY) return v;
+    const uint32_t t0 = (uint32_t)timer_ms_gettime64(), n = first_pages(pg);
+    uint32_t pins = 0;
+    for (uint32_t k = 0; k < vu_n; k++) (void)*(volatile uint32_t *)(uintptr_t)(cold_lo + (vu_pg + k) * DC_VM_FRAME);
+    for (uint32_t k = 0; k < n; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; pins += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
+    core_pinned += pins;                                      /* play_watch leaves the pins alone from here to the play, and lists them again there */
+    printf("cold: before the play: %lu of %lu pages pinned in %lu ms\n", (unsigned long)pins, (unsigned long)n, (unsigned long)((uint32_t)timer_ms_gettime64() - t0));
+    return v;
+}
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
-    static uint8_t ready;                                     /* the block below was done in this load */
     static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
     if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
     int ok;
@@ -1704,20 +1720,9 @@ static void play_watch(void) {
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (mp && ok && ms == MS_INIT && other && !active && game_word(mp + 0x20, &ok) == 8u && ok) {
-        /* The stage is set up: what the play runs first comes now, pinned, while the game still loads. Read at the play start it was a drive
-         * command each in the first two updates (300-480 ms); kept in VRAM through the load it cost the slots of the stage's file pages. */
-        if (!ready && !core_pinned && !core_pages) {
-            ready = 1;
-            dc_vm_mix(NULL, 0);                               /* as at the stage entry */
-            for (uint32_t k = 0; k < vu_n; k++) (void)*(volatile uint32_t *)(uintptr_t)(cold_lo + (vu_pg + k) * DC_VM_FRAME);
-            core_pages = first_pages(pg);
-            for (uint32_t k = 0; k < core_pages; k++) { (void)*(volatile uint32_t *)(uintptr_t)pg[k]; core_pinned += (uint32_t)dc_vm_pin(pg[k], 1, 1); }
-            printf("cold: before the play: %lu of %lu pages pinned\n", (unsigned long)core_pinned, (unsigned long)core_pages);
-            dc_vm_mix(l2_victim, l2_nv ? 8 : 0);                          /* fewer where the pins leave no two frames beside them */
-        }
+        dc_vm_mix(l2_victim, l2_nv ? 8 : 0);                  /* the pins are made (func_000EBE40, above): fewer where the pins leave no two frames beside them */
         return;
     }
-    ready = 0;
     ok = 1;
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         uint32_t key = m == MODE_ACTION ? (ok && ms && ms < MS_PLAY ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */

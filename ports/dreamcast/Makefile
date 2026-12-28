@@ -212,6 +212,8 @@ GAME_WRAPS += maple_pcaps
 GAME_WRAPS += func_00222D40
 # the end of a stage (MActionSonic_vfunc02, called through its vtable): the code pages of the teardown and the next load, read in disc order first (src/mem/dc_cold.c)
 GAME_WRAPS += func_000E7DC0
+# the last step of a stage's load: the pages the play runs first (src/mem/dc_cold.c)
+GAME_WRAPS += func_000EBE40
 # game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
 # the full-rate run-in, an outside node rebuild 0x28E420 / 0x28E300 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
