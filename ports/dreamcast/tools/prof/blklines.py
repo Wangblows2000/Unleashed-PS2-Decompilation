@@ -3,7 +3,7 @@
 
 usage (port root, env.sh sourced; tools/prof/blocklist.sh does it all): blklines.py OLD_COMMIT|SOURCES.tgz OLD.elf PREFIX [PREFIX...] [--tmp DIR] [--share 0.25] [--only FILE,FILE] [--check] [--old-vars VARS]
 OLD.elf + PREFIX.trc: a cache simulator trace (docs/SH4_PERF.md) of a build of OLD_COMMIT.  Each src/*.c whose functions run in it is compiled as
-OLD_COMMIT had it, with its flags of then (--old-vars NOSTATS=0: a build with statistics; the default is a release build): same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
+OLD_COMMIT had it, with its flags of then (--old-vars NOSTATS=: a build with statistics; the default is a release build): same sizes as in OLD.elf, so an address of the trace is a line and column of the source.  The present file is compiled with
 the block list open (blkpack.cc), and each of its blocks gets the share of the calls that ran its lines (the median of its instructions; new lines count
 as run).  The lines of those functions in blocks.txt are replaced; game functions keep theirs.  Two sets of objects are linked by themselves, order as GCC
 made it and packed, for blkcheck.py: DIR/open.elf, DIR/new.elf.  --check: the present sources are OLD_COMMIT's; prints how well the lines repeat the trace.
@@ -13,7 +13,7 @@ import argparse, bisect, collections, difflib, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import blocks
+import blkalign, blocks
 PORT = blocks.PORT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 ap = argparse.ArgumentParser(usage=__doc__); ap.add_argument('old'); ap.add_argument('elf'); ap.add_argument('runs', nargs='+'); ap.add_argument('--tmp', default='/dev/shm/blklines')
 ap.add_argument('--share', type=float, default=0.25); ap.add_argument('--only', default=''); ap.add_argument('--check', action='store_true'); ap.add_argument('--jobs', type=int, default=2)
@@ -90,6 +90,7 @@ def linetab(elf):
 def commands(tree, var='NOSTATS=1'):
     """{src/FILE.c: compile command without output}, from the tree's Makefile"""
     c = sorted(f for d in os.listdir(tree + '/src') if os.path.isdir(tree + '/src/' + d) for f in [d + '/' + x for x in os.listdir(tree + '/src/' + d) if x.endswith('.c')])
+    var = var.replace('NOSTATS=0', 'NOSTATS=')                  # (the Makefile takes any word for yes)
     r = run(['make', '-n', '-k', '-B'] + var.split() + ['build/obj/%s.o' % f[:-2] for f in c], cwd=tree).stdout; k = {}
     for l in r.splitlines():
         m = re.match(r'(kos-cc .*) -c (src/\S+\.c) ', l)
@@ -139,8 +140,7 @@ def main():
     if not os.path.exists(old + '/Makefile'):
         if os.path.isfile(o.old): subprocess.run(['tar', '-xzf', os.path.abspath(o.old), '-C', old], check=True)
         else:
-            dirs = [d for d in ('src/platform', 'src/pvr', 'src/mem', 'src/aica', 'src/dma', 'src/prof', 'src/vmu', 'src/gametext', 'src/game/include', 'third_party/sh4zam', 'Makefile') if run(['git', 'cat-file', '-e', o.old + ':./' + d], cwd=PORT).returncode == 0]
-            subprocess.run('git archive %s %s src/*.h | tar -x -C %s' % (o.old, ' '.join(dirs), old), shell=True, check=True, cwd=PORT)
+            subprocess.run('git archive %s Makefile src third_party tools | tar -x -C %s' % (o.old, old), shell=True, check=True, cwd=PORT)
     co, cn = commands(old, o.old_vars), commands(PORT); text = {}
     names = {n.lstrip('_') for n in ran}
     def uses(t, f):
@@ -154,22 +154,27 @@ def main():
     lo = old + '/src/mem/blocks.txt'   # (the traced build had the blocks of its own list behind the others)
     fo = sorted(compile_all(old, co, fo, T + '/o', ' -fplugin=%s -fplugin-arg-blkpack-list=%s' % (pl, lo) if os.path.exists(lo) else '', keep=True))
     # keys: (file, line, column) with the outer function, and without
-    C = {}; E = {}; seen = set(); size = [0, 0]
+    C = {}; E = {}; seen = set(); size = [0, 0, 0]; oc = blkalign.Code(o.elf)
     for f in fo:
-        e = T + '/one.elf'; link(T + '/o', [f], e); at = near(linetab(e))
+        e = T + '/one.elf'; link(T + '/o', [f], e); at = near(linetab(e)); ec = blkalign.Code(e)
         for a, z, n in blocks.functions(e):
             c = [x for x in ran.get(n, []) if x[0] == z]
-            if n in ran and not c: size[1] += 1; continue
+            if n in ran and not c:                      # litpack took its constants away: the same instructions, other offsets
+                if len(ran[n]) != 1 or len(oc.at[n]) != 1: size[1] += 1; continue
+                x = oc.tokens(oc.at[n][0], [(0, 0)]); y = ec.tokens(a, [(0, 0)]); m = blkalign.align(x, y); w = ran[n][0]
+                if sum(i is not None for i in m) < 0.7 * len(m): size[1] += 1; continue
+                size[2] += 1; c = [(z, w[1], {**dict.fromkeys(range(0, z, 2)), **{y[j][2]: w[2].get(x[i][2], 0) for j, i in enumerate(m) if i is not None}})]
             if not c: c = [(z, 0, {})]
             else: size[0] += 1
             for x in range(0, z, 2):
                 k = at(a + x)
                 if not k: continue
                 v = c[0][2].get(x, 0); fl = os.path.basename(k[0])
+                if v is None: continue
                 for q in ((n.split('.')[0], fl, k[1], k[2]), (n.split('.')[0], fl, k[1]), (fl, k[1], k[2]), (fl, k[1])): C[q] = max(C.get(q, 0), v)
             if c[0][1]: E[n.split('.')[0]] = max(E.get(n.split('.')[0], 0), c[0][1]); seen.add(f)
         os.remove(e)
-    print('blklines: %d functions of the trace at their old size, %d not' % tuple(size), flush=True)
+    print('blklines: %d functions of the trace at their old size, %d not, %d more found again' % tuple(size), flush=True)
     # present files: those with old ones that ran, or that share a function name with them
     fn = sorted(f for f in fn if f in seen or (f not in co and uses(PORT, f) >= 2))
     lst = T + '/open.txt'
