@@ -110,7 +110,8 @@ def compile_all(tree, cmd, files, d, extra='', keep=False):
 
 
 def link(d, files, out, stubs=False):
-    """stubs: every symbol from outside is a function of its own, 256 bytes from the next (blkcheck.py tells one callee from another)"""
+    """stubs: every symbol from outside is a function of its own, 256 bytes from the next, and calls something (blkcheck.py tells one callee from another,
+    knows nothing of what it reads or returns; a bare rts it would take for an empty function and leave out)"""
     ob = ['%s/%s.o' % (d, f[4:-2].replace('/', '_')) for f in files]
     if stubs:
         have = set(); want = set()
@@ -118,7 +119,7 @@ def link(d, files, out, stubs=False):
             p = l.split()
             if len(p) == 3 and p[1] not in 'Uw': have.add(p[2])
             elif len(p) == 2 and p[0] in 'Uw': want.add(p[1])
-        open(d + '/stubs.s', 'w').write('\t.text\n' + ''.join('\t.balign 256\n\t.global %s\n\t.type %s, @function\n%s:\trts\n\tnop\n\t.size %s, 4\n' % (n, n, n, n) for n in sorted(want - have)))
+        open(d + '/stubs.s', 'w').write('\t.text\n' + ''.join('\t.balign 256\n\t.global %s\n\t.type %s, @function\n%s:\tjsr @r0\n\tnop\n\trts\n\tnop\n\t.size %s, 8\n' % (n, n, n, n) for n in sorted(want - have)))
         x = run(['sh-elf-as', '-little', '-o', d + '/stubs.o', d + '/stubs.s'])
         if x.returncode: sys.exit('blklines: ' + x.stderr[-600:])
         ob.append(d + '/stubs.o')

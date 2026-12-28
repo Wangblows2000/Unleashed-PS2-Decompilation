@@ -254,7 +254,7 @@ ___wrap_func_00101890 70 f7243b58 ffffbbfffffffffc 800300e020000000
 ___wrap_func_00101890 79 ce1ab7d0 3ffffffffffffffffdfc 3c200006800003000000
 ___wrap_func_00101AB0 58 e0ddcb80 1fffffffffffdfc 50000000000000
 ___wrap_func_00101E20 6 10e68c21 3c
-___wrap_func_001054A0 0 0 0
+___wrap_func_001054A0 89 ca732927 1df8407effffffffffffffc 1df0400ee1f07f80000fe00
 ___wrap_func_00109E00 27 82413995 4dffffc 4dfffb0
 ___wrap_func_00109F00 3 661f7274 4
 ___wrap_func_0010BFA0 3 661f7274 4
@@ -414,7 +414,7 @@ ___wrap_func_0053FE40 5 61cbf2ae 14
 ___wrap_func_00540010 66 70db4840 3ffeffffffffffffc 400000000000000
 ___wrap_func_005432C0 21 91f35d40 fcffc
 ___wrap_func_00543E90 48 93bf67f2 fc97ff7fffc 38000000000
-___wrap_func_00543FF0 0 0 0
+___wrap_func_00543FF0 72 d33221c6 63c6ffe7ff33cc
 ___wrap_func_005447E0 14 dc35a470 ffc
 ___wrap_func_005465C0 43 7f9de53b 7fe007c149c
 ___wrap_func_005469F0 32 a4c9018e ff90987c
@@ -488,7 +488,7 @@ ___wrap_func_006B8F98 24 82eedc65 efc7fc
 ___wrap_func_006BF8B8 48 99db5847 8736fe7ff9fc
 ___wrap_func_006C4380 29 d4a2e4b3 3fffc
 ___wrap_func_006C5078 11 e3556928 7fc
-___wrap_genwait_wait 0 0 0
+___wrap_genwait_wait 5 2bd05544 1c 8
 ___wrap_genwait_wake_one 5 61cbf2ae 1c
 ___wrap_malloc 14 a2323c06 7c
 ___wrap_memalign 7 e837c34b 5c
@@ -597,8 +597,8 @@ _clut_fpm 10 411072ad 2fc
 _clut_ok 11 85e11a21 6fc
 _clut_upl 15 0ceacf1c 6ffc
 _cm_room 7 13458dae 7c
-_cmd_read 0 0 0
-_cold_fill 0 0 0
+_cmd_read 133 cf510134 3825f98000b1f0abffe00000c80b5fffc
+_cold_fill 76 59bf7e50 4fffc001ec000000000
 _cold_part 22 fcbed770 2fdffc 80000
 _con_write 3 661f7274 4
 _consts 21 b86c71c7 1ffffc 800
@@ -746,7 +746,7 @@ _dc_ps2k_nblock_end.part.0 36 8d7880ee a8ff37fec
 _dc_ps2k_prof_ee 12 82a2b354 ffc
 _dc_ps2k_sif_setdma 5 61cbf2ae 1c
 _dc_ps2k_sif_setdma.part.0 8 12b8677d 74
-_dc_ps2k_sys 0 0 0
+_dc_ps2k_sys 124 eb6c22d3 3040008d4 300000800
 _dc_ps2k_thread 17 1362eebb 1fffc bf08
 _dc_ps2k_thread_poll 0 0 0
 _dc_psmem_kos_sample 10 afece217 3bc
@@ -895,7 +895,7 @@ _ds_pop 5 2bd05544 1c
 _ds_push 7 95c6cc8e 7c
 _ds_quat 14 e282b2fb fbc
 _ds_scale 5 2bd05544 14
-_ds_trans 0 0 0
+_ds_trans 8 051163df a4
 _ds_tree 36 0115e800 ffffffdac 864000
 _ds_tree 42 ece27533 3ffffffffac 800fe08f00
 _ds_turn 9 975a710c 1fc 80
@@ -927,7 +927,7 @@ _fast_done 5 2bd05544 14
 _fast_ok 8 599fe1f3 dc
 _fast_ready 53 97c3dd9c 1c13fe7f3ffffc 25c000380
 _fast_set 6 3fd036ba 1c
-_fatal_r.isra.0 0 0 0
+_fatal_r.isra.0 86 88e96713 20000000000000000 20000000000000000
 _fb_end 31 6279dbd5 447f75f4 42f75e0
 _fdelta 12 e3798153 4fc
 _fforget 13 3796d86e ffc
@@ -2426,7 +2426,7 @@ _ki_unlock 7 a2a05f8b 5c 10
 _kick_ta 9 70bd29a5 1fc
 _kos_sample 7 5e78858d 7c 20
 _kos_wait 26 cb872874 3fffdbc 3f85d10
-_ksp_get 0 0 0
+_ksp_get 22 6bd66349 211dd4
 _l2_cheapest 29 981fca95 1ffbfffc 1000
 _l2_copy_part 21 9c68a6e9 1ffffc
 _l2_copy_sum 21 9c68a6e9 1e000c
@@ -2453,7 +2453,7 @@ _level_regs 0 0 0
 _levels 10 43c21225 37c
 _lget 5 de3a0e24 1c
 _lib_drop 28 087a81b9 ffbe3fc
-_lib_path.constprop.0 0 0 0
+_lib_path.constprop.0 256 68e3ba9c ea6fefffffffff6f110200800103fffbfffff79bf1ff03f81e0039bff01ebbf4 6866a1040000006a10000000000000000000000000000000000000300000a000
 _lib_piece 5 2bd05544 1c
 _lib_redo 17 ac11ef77 1fffc 800
 _light 24 b3b8c99a fffffc
@@ -2561,6 +2561,7 @@ _note_run 18 0cbbcc08 3fffc 21120
 _note_use 13 da27abcc 1f74
 _ns_bind.part.0 36 c7aad3ca 30e37a7c 30237a50
 _nx_tex 55 eb9e248e 7d300e39fb5f3c 50000000f00200
+_nx_tex 63 a66b327b 7df0387fdfdebf3c 5000000007800000
 _obj_update 9 679db9aa 24
 _opb_boxes 12 64abb969 ffc
 _opb_fits 29 fc1fdff4 ffbddfc
@@ -2636,7 +2637,7 @@ _ps2_cop0_status 5 61cbf2ae 1c
 _ps2_cpcond0 3 661f7274 4
 _ps2_di 5 1435ab8e 14
 _ps2_ei 6 790a8dc7 3c 20
-_ps2_syscall 0 0 0
+_ps2_syscall 9 b0f10eba 17c
 _pt_chk 23 704b7e91 7ffffc
 _pt_draw 31 9a193354 7dff7efc
 _pt_draw 34 44863f61 277fdfbfc
@@ -2737,7 +2738,7 @@ _run_rare 5 2bd05544 1c
 _run_stub 30 23d6225d 1ff8cfec 1c00cf88
 _run_twin 31 96a3ae3d 33effffc 30000020
 _run_z 0 0 0
-_runs 0 0 0
+_runs 277 f3ed5492 1fffffffffffffffffffffffffffbffffffffffffffffffdffffdafffff9c3fffffffc 10c000e06c00020202de23a0802023fff82be8000ce030000802001380210200000000
 _sap_axis_0 40 c93e63c6 fffffffffc
 _sap_axis_1 40 c93e63c6 fffffffffc e860606060
 _sap_axis_2 40 c93e63c6 fffffffffc
