@@ -29,7 +29,7 @@
 #define HD_VTCHIP 0x0084B070u
 #define HD_MODELS 160u
 #define HD_CUB   0x2E425543u
-#define HD_MAGIC 0x31444948u
+#define HD_MAGIC 0x30444948u   /* the tables on the disc say "HID1": none is taken, nothing is hidden */
 #define RG_MAGIC 0x31474E52u
 #define RG_MAX   512u
 #define RG_VT    0x00858980u   /* GimRing: not the dropped ones and those on their way to the player, which are drawn by the same function */
