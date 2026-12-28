@@ -62,11 +62,12 @@ open(gl.ARGMASK_EFF, 'w').write('')
 os.environ['MIPS2C_FUNCS'] = os.path.join(T, 'funcaddrs.txt'); os.environ['MIPS2C_MASKS'] = gl.ARGMASK_EFF
 CC = os.path.basename(gl.CXX)
 import mips2c   # translate in this process (the spawn pool would re-run this script); same translate_file
-mips2c.pool_init()
+mips2c.pool_init(); mips2c.track_begin()
 class Done:
     def __init__(self, v): self.v = v
     def result(self): return self.v
-gl.m2c_job = lambda path, dst: Done(mips2c.pool_job(path, dst))
+M2C = []
+gl.m2c_job = lambda path, dst: (M2C.append(path), Done(mips2c.track_job(path, dst)))[1]
 gl.in_worker = lambda fn, *a: fn(*a)   # the same functions, here
 
 def reset_run_caches():   # a new gamelink process: per-run caches start empty
@@ -126,6 +127,37 @@ O10 = {k: open(r[0], 'rb').read() for k, r in R10.items() if r[0]}   # the -O2 o
 gl.FLAGS = ['-Os' if f == '-O2' else f for f in gl.FLAGS]
 got, RES = build('S11'); expect('S11 -Os again: no compile (object store)', got, BAD, ALL3 | BAD)
 if PATCHED: check('S11 objects equal the first build', snap() == O0)
+# translations are kept by the table rows the unit read (m2cdep.pickle): row() = a new link's argmask_eff.txt
+def row(t):
+    time.sleep(0.02); open(AM, 'w').write(t); mips2c.pool_init(); mips2c.track_begin()
+    gl._M2CDEP = None; gl.m2c_deps_load(); del M2C[:]
+os.environ['MIPS2C_MAYDEF'] = os.path.join(T, 'maydef.txt'); open(os.environ['MIPS2C_MAYDEF'], 'w').close()
+row(''); got, _ = build('T0'); gl.m2c_deps_save(); check('T0 no records yet: translated', len(M2C) == 1, M2C)
+rec = gl._M2CDEP[1]; reads = list(rec.values())[0][3].split('\n'); check('T0 the unit\'s own row is among its records', 'MASKS func_000D91A0' in reads, reads[:20])
+row('func_00123450 1 0 0 -\n'); got, _ = build('T1'); expect('T1 another function\'s row', got, set(), BAD); check('T1 not translated', not M2C, M2C)
+gl.m2c_deps_save(); row('func_000D91A0 1 0 0 -\n'); got, _ = build('T2'); check('T2 its own row changed: translated', len(M2C) == 1, M2C)
+expect('T2 and compiled', got, {'m2c'}, BAD); gl.m2c_deps_save()
+row('func_000D91A0 1 0 0 -\n'); bump(U['m2c'][0]); build('T3'); check('T3 source touched, same bytes: not translated', not M2C, M2C)
+bump(U['m2c'][0], b'\n'); build('T4'); check('T4 source changed: translated', len(M2C) == 1, M2C); gl.m2c_deps_save()
+gen = os.path.join(OUT, 'mips2c', os.path.basename(U['m2c'][0])); row('func_000D91A0 1 0 0 -\n'); bump(gen, b'/* x */\n'); build('T5')
+check('T5 output changed by another hand: translated', len(M2C) == 1, M2C)
+open(U['m2c'][0], 'w').write(U['m2c'][1]); row(''); got, RES = build('T6'); gl._M2CDEP = None
+if PATCHED: check('T6 first tables again: objects equal the first build', snap() == O0)
+# blocks.txt: a changed line concerns the units whose text spells its name (blkwords.pickle); the file as a whole only where no record is
+BL = gl.BLOCKS; gl.BLOCKS = os.path.join(T, 'blocks.txt'); open(gl.BLOCKS, 'w').write('_func_00100000 3 1 1\n')
+def blocks(t):
+    time.sleep(0.02); open(gl.BLOCKS, 'w').write(t); gl._BLK.clear(); gl._BLKC[0] = None; gl.blk_lines.cache_clear()
+CHK = []; ui = gl.unit_input
+def _ui(path, *a): CHK.append(path); return ui(path, *a)
+gl.unit_input = _ui; asked = lambda: {k for k, (p, _) in U.items() if p in CHK} - BAD
+blocks('_func_00100000 3 1 1\n'); build('B0'); gl.nm_save(); gl._BLKW = None
+blocks('_func_00100000 3 1 1\n_func_00999990 3 1 1\n'); CHK.clear(); got, _ = build('B1'); expect('B1 a line no unit spells', got, set(), BAD)
+check('B1 and no unit read', not asked(), asked())
+blocks('_func_00100000 3 1 3\n_func_00999990 3 1 1\n'); CHK.clear(); build('B2'); check('B2 the line of one unit changed: only that one read', asked() == {'plain'}, asked())
+blocks('_func_00100000 3 1 3\n_func_000D91A0 3 1 1\n'); CHK.clear(); build('B3'); check('B3 a new line for the translated unit: only that one read', asked() == {'m2c'}, asked())
+CHK.clear(); build('B4'); check('B4 nothing changed: nothing read', not asked(), asked())
+gl._BLKW = {}; blocks('_func_00100000 3 1 1\n'); CHK.clear(); build('B5'); check('B5 no records: all read', asked() == ALL3, asked())
+gl.BLOCKS = BL; gl._BLK.clear(); gl.blk_lines.cache_clear(); gl._BLKC[0] = None; gl._BLKW = {}; gl.unit_input = ui; gl._CS.clear(); build('B6')
 # mips2c prelude edits: only units whose body uses the edited items re-key
 P0 = mips2c.PRELUDE
 mips2c.PRELUDE = P0 + 'static inline u32 dc_test_unused(u32 x) { return x + 1; }\n'; bump(AM)
