@@ -897,6 +897,7 @@ static void shortage(void) {
     if (l2_nv != nv + 1 || l2_want) FAIL("shortage: a frame taken or asked for outside play");
     play_on = 1; l2_short = 1; zgive = 0; dc_cold_l2_grow(0); if (!l2_want) FAIL("shortage: the store had none, and the raw tier is not asked");
     { const uint32_t a = (uint32_t)(uintptr_t)vm_alloc(); if (!dc_cold_l2_take(a) || l2_want || l2_nv != nv + 2) FAIL("shortage: a raw slot's block"); }
+    play_pi[56] = 1; ftg[0] = PTAG(56); if (!l2_file(56, cp) || l2_short) FAIL("shortage: the raw slot's block is not used");
     /* a second read ahead: an empty slot, not a spare copy's */
     play_on = 1; ftag[0] = 47; fpg[0] = 47;
     if (l2_room(31, 1)) FAIL("shortage: a spare read without a slot");
