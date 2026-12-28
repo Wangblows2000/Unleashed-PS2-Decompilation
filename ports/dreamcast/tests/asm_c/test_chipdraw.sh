@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_chipdraw: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-TD=${TD:-build}; mkdir -p $TD; T=$(mktemp -d $TD/test_chipdraw.XXXXXX); trap 'rm -rf $T' EXIT
+TD=${TD:-${TEST_TMP:-build}}; mkdir -p $TD; T=$(mktemp -d $TD/test_chipdraw.XXXXXX); trap 'rm -rf $T' EXIT
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
 for a in 00113570 00113790 00113A20 001139B0 001142C0 000D9580 000D9530 000D9720 000F6260 000F6280 00527C90 00522DD0 00522DE0 0051E430; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
