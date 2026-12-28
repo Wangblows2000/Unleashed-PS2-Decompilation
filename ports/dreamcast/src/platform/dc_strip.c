@@ -2222,7 +2222,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
     uint32_t i = 0, ne = 0, nt = 0, ask = 1, am = 256;                    /* am: the smallest alpha accepted */
     /* the mesh's next parts too: the same state, constants, bones and lights, and nothing of the game comes between two parts.  done: the batches of the parts before this one */
-    for (uint32_t done = 0, more = dc_skin_more;;) {
+    for (uint32_t done = 0, more = ns + nb == (const uint32_t *)(part + 1) + part->nb ? dc_skin_more : 0;;) {   /* (skin_two may ask for less than the part) */
     const dc_nm1_sk_t *const ur = dc_nm1_verts(part, col);
     const uint16_t *const az = (const uint16_t *)(dc_nm1_runs(part) + part->nr) + (ns - (const uint32_t *)(part + 1));   /* col: the batches' alpha */
     const uint32_t known = qh > 0.0f;
