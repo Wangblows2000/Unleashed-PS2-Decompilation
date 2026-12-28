@@ -3,7 +3,7 @@
  * title_masks.h knows of each of those textures, in 16 x 16 cells, which cells hold nothing (left out) and which are opaque. An opaque cell
  * drawn at full vertex alpha goes to the opaque list and hides what lies below it, light layers included: each run gets a depth of its own,
  * rising in drawing order, and the test GEQUAL; only the opaque cells write depth. The order among the blended layers stays as it is.
- * Only where the title's mode runs (dc_title_shown), nothing in the opaque list wrote depth, no punch-through entries, one segment, one clip rectangle and 2D
+ * Only where the title's mode runs (dc_title_shown), nothing in the opaque list wrote depth, no punch-through entries, one clip rectangle and 2D
  * strips that test nothing and write no depth; in any other scene nothing is changed. The new runs are written behind the list's last entry. */
 #define TC_Z(k) (0x3F800000u + (uint32_t)(k) * 0x8000u)     /* 1 + k / 256 */
 #define TC_RUNS 200u
@@ -30,7 +30,15 @@ static const tc_mask_t *tc_find(uint32_t tcw) {
 }
 #endif
 static uint32_t tc_need, tc_hdr[8];                         /* header still to be written before the next strip */
-static uint32_t *tc_put(void) { return ta_avail(TA_TR, 1) ? ta_alloc(TA_TR) : NULL; }
+static inline uint32_t *tc_put(void) {                      /* the next entry; all of its 32 bytes are written: no line is read for it */
+    if (__builtin_expect(!(ta_cnt[TA_TR] & (TA_CHUNK - 1)), 0) && !ta_avail(TA_TR, 1)) return NULL;
+    uint32_t *const d = ta_alloc(TA_TR);
+#ifdef __sh__
+    register uint32_t z __asm__("r0") = 0;
+    __asm__ __volatile__("movca.l %1,@%2" : "=m"(*(uint32_t (*)[8])d) : "z"(z), "r"(d));
+#endif
+    return d;
+}
 static int tc_head(void) {
     if (!tc_need) return 1;
     uint32_t *const d = tc_put();
@@ -39,7 +47,6 @@ static int tc_head(void) {
     return 1;
 }
 static uint32_t tc_mix(const uint32_t c[4], float s, float t) {
-    if (c[0] == c[1] && c[0] == c[2] && c[0] == c[3]) return c[0];
     uint32_t r = 0;
     for (int k = 0; k < 32; k += 8) {
         const float a = (float)(int)(c[0] >> k & 255), b = (float)(int)(c[1] >> k & 255), e = (float)(int)(c[2] >> k & 255), f = (float)(int)(c[3] >> k & 255);
@@ -60,12 +67,14 @@ static int tc_quad(const uint32_t (*in)[8], const uint16_t *m, uint32_t z) {
     for (int i = 0; i < 4; i++) { memcpy(f[i], &in[i][1], 20); c[i] = in[i][6]; }
     const float x0 = f[0][0], x1 = f[2][0], y0 = f[0][1], y1 = f[1][1], u0 = f[0][3] * 16.0f, u1 = f[2][3] * 16.0f, v0 = f[0][4] * 16.0f, v1 = f[1][4] * 16.0f;
     const float ul = u0 < u1 ? u0 : u1, uh = u0 < u1 ? u1 : u0, vl = v0 < v1 ? v0 : v1, vh = v0 < v1 ? v1 : v0, iu = 1.0f / (u1 - u0), iv = 1.0f / (v1 - v0);
+    const int one = c[0] == c[1] && c[0] == c[2] && c[0] == c[3];
     for (int r = 0; r < 16;) {
         int e = r + 1; while (e < 16 && m[e] == m[r]) e++;
         const float a = (float)r > vl ? (float)r : vl, b = (float)e < vh ? (float)e : vh;
         uint32_t w = m[r]; r = e;
         if (!w || a >= b) continue;
         const float ta = a == v0 ? 0.0f : a == v1 ? 1.0f : (a - v0) * iv, tb = b == v0 ? 0.0f : b == v1 ? 1.0f : (b - v0) * iv;
+        const float Y[2] = { ta == 1.0f ? y1 : y0 + (y1 - y0) * ta, tb == 1.0f ? y1 : y0 + (y1 - y0) * tb }, V[2] = { a * 0.0625f, b * 0.0625f };
         for (int k = 0; w; ) {
             while (!(w & 1)) { w >>= 1; k++; }
             const int k0 = k; while (w & 1) { w >>= 1; k++; }
@@ -73,11 +82,12 @@ static int tc_quad(const uint32_t (*in)[8], const uint16_t *m, uint32_t z) {
             if (g >= h) continue;
             const float sa = g == u0 ? 0.0f : g == u1 ? 1.0f : (g - u0) * iu, sb = h == u0 ? 0.0f : h == u1 ? 1.0f : (h - u0) * iu;
             if (!tc_head()) return 0;
+            const float X[2] = { sa == 1.0f ? x1 : x0 + (x1 - x0) * sa, sb == 1.0f ? x1 : x0 + (x1 - x0) * sb }, U[2] = { g * 0.0625f, h * 0.0625f };
             for (int i = 0; i < 4; i++) {
-                const float s = i & 2 ? sb : sa, t = i & 1 ? tb : ta;
-                const float v[5] = { s == 1.0f ? x1 : x0 + (x1 - x0) * s, t == 1.0f ? y1 : y0 + (y1 - y0) * t, 0, (i & 2 ? h : g) * 0.0625f, (i & 1 ? b : a) * 0.0625f };
                 uint32_t *const d = tc_put(); if (!d) return 0;
-                d[0] = in[i][0]; memcpy(&d[1], v, 20); d[3] = z; d[6] = tc_mix(c, s, t); d[7] = in[i][7];
+                float *const o = (float *)(void *)d;
+                d[0] = in[i][0]; o[1] = X[i >> 1]; o[2] = Y[i & 1]; d[3] = z; o[4] = U[i >> 1]; o[5] = V[i & 1];
+                d[6] = one ? c[0] : tc_mix(c, i & 2 ? sb : sa, i & 1 ? tb : ta); d[7] = in[i][7];
             }
         }
     }
@@ -156,7 +166,9 @@ static int tc_runs(uint32_t s, uint32_t e, int how) {
 /* After tz_lead (tl). 1: tl is now the lead and the opaque cells, seg the rest */
 static int title_cells(ta_seg_t *seg, int nseg) {
     int k = -1;
-    for (int i = 0; i < nseg; i++) if (seg[i].e[TA_TR] > seg[i].s[TA_TR]) { if (k >= 0) return 0; k = i; }
+    for (int i = 0; i < nseg; i++) if (seg[i].e[TA_TR] > seg[i].s[TA_TR]) {
+        if (k < 0) k = i; else if (!tc_rest(seg[i].s[TA_TR], seg[i].e[TA_TR], 0)) return 0;     /* further segments (the perf line): copied as they are */
+    }
     if (k < 0 || !tl.n || k != tl.si) return 0;
     const uint32_t s = tl.s + tl.n, end = seg[k].e[TA_TR], a = ta_cnt[TA_TR];
     tc_tail = end;
@@ -170,9 +182,11 @@ static int title_cells(ta_seg_t *seg, int nseg) {
     if (!tc_runs(s, e, 1)) goto full;
     const uint32_t b = ta_cnt[TA_TR];
     if (!tc_runs(s, e, 2) || !tc_rest(e, end, 1) || ta_cnt[TA_TR] == b) goto full;
+    for (int i = k + 1; i < nseg; i++) if (seg[i].e[TA_TR] > seg[i].s[TA_TR] && !tc_rest(seg[i].s[TA_TR], seg[i].e[TA_TR], 1)) goto full;
+    for (int i = k + 1; i < nseg; i++) seg[i].s[TA_TR] = seg[i].e[TA_TR];
     tl.s = a; tl.n = b - a;
     seg[k].s[TA_TR] = a; seg[k].e[TA_TR] = ta_cnt[TA_TR];
-    tz_max = INT32_MAX;                     /* the tests stay (tz_run) */
+    tz_max = INT32_MAX; tz_done |= 1u << TA_TR;     /* the tests stay, and what shows nothing is out: nothing for tz_pass to find */
     return 1;
 full:
     ta_cut(TA_TR, a);

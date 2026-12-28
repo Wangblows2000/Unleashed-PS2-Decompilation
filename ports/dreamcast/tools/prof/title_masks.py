@@ -4,7 +4,7 @@
 IDS: a file of lines "ADDR ID" (hex: texture address as in the TCW, low word of the upload's record hash: gs_pvr.c upl_t.id, read from a save
 state of the same disc's title); without it the key is the address (host test only).
 A cell (1/16 x 1/16 of the texture) is empty if no texel a bilinear sample in it may take shows anything: alpha 0, or for an added
-layer (SRCALPHA, ONE) no channel above one step of RGB565; opaque if all of them have full alpha."""
+layer (SRCALPHA, ONE) black; opaque if all of them have full alpha."""
 import struct, sys
 import numpy as np
 def caps(fn):
@@ -39,6 +39,22 @@ def grow(m, w, h, all_):            # one texel further, over the edge too (repe
             ys = np.arange(r * h // 16 - 1, (r + 1) * h // 16 + 1) % h; xs = np.arange(c * w // 16 - 1, (c + 1) * w // 16 + 1) % w
             s = m[np.ix_(ys, xs)]; out[r, c] = s.all() if all_ else s.any()
     return out
+def fewer(any_, op, strip=1.0):
+    """The same cells in fewer strips: rows are taken together in bands, and in a band an empty cell may be drawn and an opaque one blended where that
+    costs less than another strip. strip: cost of a strip (4 vertices for the SH-4 and the TA) in cells; a blended cell counts 2, it hides nothing."""
+    E, R, O = 0, 1, 2; INF = 1e9
+    def band(a, b):
+        y = b - a; an = any_[a:b].any(0); o = op[a:b].all(0); st = {E: (0, []), R: (strip, []), O: (strip, [])}
+        for c in range(16):
+            cost = {E: INF if an[c] else 0, R: 2 * y, O: y if o[c] else INF}
+            st = {s: min(((st[p][0] + (strip if c and p != s and s != E else 0) + cost[s], st[p][1] + [s]) for p in st), key=lambda x: x[0]) for s in st}
+        return min(st.values(), key=lambda x: x[0])
+    best = [(0, [])]
+    for b in range(1, 17): best.append(min(((best[a][0] + (q := band(a, b))[0], best[a][1] + [(a, b, q[1])]) for a in range(b)), key=lambda x: x[0]))
+    A = np.zeros((16, 16), bool); P = np.zeros((16, 16), bool)
+    for a, b, s in best[16][1]: A[a:b] = np.array(s) != E; P[a:b] = np.array(s) == O
+    assert not (any_ & ~A).any() and not (P & ~op).any()
+    return A, P
 def main():
     tab = {}
     for fn in sys.argv[1:]:
@@ -56,10 +72,11 @@ def main():
             if ids is not None and ad not in ids: print('no id: %s %06x' % (fn, ad), file=sys.stderr); continue
             key = ids[ad] if ids is not None else ad
             vis = t[..., 3] > 0
-            if bl == {4 << 3 | 1}: vis &= t[..., :3].max(2) > 8
+            if bl == {4 << 3 | 1}: vis &= t[..., :3].max(2) > 0
             any_ = grow(vis, w, h, False); op = grow(t[..., 3] == 255, w, h, True) & any_
             if key in tab: any_ |= tab[key][0]; op &= tab[key][1]
             tab[key] = (any_, op)
+    tab = {k: fewer(*x) for k, x in tab.items()}
     tab = {k: x for k, x in tab.items() if not x[0].all() or x[1].any()}
     print('/* made by tools/prof/title_masks.py: the title\'s textures in 16 x 16 cells (title_cells.h); ascending keys */')
     print('static const tc_mask_t tc_masks[] = {')
