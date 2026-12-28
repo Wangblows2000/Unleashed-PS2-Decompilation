@@ -3281,6 +3281,15 @@ int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
     return r && r->kind == K_PAGED && pg_has(r, (va - r->va) / DC_VM_FRAME, va);
 }
+const void *dc_vm_code_at(uint32_t va) {                  /* dc_vmem.h; looks only, so it can run in a fault's report */
+    region_t *const r = find(va);
+    if (!r || r->kind != K_PAGED) return NULL;
+    const uint32_t page = (va - r->va) / DC_VM_FRAME, p = r->pt[page];
+    uint32_t m;
+    if (p == NONE) return mx_at(va, &m);
+    if ((p & PT_PART) && !(fr[p & ~PT_PART].have >> (va >> 12 & 15u) & 1u)) return NULL;
+    return pool + (p & ~PT_PART) * DC_VM_FRAME + (va % DC_VM_FRAME & ~(DC_VM_PART - 1u));
+}
 static void pg_touch(uint32_t va) { (void)*(volatile uint32_t *)(uintptr_t)va; }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
 static uint8_t pin_use[256];                            /* per code frame: dc_vm_pin_sample; a new pin starts high, judged from the next window on */
