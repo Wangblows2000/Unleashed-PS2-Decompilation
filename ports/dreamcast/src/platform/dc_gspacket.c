@@ -164,6 +164,7 @@ static __attribute__((noinline)) uint32_t gp_const(uint32_t g, uint32_t c, uint3
  * Forms (ref; word 2 = the pending VIFcode; codes 0x08-0x0A do not exist on the PS2; dc_ps2hw.c's walk gives them to gs_pvr.c in their place in the chain):
  *   {QWC 0, value 0-31, -, 0x08 << 24 | value 32-39 << 16 | pair << 8 | register}: pair: the next register too
  *   {QWC register << 8 | value 56-63, value 0-31, -, 0x09 << 24 | value 32-55}
+ *   cnt {QWC n, 0, -, GP_REGS_CODE << 24 | places}, n qwords of values: two registers and more that change together
  *   {QWC 0, sum, -, 0x0A << 24 | kept registers}: test builds (statistics on), at packets that left something out: gs_pvr.c compares its registers.
  * The data pointer stays, the tag count goes on. Every chain of these builders goes to VIF1 with TTE (0x5376A0). ---- */
 #ifndef GP_NO_REC   /* (host tests: the packets in full) */
@@ -181,16 +182,25 @@ GP_INLINE void gp_gs_off(void) { gp_gs.ok = 0; gp_l.sent = 0; }
 GP_INLINE void gp_late(void) { if (dc_gp_late) dc_gp_flush_now(); }
 __attribute__((noinline)) void dc_gp_flush_now(void) {
     const uint32_t c = gp_l.c, t0 = GP_W(c + 0x24);
-    uint32_t t = t0, p = dc_gp_late;
-    for (uint32_t k = 0; p; k++) if (p >> k & 1) {
-        const uint32_t r = gp_reg_of[k], lo = gp_gs.v[k][0], hi = gp_gs.v[k][1], k2 = gp_pair[k];
-        p &= ~(1u << k);
-        GP_W(t + 4) = lo; GP_W(t + 8) = 0;                            /* (a waiting VIFcode stays with the tag that draws) */
-        if (hi <= 0xFF) {
-            uint32_t two = 0;
-            if (k2 && (p >> k2 & 1) && gp_gs.v[k2][0] == lo && gp_gs.v[k2][1] == hi) { two = 1 << 8; p &= ~(1u << k2); }   /* both contexts in one */
-            GP_W(t) = 0x30000000u; GP_W(t + 0xC) = 0x08000000u | hi << 16 | two | r;
-        } else { GP_W(t) = 0x30000000u | r << 8 | hi >> 24; GP_W(t + 0xC) = 0x09000000u | (hi & 0xFFFFFFu); }
+    uint32_t t = t0, p = dc_gp_late, k = 0;
+    while (!(p >> k & 1)) k++;
+    const uint32_t r = gp_reg_of[k], lo = gp_gs.v[k][0], hi = gp_gs.v[k][1], k2 = gp_pair[k], more = p & (p - 1);
+    const uint32_t two = (more != 0) & (more == 1u << k2) & (gp_gs.v[k2][0] == lo) & (gp_gs.v[k2][1] == hi) & (hi <= 0xFF);   /* both contexts in one (place 0 is no pair's second) */
+    GP_W(t + 8) = 0;                                              /* (a waiting VIFcode stays with the tag that draws) */
+    if (more && !two) {
+        uint32_t d = t + 16;
+        GP_W(t + 4) = 0; GP_W(t + 0xC) = GP_REGS_CODE << 24 | p;
+        for (;; k++) {
+            if (p & 1u << k) { GP_W(d) = gp_gs.v[k][0]; GP_W(d + 4) = gp_gs.v[k][1]; d += 8; }
+            if (!(p >> k >> 1)) break;
+        }
+        if (d & 8) { GP_W(d) = 0; GP_W(d + 4) = 0; d += 8; }
+        GP_W(t) = 0x10000000u | (d - t - 16) >> 4;
+        t = d;
+    } else {
+        GP_W(t + 4) = lo;
+        if (hi <= 0xFF) { GP_W(t) = 0x30000000u; GP_W(t + 0xC) = 0x08000000u | hi << 16 | two << 8 | r; }
+        else { GP_W(t) = 0x30000000u | r << 8 | hi >> 24; GP_W(t + 0xC) = 0x09000000u | (hi & 0xFFFFFFu); }
         t += 16;
     }
     gp_gs.ok |= dc_gp_late; dc_gp_late = 0;                       /* (forgotten since: the chain has them now) */

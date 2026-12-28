@@ -4515,6 +4515,30 @@ void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
 }
 /* the same for one register and all 64 bits (TEX0: the commonest change) */
 void gs_pvr_reg(const uint32_t lo, const uint32_t hi, const uint32_t r) { regs_new(lo, hi, r, 1); }
+/* Registers that change together (GP_REGS_CODE): what the records of each of them do, with one look at an open batch and `dirty` once */
+void gs_pvr_regset(uint32_t p, const uint32_t *w0) {
+    static const uint8_t reg[GP_REGS + 1] = { 0x06, 0x08, 0x14, 0x3B, 0x42, 0x47, 0x4E, 0x3D, 0x1A, 0x48, 0x4F, 0x07, 0x09, 0x15, 0x43, 0x18, 0x19, 0x40, 0x41, 0x4C, 0x4D, 0x1B };   /* GP_REG_AT */
+    const rec32 *w = (const rec32 *)w0;
+    const uint8_t *r = reg;
+    uint32_t shut = 0;
+    for (; p; p >>= 1, r++) if (p & 1) {
+        const uint32_t lo = w[0], hi = w[1], g = gw_reg[*r], i = (g & (GW_CALL - 1)) - 1;
+        rec32 *const q = (rec32 *)&gs + 2 * i;
+        w += 2;
+        if (__builtin_expect(gif_left, 0)) { regs_new(lo, hi, *r, 1); continue; }       /* inside a GIF tag: packets */
+        if (!((q[0] ^ lo) | (q[1] ^ hi))) continue;
+        if (!shut) { VU_SCLOSE1(); gif.ri = 0; shut = 1; }
+        if (__builtin_expect(g & GW_CALL, 0)) { gs_write_ad(*r, (uint64_t)hi << 32 | lo); continue; }
+        if (!(g & GW_PLAIN)) {                                                          /* gw_set */
+            if (__builtin_expect(pt_lock, 0)) { gw_set((uint64_t *)&gs + i, (uint64_t)hi << 32 | lo); continue; }
+            const uint32_t b = 2u << i, d = dirty;
+            rec32 *const o = (rec32 *)&gw_was[i];
+            if (!(d & b)) { o[0] = q[0]; o[1] = q[1]; dirty = d | b; }
+            else if (!((o[0] ^ lo) | (o[1] ^ hi))) dirty = d & ~b;
+        }
+        q[0] = lo; q[1] = hi;
+    }
+}
 #ifndef DC_NOSTATS
 /* Test builds: the registers `which` as dc_gspacket.c believes they are, summed; they are what left-out packets counted on */
 void gs_pvr_kept(const uint32_t sum, const uint32_t which) {

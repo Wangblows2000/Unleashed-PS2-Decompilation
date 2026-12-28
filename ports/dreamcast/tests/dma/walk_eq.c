@@ -53,6 +53,14 @@ static uint32_t reg_pkt(uint32_t *w, uint32_t lo, uint32_t rec) {
 void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r) { const uint32_t p[8] = { 0x8001, 0x10000000u, 0xE, 0, lo, hi, r, 0 }; dc_gs_gif_stream((const uint64_t *)p, 2); }
 void gs_pvr_kept(uint32_t sum, uint32_t which) { GH ^= sum ^ which; }
 void gs_pvr_regs(uint32_t lo, uint32_t rec) { uint64_t p[6]; const uint32_t q = reg_pkt((uint32_t *)p, lo, rec); dc_gs_gif_stream(p, q); }
+/* registers together (GP_REGS_CODE) likewise: n values w at the places p, as one packet */
+static uint32_t set_pkt(uint32_t *q, uint32_t p, const uint32_t *w) {
+    uint32_t n = 0;
+    for (uint32_t k = 0; p >> k; k++) if (p >> k & 1) { n++; q[4 * n] = *w++; q[4 * n + 1] = *w++; q[4 * n + 2] = 0x40 + k; q[4 * n + 3] = 0; }
+    q[0] = 0x8000u | n; q[1] = 0x10000000u; q[2] = 0xE; q[3] = 0;
+    return n + 1;
+}
+void gs_pvr_regset(uint32_t p, const uint32_t *w) { uint64_t q[2 * 24]; const uint32_t n = set_pkt((uint32_t *)q, p, w); dc_gs_gif_stream(q, n); }
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 void dc_ps2k_dmac_unmask(void) { }
@@ -98,6 +106,21 @@ static uint32_t a, d, s;                /* cursors: chain, data, subroutine area
 static uint32_t put(uint32_t *at, const uint32_t *w, uint32_t q) { const uint32_t r = *at; memcpy(W(r), w, 16 * q); *at = r + 16 * q; return r; }
 static void gif_ref(void) {             /* ref NOP + DIRECT q: a GIF packet from the data area */
 #ifdef WALK_REC
+    if (rnd(4) == 0) {
+        uint32_t w[44], p = 0, n = 0;
+        while (n < 2) { p |= rnd(1u << 22) & rnd(1u << 22); n = (uint32_t)__builtin_popcount(p); }
+        for (uint32_t j = 0; j < 44; j++) w[j] = j < 2 * n ? 0x7000 + j * 5 + rnd(9) : 0;
+        const uint32_t q = (n + 1) / 2, k = set_pkt(W(d), p, w), c = rnd(6) ? c0() : rnd(2) ? 0x01000404u : 0x03000000u | rnd(512);
+#ifdef WALK_PKT
+        tag(a, 3, k, d, c, 0x51000000u | k); tag(a + 16, 2, 0, a + 16 + 16 * q, 0, 0);     /* and on to where the other form's data ends */
+        a += 16 + 16 * q;
+#else
+        tag(a, 1, q, 0, c, 0x0E000000u | p); a += 16;
+        put(&a, w, q);
+#endif
+        d += 16 * k;
+        return;
+    }
     if (rnd(2)) {
         const uint32_t lo = rnd(3) ? rnd(0x10000) : 0xF0000000u | rnd(0x10000), hi = rnd(2) ? rnd(256) : rnd(0x10000) * 0x10001u, one = hi > 0xFF, r = 0x40 + rnd(8),
                        rec = one ? 0x09000000u | (hi & 0xFFFFFF) : 0x08000000u | hi << 16 | rnd(2) << 8 | r, q = one ? 2 : reg_pkt(W(d), lo, rec),
