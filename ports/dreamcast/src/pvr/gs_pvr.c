@@ -2057,6 +2057,15 @@ static int scn_dst(int si) {
             for (int i = 0; i < TGT_MAX; i++) if (tg[i].screen) { if (tg[i].latest == k) tg[i].latest = -1; if (tk[i].latest == k) tk[i].latest = -1; }
         }
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
+#ifndef DC_NOSTATS
+        static int said; int had = 0;
+        for (int j = 0; j < SCR_N; j++) had |= scr_buf[j] != NULL;
+        if (k >= 0 && !scr_buf[k] && had && said < 8) {
+            said++;
+            printf("GS-PVR: one more capture buffer (%d, %u wide) for target %x: goes on from %d (sampled too %d), read %x, needed %x, open or shown %x, idle %x, narrow %x, scene %d of %d, streaming %d\n",
+                   k, (unsigned)w, (unsigned)T->fbp, s->src, (int)s->self, (unsigned)s->reads, (unsigned)need, (unsigned)open, (unsigned)old, (unsigned)small, si, nscn, strm);
+        }
+#endif
         if (k >= 0 && !tgt_buf(T, k, w)) k = -1;
         if (k < 0) {
             const uint32_t m[4] = { ~open & s->reads & ~small, ~open & ~small, ~open & s->reads, ~open };
