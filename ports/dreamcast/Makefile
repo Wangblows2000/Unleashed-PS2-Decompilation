@@ -346,7 +346,7 @@ GAME_WRAPS += func_0054F760 func_0054F7E0 func_001F9C50 func_0054EDA0 func_0059E
 # drivers of the physics step (src/platform/dc_island.c, host test tests/asm_c/test_cast.sh)
 GAME_WRAPS += func_005DE980 func_005DDC30 func_005DF450 func_005D1490
 GAME_WRAPS += func_00549030 func_005489D0   # the hash map of 0x5DF450 (tests/asm_c/test_ddmap.sh)
-GAME_WRAPS += func_00636540 func_005838C0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
+GAME_WRAPS += func_00636540 func_005838C0 func_006461B0 func_00583840 func_00583770 func_00592E30 func_00592A40 func_005999E0
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
@@ -728,6 +728,9 @@ th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
 test-host: th-matanim
+th-freeid: ; sh tests/asm_c/test_freeid.sh
+th-hull: ; sh tests/asm_c/test_hull.sh build/game/argmask_eff.txt
+test-host: th-freeid th-hull
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param

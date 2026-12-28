@@ -547,3 +547,50 @@ void __wrap_func_005999E0(uint32_t s_, uint32_t m_, uint32_t out_, float margin)
         out[0] = -e + p;
     }
 }
+
+/* ---- convex hull of eight points (0x6461B0, hkGeometryUtility) ----
+ * A change of Sonic's parameters (0x1D7330: a boost begins or ends) builds his three attack volumes again, each the hull of eight corners made from four
+ * parameters, 2-3 ms apiece and always the same few.  The result depends on the points alone (test_hull.sh; but for the corners' fourth word, which the original leaves as it finds it), so the last ones are kept: the three arrays word by
+ * word, in blocks as large as the original's.  More points, or a hull with more faces than these: the original each time. */
+enum { HU_N = 4, HU_PT = 8, HU_F = 12 };
+static struct { uint32_t key[3 * HU_PT], n[3], cap[3], v[4 * HU_PT + 3 * HU_F + 4 * HU_F]; } hu_e[HU_N];   /* n[0] = 0: empty */
+static uint8_t hu_next;
+extern uint32_t __real_func_006461B0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_006461B0(uint32_t in, uint32_t geom, uint32_t planes, uint32_t how) {
+    static const uint8_t max[3] = { HU_PT, HU_F, HU_F }, words[3] = { 4, 3, 4 };
+    const uint32_t out[3] = { geom, geom + 12, planes };
+    uint32_t key[3 * HU_PT], fresh = W(in + 4) == HU_PT && W(in + 8) == 12 && how == 1;
+    for (int k = 0; k < 3; k++) fresh &= W(out[k] + 4) == 0 && W(out[k] + 8) == 0x80000000u;
+    if (!fresh) return __real_func_006461B0(in, geom, planes, how);
+    const uint32_t p = W(in);
+    for (uint32_t i = 0; i < 3 * HU_PT; i++) key[i] = W(p + 4 * i);
+    for (uint32_t e = 0; e < HU_N; e++) {
+        uint32_t i = 0;
+        if (!hu_e[e].n[0]) continue;
+        while (i < 3 * HU_PT && hu_e[e].key[i] == key[i]) i++;
+        if (i < 3 * HU_PT) continue;
+        const uint32_t *v = hu_e[e].v;
+        for (int k = 0; k < 3; k++) {
+            const uint32_t n = hu_e[e].n[k] * words[k];
+            func_005483E0(out[k], hu_e[e].cap[k] & 0x3FFFFFFFu, 4 * words[k]);
+            uint32_t *const d = (uint32_t *)(uintptr_t)W(out[k]);
+            for (uint32_t j = 0; j < n; j++) d[j] = v[j];
+            W(out[k] + 4) = hu_e[e].n[k];
+            v += max[k] * words[k];
+        }
+        return 0;
+    }
+    __real_func_006461B0(in, geom, planes, how);
+    for (int k = 0; k < 3; k++) if (!W(out[k] + 4) || W(out[k] + 4) > max[k] || W(out[k] + 8) >> 31) return 0;   /* nothing, too much, or a block that is not the array's own */
+    const uint32_t e = hu_next;
+    hu_next = (uint8_t)((e + 1) % HU_N);
+    uint32_t *v = hu_e[e].v;
+    for (uint32_t i = 0; i < 3 * HU_PT; i++) hu_e[e].key[i] = key[i];
+    for (int k = 0; k < 3; k++) {
+        const uint32_t *const s = (const uint32_t *)(uintptr_t)W(out[k]);
+        hu_e[e].n[k] = W(out[k] + 4); hu_e[e].cap[k] = W(out[k] + 8);
+        for (uint32_t j = 0; j < hu_e[e].n[k] * words[k]; j++) v[j] = s[j];
+        v += max[k] * words[k];
+    }
+    return 0;
+}
