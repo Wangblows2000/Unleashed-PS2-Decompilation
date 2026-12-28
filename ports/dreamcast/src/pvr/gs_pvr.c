@@ -2529,7 +2529,7 @@ static pvr_ptr_t blob_get(void) {
 
 /* The state the FRAME, ZBUF, SCISSOR and XYOFFSET registers give (target, transform, user clip): kept for a screen target while
  * these registers are the same; ok is cleared by a flip and by a display change (tgt_geometry reads it), always with dirty = D_ALL. */
-static struct { uint64_t fr, sc, zb, xy; int ok, none, c; uint32_t chg; } geo;   /* none: the scissor holds no pixel; c, chg: context last compared, D_GEO bits since */
+static struct { uint64_t fr, sc, zb, xy; int ok, none, c; uint32_t chg, same; } geo;   /* none: the scissor holds no pixel; c, chg: context last compared, D_GEO bits since; same: bit c: context c's registers are these, but for ZBUF */
 /* 1: the next draw into T comes after translucent ones (2D order promotion): the open scene's, or the depth masks a new scene
  * after a mid-frame flush starts with (seg_ensure): an opaque depth reset in the OP list would come before them */
 static int tr_before(tgt_t *T) {
@@ -2563,7 +2563,7 @@ static inline __attribute__((always_inline)) void hdr_words(uint32_t *h, const h
 static __attribute__((noinline)) int geo_build(const uint64_t fr, const uint64_t zb, const uint64_t sc, const uint64_t xy) {
     const unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
     DC_TP_SYNC();                                  /* the kept meshes: what is the same for all of them changes */
-    geo.ok = 0; gs_pvr_hot.kl = NULL;
+    geo.ok = 0; geo.same = 0; gs_pvr_hot.kl = NULL;
     if (!fbw) return 0;
     const int ti = tgt_get(fbp, fbw, fpsm);
     if (ti < 0) { warn_once(25, "render target table full"); return 0; }
@@ -2877,7 +2877,8 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
     }
     if (__builtin_expect(!geo.ok | (geo.chg != 0) | (c ^ geo.c), 0)) {
         if ((!geo.ok || (geo.fr ^ fr) | (geo.sc ^ gs.c[c].scissor) | (geo.xy ^ gs.c[c].xyoff) || !geo_zmsk(zb)) && !geo_build(fr, zb, gs.c[c].scissor, gs.c[c].xyoff)) { state_off(); return; }
-        geo.chg = 0; geo.c = c;
+        if (geo.chg & ~D_ZB) geo.same = 0;
+        geo.same |= 1u << c; geo.chg = 0; geo.c = c;
     }
     const int ti = cur.tgt;
     tgt_t *const T = &tg[ti];
@@ -2908,7 +2909,8 @@ static __attribute__((noinline)) void state_full(const uint32_t ch) {
 }
 /* Every second build has another texture and nothing else (dirty): the state cur holds, entry kl, stays if the new one's alpha, its TFX and TCC, wrap modes and filter
  * (the LOD words of TEX1 and the clamp rectangles differ from one material to the next, nobody asks for them) and the order bits are the same.  kl stands for a drawn state of an uploaded texture on a screen target, not locked (one that late_tr moved to another list comes back first: late_off).
- * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok). */
+ * Another material (D_LOOK) on the same target goes to the table at once: of state_full's tests only those on these registers are left (look_ok).  The other context too
+ * (the second layer of a two-layer material, NN 0x800), if its FRAME, SCISSOR and XYOFFSET were found to be the target's since one of them was written (geo.same). */
 static void build_state(void) {
     const uint32_t ch = dirty;
     const kst_t *const e = gs_pvr_hot.kl;
@@ -2920,10 +2922,22 @@ static void build_state(void) {
     dirty = 0; cur.serial = ++serial_ctr;
     if (__builtin_expect(cur.late, 0)) late_off();
     if (__builtin_expect(!e, 0) || __builtin_expect((ch & ~(D_TEX | D_WRAP | D_LOOK | D_ZB)) | gs_pvr_hot.odd, 0)) goto full;
-    const int c = cur.ctx;
+    int c = cur.ctx;
+    uint32_t zb = ch & D_ZB;
+    if (ch & D_LOOK) {
+        const int o = (int)((uint32_t)(gs.prmodecont ? gs.prim : gs.prmode) >> 9 & 1);
+        if (o != c) {
+            if (!((geo.ok != 0) & ((geo.chg & ~D_ZB) == 0) & (geo.same >> o))) goto full;
+            lh[0].e = lh[1].e = lh[2].e = NULL;                   /* (as state_full: each layer writes its header again) */
+            cur.ctx = c = o; zb |= 1;                             /* (geo.c: behind its ZBUF; state_full compares until then) */
+        }
+    }
     const uint64_t t0 = gs.c[c].tex0;
     if (__builtin_expect(((uint32_t)t0 & 0x3FFF) - tgr_lo < tgr_hi - tgr_lo, 0)) goto full;           /* (plain) */
-    if ((ch & (D_LOOK | D_ZB)) && (!look_ok(c) || ((ch & D_ZB) && ((geo.chg |= ch & D_ZB), !geo_zmsk(gs.c[c].zbuf))))) goto full;
+    if (ch & (D_LOOK | D_ZB)) {
+        if (!look_ok(c)) goto full;
+        if (zb) { geo.chg |= ch & D_ZB; if (!geo_zmsk(gs.c[c].zbuf)) goto full; geo.c = c; }
+    }
     uint32_t kb;
     view_t *const V = state_view(t0, &kb, 0);                     /* (no DT view: odd) */
     DC_STAT(tg[cur.tgt].dstates++);
