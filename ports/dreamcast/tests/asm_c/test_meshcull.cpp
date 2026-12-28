@@ -344,7 +344,7 @@ static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks th
             u32 e = v && !M32(D_REPEAT) && M32(D_OBJ) == OBJ && i < 16;
             const u32 ms = MSETS + 0x24 * i, ve = VTXL + 8 * i, vd = VTXD + 0x20 * i;
             const u32 rs = M32(0x0089C934u) | M32(0x0089C938u);
-            e = e && (rs == 0 || rs == 1 || rs == 3 || rs == 0x10) && !(M32(0x0089C900u) && M32(0x0089C940u));
+            e = e && (rs == 0 || rs == 1 || rs == 3 || (rs == 0x10 && M32(vd) == 0x31)) && !(M32(0x0089C900u) && M32(0x0089C940u));
             e = e && !(skin_mode == 5 && (M32(0x0089C924u) & 0xFEu));
             e = e && !(M32(ve) & 0x00FF0000u) && (M32(vd) == 0x11 || M32(vd) == 0x31);
             f_elig += e;

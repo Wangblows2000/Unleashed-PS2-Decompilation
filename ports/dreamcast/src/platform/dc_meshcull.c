@@ -375,7 +375,7 @@ uint32_t __wrap_func_00533220(uint32_t st) {
  *     3c86d23c (docs/VU1.md), whose position is MVP x blend(bone x pos) with MVP = the projection D_0089C6E0 (uploaded
  *     by the loop: 0x536A60 slot 1). 0x12 / 0x32 (15 sets on the disc, other programs) are not culled;
  *   - render state D_0089C934 | D_0089C938 0, 1, 3 (a second layer over the same positions: 82b9cf29 / dc3bcfb6, 404d6534 /
- *     4428160b) or 0x10 (environment map: 4aadfb89 / b434991b), and no 0x2000; for 1, 3 and 0x10 the wrap does the |=
+ *     4428160b) or, with one bone, 0x10 (environment map: b434991b), and no 0x2000; for 1, 3 and 0x10 the wrap does the |=
  *     and the environment upload of the loop too, so only the leaf is left out; in 0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs and its
  *     0x529FC0 draw);
  *   - dc_meshcull_skin_test: one plane with the sphere outside under every bone of the vertex list. */
@@ -404,7 +404,7 @@ static int mc_skin_decide(void) {
     const uint32_t fl = MC_W(p);
     if (fl != 0x11u && fl != 0x31u) { k->fmt++; return 0; }
     const uint32_t rs = MC_W(D_RSTATE) | MC_W(D_MSTATE);
-    if (rs && rs != 1u && rs != 3u && rs != 0x10u) { k->state++; return 0; }
+    if (rs && rs != 1u && rs != 3u && !(rs == 0x10u && fl == 0x31u)) { k->state++; return 0; }
     if (MC_W(0x0089C900u) && MC_W(0x0089C940u)) { k->state++; return 0; }
     if (mc_kind == 5 && (MC_W(0x0089C924u) & 0xFEu)) { k->state++; return 0; }
     const uint32_t mp = MC_W(p + 0x10);

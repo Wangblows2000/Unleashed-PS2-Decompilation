@@ -1034,7 +1034,6 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
                        : dc_sd_progs[k].key == 0x9e9caa29u ? DC_STRIP_SKIN2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0xa653623fu ? DC_STRIP_SKIN1 | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0x45490daeu ? DC_STRIP_SKINC2 | DC_STRIP_SKNC : dc_sd_progs[k].key == 0x6d14ad84u ? DC_STRIP_SKINC1 | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0xb434991bu ? DC_STRIP_SKIN1 | DC_STRIP_SKENV : dc_sd_progs[k].key == 0xaab5a9dau ? DC_STRIP_SKIN1 | DC_STRIP_SKENV | DC_STRIP_SKNC
-                       : dc_sd_progs[k].key == 0x4aadfb89u ? DC_STRIP_SKIN2 | DC_STRIP_SKENV : dc_sd_progs[k].key == 0x7b733ce4u ? DC_STRIP_SKIN2 | DC_STRIP_SKENV | DC_STRIP_SKNC
                        : dc_sd_progs[k].key == 0x1a472631u ? DC_STRIP_SKINC2 : dc_sd_progs[k].key == 0xeb12b6d1u ? DC_STRIP_SKINC1
                        : dc_sd_progs[k].key == 0x404d6534u || dc_sd_progs[k].key == 0x641dc91du ? DC_STRIP_SKIN2 | DC_STRIP_ENV
                        : dc_sd_progs[k].key == 0x4428160bu || dc_sd_progs[k].key == 0x44c00b88u ? DC_STRIP_SKIN1 | DC_STRIP_ENV
