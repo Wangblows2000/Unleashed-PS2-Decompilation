@@ -29,10 +29,14 @@ import pvn_decode, pvrtex  # noqa: E402
 from check_langalias import decode, leaves  # noqa: E402
 import svrio  # noqa: E402
 
+def seen_off(a, b, most):
+    """the pixels with a channel further off than `most` on black or on white"""
+    a, b = a.astype(float), b.astype(float); f = lambda x, bg: x[..., :3] * x[..., 3:] / 255 + bg * (1 - x[..., 3:] / 255)
+    return (np.abs(f(a, 0) - f(b, 0)) > most + 1e-6).any(2) | (np.abs(f(a, 255) - f(b, 255)) > most + 1e-6).any(2)
+
 def near(a, b, most=8):
     """the same picture but for the T8 palettes' 256 -> 128 colours: on black and on white no channel further off than `most`, alpha 0 and 255 kept"""
-    a, b = a.astype(float), b.astype(float); f = lambda x, bg: x[..., :3] * x[..., 3:] / 255 + bg * (1 - x[..., 3:] / 255)
-    return all((np.abs(f(a, g) - f(b, g)) <= most).all() for g in (0, 255)) and all(((a[..., 3] == v) == (b[..., 3] == v)).all() for v in (0, 255))
+    return not seen_off(a, b, most).any() and all(((a[..., 3] == v) == (b[..., 3] == v)).all() for v in (0, 255))
 
 def pvr_form(b):
     """level-0 RGBA of SVR b in its PVN1 'btn' form, computed from the SVR pixels (independent of the PVN1 encoder)"""
@@ -90,7 +94,7 @@ def main(a):
           'originals left%s' % (len(tab), npvn, nplain, len(found), len(rows), len(missed),
                                 (' (' + ', '.join(missed[:5]) + ')') if missed else ''))
     print('vmutext UI substitutes stored at full size: %d of %d distinct' % (len(vm_ok), len(set(vm_id))))
-    DEC, exact, stats = {}, 0, []
+    DEC, T8, exact, stats = {}, set(), 0, []
     for r in rows:
         k = r['orig_sha1']
         if r['ext'] == '.fco':
@@ -112,6 +116,7 @@ def main(a):
         dd = np.abs(img.astype(int) - ps2)
         stats.append((dd.max(), dd.mean(), r['name'], [hex(x[5]) for x in recs if x[0] == pvrtex.K_TEX][0]))
         DEC[hashlib.sha1(S[k]).hexdigest()] = img
+        if t8: T8.add(hashlib.sha1(S[k]).hexdigest())
     print('PVN1 prompt textures: %d/%d decode to the substitute in PVR form (no VQ; T4 exact, T8 at 128 colours within 8 of 255); vs PS2 display RGBA: '
           'mean |diff| %.2f, max %d (format quantisation: PAL4/PAL8 = ARGB8888 CLUT, 16-bit = 1555/565/4444)' %
           (exact, len(stats), np.mean([s[1] for s in stats]), max(s[0] for s in stats)))
@@ -134,6 +139,9 @@ def main(a):
     spec = importlib.util.spec_from_file_location('check_buttons', os.path.join(HERE, '..', 'buttons', 'check_buttons.py'))
     cb = importlib.util.module_from_spec(spec); spec.loader.exec_module(cb)
     cb.svrio.read, cb.svrio.rgba = read, rgba
+    # outside the prompts: exact, but T8 ones by 5 of 255, since the substitute's own palette was cut to 128 colours (pal128)
+    exactly = cb.off
+    cb.off = lambda a0, a1, t: seen_off(a0, a1, 5) if hashlib.sha1(t._b).hexdigest() in T8 else exactly(a0, a1, t)
     rc = cb.main(os.path.abspath(assets), os.path.abspath(os.path.join(out, 'sheets')))
     for x in bad[:20]: print('FAIL', x)
     print('check_btn_pvn: %s (%d leaf failures, check_buttons exit %d)' % ('FAIL' if bad or missed or rc else 'PASS', len(bad), rc))

@@ -20,6 +20,10 @@ import svrio, fcofte, fcorender, dcglyphs, survey
 HUE = {'A': 357.0, 'B': 220.0, 'X': 45.0, 'Y': 140.0}
 fails = []
 
+def off(a0, a1, t):
+    """the pixels that differ (tests/pvr/check_btn_pvn.py has its own for the T8 palettes)"""
+    return (a0 != a1).any(2)
+
 def chk(ok, msg):
     if not ok: fails.append(msg)
     return ok
@@ -61,7 +65,7 @@ def main(assets, sheets):
         for r in rs:
             x, y, w, h = (int(r[k]) for k in 'xywh'); p = 0 if r['kind'] == 'glyph' else 3
             win[max(0, y - p):y + h + p, max(0, x - p):x + w + p] = True
-        diff = (a0 != a1).any(2)
+        diff = off(a0, a1, t1)
         chk(not (diff & ~win).any(), 'pixels changed outside prompts: %s (%d)' % (key, (diff & ~win).sum()))
         for r in rs:
             x, y, w, h = (int(r[k]) for k in 'xywh')
