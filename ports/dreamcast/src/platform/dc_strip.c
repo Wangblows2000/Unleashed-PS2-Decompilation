@@ -2261,21 +2261,6 @@ full:
     ST(dc_skin_stats.skruns++; dc_skin_stats.skbatches += i; dc_skin_stats.skverts += ne);
     return i;
 }
-/* skin_two: a mesh's next parts under the same two states, bones and lights: as many of the `more` behind *next as WIDE entries and the pool's room take without a list going to the TA for
- * them.  Asked once this part's own room is made: a list that goes for it leaves room for the others */
-NI uint32_t two_more(const dc_nm1_part_t **const next, uint32_t *const nv, const uint32_t more) {
-    enum { WIDE = 1152 };                                         /* 22 of the pool's chunks */
-    uint32_t parts = 0;
-    while (parts < more) {
-        const dc_nm1_part_t *const q = (const dc_nm1_part_t *)((const uint32_t *)*next + (*next)->words);
-        const uint32_t *const m = (const uint32_t *)(q + 1);
-        uint32_t t = *nv;
-        for (uint32_t i = 0; i < q->nb; i++) t += m[i] >> 26;
-        if (t > WIDE || gs_pvr_vu_low(2 * t + 4 * TA_CHUNK + 16)) break;   /* (the most gs_pvr_vu_room asks for: room, 16 and a chunk for a scene not open yet) */
-        *nv = t; *next = q; parts++;
-    }
-    return parts;
-}
 /* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
  * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
  * upper half of the first's).  82b9cf29 / dc3bcfb6: uv = M (s, t, 1, 1), M there too.  Here one pass over the batches writes both layers, each a run of its own: position, depth and lights are the first one's.  Both states are opened, the
@@ -2283,7 +2268,7 @@ NI uint32_t two_more(const dc_nm1_part_t **const next, uint32_t *const nv, const
  * layer's vertex alpha is 1 (else not taken), so this differs only where the first layer itself is blended by its texels' alpha (the game's are opaque), behind translucent texels of a
  * nearer batch.  It reads every constant from memory for each batch */
 NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
-    enum { MOST = 304 };                                          /* entries of a part's layer in one go: with the other one's, two headers and what gs_pvr_vu_two asks for 8 chunks (SLICE_V's reason) */
+    enum { MOST = 304, WIDE = 1152 };                             /* entries of a layer in one go: a part's: with the other one's, two headers and what gs_pvr_vu_two asks for 8 chunks (SLICE_V's reason); several parts': 22 of the pool's chunks */
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     const uint32_t pc = v->tpc & 0x7FF, cont = SKIN_CONT(fam), env = fam & DC_STRIP_ENV;
     if ((pc != 2) & (pc != cont)) { ST(dc_strip_stats.r_state++); return 0; }
@@ -2309,9 +2294,18 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (nv + (ns[i] >> 26) > MOST) { nb = i; again = 1; break; }
         nv += ns[i] >> 26;
     }
+    /* the mesh's next parts under the same two states, bones and lights: as many as WIDE entries and the pool's room take without a list going to the TA for it */
     const dc_nm1_part_t *next = part;
-    uint32_t parts = 0, done = 0, more = nb == nall ? dc_skin_more : 0, room = 2 * nv + 3 * TA_CHUNK;
-    const uint32_t ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
+    uint32_t parts = 0, done = 0;
+    if (nb == nall) while (parts < dc_skin_more) {
+        const dc_nm1_part_t *const q = parts ? (const dc_nm1_part_t *)((const uint32_t *)next + next->words) : (const dc_nm1_part_t *)((const uint32_t *)part + part->words);
+        const uint32_t *const m = (const uint32_t *)(q + 1);
+        uint32_t t = nv;
+        for (uint32_t i = 0; i < q->nb; i++) t += m[i] >> 26;
+        if (t > WIDE || gs_pvr_vu_low(2 * t + 4 * TA_CHUNK + 16)) break;   /* (the most gs_pvr_vu_room asks for below: room, 16 and a chunk for a scene not open yet) */
+        nv = t; next = q; parts++;
+    }
+    const uint32_t room = 2 * nv + 3 * TA_CHUNK, ro[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     dc_vu1_ta_t k1;
     dc_vu1_mark_t mk;
@@ -2324,7 +2318,6 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         if (!(s1 = gs_pvr_vu_state(rt))) goto no;
         if (s1 > 0) {
             if (gs_pvr_vu_room(room)) ST(dc_strip_stats.room++);
-            if (more) { parts = two_more(&next, &nv, more); more = 0; room = 2 * nv + 3 * TA_CHUNK; }
             gs_pvr_vu_cull(S.r->cull);
             p1 = (gs_pvr_uv_next | uv_on) && uv_set_own();        /* (uv_on: the header may still say so) */
             if (!dc_vu1n_run_open(ro, s1)) goto no;
@@ -2341,10 +2334,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             else { v->tpc = cont; ST(dc_strip_stats.undrawn += nb); }
             return c;
         }
-        if (s1 < 0) {
-            if (gs_pvr_vu_room(room)) ST(dc_strip_stats.room++);
-            if (more) { parts = two_more(&next, &nv, more); more = 0; room = 2 * nv + 3 * TA_CHUNK; }
-        }
+        if (s1 < 0 && gs_pvr_vu_room(room)) ST(dc_strip_stats.room++);
         gs_pvr_vu_cull(S.r->cull);
         p2 = (gs_pvr_uv_next | uv_on) && uv_set_two(v, M2, env);
         if (!dc_vu1n_run_open(ro, s2)) goto no;
