@@ -261,7 +261,8 @@ def sets(a, b, oa, ob, la, lb, C):
     return back
 
 def check(fn):
-    a = open(fn, 'rb').read(); C = collections.Counter(models=1, bytes_in=len(a))
+    a = open(fn, 'rb').read(); a = plug.layers.split(a, plug.parse, plug.lib) or a      # (layers.py has a test of its own: layer_check.py)
+    C = collections.Counter(models=1, bytes_in=len(a))
     try:
         b = plug.convert(a, fn)
         if b is None: C['untouched'] += 1; C['bytes_out'] += len(a); return fn, hashlib.sha1(a).digest(), C, None

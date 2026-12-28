@@ -24,7 +24,7 @@ compacted (packets are 16-byte aligned, nothing else moves relative to its neigh
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same triangles with the same vertex words, in the same order where the mesh blends.
 """
-import ctypes, hashlib, math, os, struct, subprocess
+import ctypes, hashlib, importlib.util, math, os, struct, subprocess
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 TA, SKIN, BONE1, LIT, UV11, DIR, BOX = 0x80, 0x40, 4, 0x100, 0x200, 0x400, 0x800   # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1, _LIT, _UV11, _DIR, _BOX
@@ -68,7 +68,7 @@ def box(P):
     return [(lo[j] + hi[j]) * 0.5 for j in range(3)], sum(hi[j] - lo[j] for j in range(3))
 def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
 
-_SRC = (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'strips.c'))
+_SRC = tuple(os.path.join(os.path.dirname(os.path.abspath(__file__)), f) for f in ('afs_plugin.py', 'strips.c', 'layers.py', '../svr.py'))
 _lib = None
 def lib():
     """strips.c, built once for each text of it"""
@@ -83,6 +83,7 @@ def lib():
         _lib.turn.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int] + [ctypes.c_double] * 5 + [ctypes.c_int] + [ctypes.c_void_p] * 2
         _lib.away.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p, ctypes.c_double, ctypes.c_void_p]; _lib.away.restype = None
     return _lib
+_s = importlib.util.spec_from_file_location('sno_layers', _SRC[2]); layers = importlib.util.module_from_spec(_s); _s.loader.exec_module(layers)
 
 def recode(T):
     """triangles in their order -> strips of them in that order with the fewest entries: a next triangle on the last edge costs one, on the edge before it two (the corner), a new strip three"""
@@ -499,6 +500,7 @@ def sort_sets(b, s, u, obj, tris):
 def convert(b, name=''):
     """.sno -> .sno with NM1 mesh packets; None = nothing to convert"""
     if b[:4] != b'NSIF': return None
+    b = layers.split(b, parse, lib) or b                   # (layers.py: the triangles of two-layer materials that need one)
     ch = {t: (p, n) for t, p, n in chunks(b)}
     u = lambda o: struct.unpack_from('<I', b, o)[0]
     op, on = ch[b'NSOB']; np_, nn = ch[b'NOF0']
@@ -564,6 +566,6 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of this file and strips.c: two branches
+# The tag names the cached leaves and is compared before a disc is written (Makefile AFS_TAGCHECK).  The number is the format's, the rest the hash of the files in _SRC: two branches
 # that both changed the converter can not take each other's models, whatever number they gave
-CONVERTERS = {'.sno': ('sno-nm1-v22-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v23-' + hashlib.sha1(b''.join(open(f, 'rb').read() for f in _SRC)).hexdigest()[:8], convert)}
