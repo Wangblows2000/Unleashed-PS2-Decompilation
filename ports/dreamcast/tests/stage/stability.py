@@ -106,7 +106,7 @@ def play_gap(t, tr, ser, end):
 
 
 def judge(runs, elf):
-    rows = []; red = 0
+    rows = []; note = []; red = 0
     for d, units, rc in runs:
         if not os.path.exists(d + '/input.log'): rows.append('%s: no run (%s)' % (os.path.basename(d), open(d + '.log', errors='replace').read().strip().split('\n')[-1][:150])); red += 1; continue
         m, last = marks(d); tr = {}
@@ -114,6 +114,9 @@ def judge(runs, elf):
             p = l.strip().split(',')
             if len(p) == 3 and p[0].isdigit(): tr.setdefault(p[1], []).append((int(p[0]), int(p[2])))
         ser = [(int(p[0]), p[1]) for p in (l.rstrip('\n').split('\t', 1) for l in open(d + '/serial_fields.txt', errors='replace')) if len(p) == 2 and p[0].isdigit()]
+        ps = [f for f, s in ser if s.startswith('cold: play start')]
+        note.append('%s: overlay pages before the play %d of %d times; read from the disc in the first 60 fields of play: %d' % (os.path.basename(d), sum(s.startswith('cold: before the play') for _, s in ser), len(ps),
+                    sum(s.startswith('OVL: pi ') and any(p <= f < p + 60 for p in ps) for f, s in ser)))
         got = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
         for i, u in enumerate(got):
             t = m['u%02X' % u]; b = t['poke']; e = m['u%02X' % got[i + 1]]['poke'] if i + 1 < len(got) else last; no, area, night, typ = stage(u); bad = []
@@ -149,7 +152,7 @@ def judge(runs, elf):
         if rc and not any(r.startswith('RED') for r in rows[-len(got) or None:]): red += 1; rows.append('RED %s rc %d: %s' % (os.path.basename(d), rc, ' '.join(l.strip() for l in open(d + '.log', errors='replace') if 'RESULT' in l)[:250]))
     tr = subprocess.run([sys.executable, 'tools/input/traps.py', elf, '--read'] + [d for d, _, _ in runs if os.path.exists(d + '/stderr.txt')], cwd=PORT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout.strip().split('\n')
     red += any(re.match('MISALIGN|FPMODE', x) for x in tr)
-    return rows, red, tr
+    return rows, red, note + tr
 
 
 def sheets(runs, out):
