@@ -4238,7 +4238,9 @@ static void *anon_rate(void *a) {
             if (!sem_wait_timed(&ra_sem, (int)w) || fl_due()) ra_pass();
         }
         ad_pass();
-        if (play_raw()) ad_ahead();
+        /* in play a page leaves as its list only after a raw slot was refused (list_ok): else the list is no use, and its read keeps the game's own
+         * waiting (Apotos, late: cut after 406 ms, an update of 438 ms) */
+        if (play_raw() && dry && (uint16_t)(use64() - dry64) < FWARM64 && ad_quiet > 3) ad_ahead();
 #ifndef DC_NOSTATS
         {   /* every 20 s: does the game's free list, and the walk an allocation makes over it, grow over a stage? */
             extern void dc_heapshadow_report(void) __attribute__((weak));
