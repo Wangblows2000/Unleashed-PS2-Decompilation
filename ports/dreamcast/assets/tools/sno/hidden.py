@@ -170,9 +170,9 @@ def lists(path, out):                   # OUT_DIR/STAGE.v1.part keeps what is do
     C = ROUTE; n = len(C); inn = np.zeros(n, bool); inn[0] = True; d = np.linalg.norm(C - C[0], axis=1); par = np.zeros(n, int); E = []
     for _ in range(n - 1): d2 = np.where(inn, 1e18, d); j = int(d2.argmin()); E.append((par[j], j)); inn[j] = True; q = np.linalg.norm(C - C[j], axis=1); m = q < d; d[m] = q[m]; par[m] = j
     A = C[[a for a, _ in E]]; D = C[[b for _, b in E]] - A; D2 = np.maximum((D[:, [0, 2]] ** 2).sum(1), 1e-9)
-    VOL = [x for x in s['IDB'] if np.linalg.norm(x[0]) < 150]      # the numbered boxes themselves, without those round half the stage
+    VOL = [x for x in s['IDB'] if np.linalg.norm(x[0]) < 150]; VH = np.array([h for h, _ in VOL]); VR = np.array([m[:3, :3] for _, m in VOL]); VP = np.array([m[3, :3] for _, m in VOL])      # the numbered boxes themselves, without those round half the stage
     def off(b):                         # how far a box is from the numbered boxes or, 10 more, from the tree; and from the tree alone, height counted a little less
-        p = (np.array(b) + .5) * S; t = np.clip(((p - A) * D)[:, [0, 2]].sum(1) / D2, 0, 1); q = p - A - D * t[:, None]; a = float(np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2 + (.7 * q[:, 1]) ** 2).min()); return min([a + 10] + [float(np.linalg.norm(np.maximum(0, abs(p @ inv[:3, :3] + inv[3, :3]) - half))) for half, inv in VOL]), a
+        p = (np.array(b) + .5) * S; t = np.clip(((p - A) * D)[:, [0, 2]].sum(1) / D2, 0, 1); q = p - A - D * t[:, None]; a = float(np.sqrt(q[:, 0] ** 2 + q[:, 2] ** 2 + (.7 * q[:, 1]) ** 2).min()); return min(a + 10, float(np.linalg.norm(np.maximum(0, abs((p[:, None] * VR).sum(1) + VP) - VH), axis=1).min())), a
     OFF = {b: off(b) for b in W}; BOX = sorted((b for b in W if OFF[b][0] < 50 and cubes(np.array(b) * S, np.array(b) * S + S, 0.)), key=lambda b: (OFF[b], b)); NEAR = {b: 1 / (1 + (OFF[b][0] / 15) ** 2) for b in W}; say(len(BOX), 'boxes near the route of', len(W))
     codes = sorted(range(len(M)), key=lambda i: M[i]['code']); rank = {i: k for k, i in enumerate(codes)}; ofm = [np.nonzero(MM == i)[0] for i in range(len(M))]; VL = np.array([x[1] for x in MESH]); some_ = np.array([FULL[k].any() for k in ofm])
     def bits(h):                        # {model: bits, None: every list the model has}
