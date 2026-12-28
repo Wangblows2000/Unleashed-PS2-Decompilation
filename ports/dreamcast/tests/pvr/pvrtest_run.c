@@ -62,6 +62,28 @@ static int again(uint32_t *o, const uint32_t *p) {
 /* what a frame shows, wherever its lists and scenes were cut: a list's vertices in the order sent, each with the header and the clip it lies under (a header twice, one that draws
  * nothing and ta_none's strips do not count), fr_[l]; g: the same but for where the fog comes from (vertices or table: which one hangs on the first mesh of a scene and on an open batch); and all of them without order, list and depth, fall */
 static struct { uint32_t n, h, hd[4], cl[4], g; } fr_[TA_NLISTS]; static uint32_t fall, fn_; static int curf;
+#ifdef RUN_SEEN          /* triangles that could be seen: inside the picture and the clip, in front, not turned away, an area above 0.01 (and 0.5): how many, and their sum in any order; what the others are */
+static struct { uint32_t n, s, n5, s5, out, back, turn, area; } see;
+static void seen_tri(int l, const uint32_t *p) {
+    static struct { float x, y, z; uint32_t h; } q[TA_NLISTS][3]; static uint32_t c[TA_NLISTS];
+    uint32_t h = 2166136261u; for (int j = 1; j < 8; j++) h = FNV(h, p[j]);
+    q[l][0] = q[l][1]; q[l][1] = q[l][2]; q[l][2].x = *(const float *)(p + 1); q[l][2].y = *(const float *)(p + 2); q[l][2].z = *(const float *)(p + 3); q[l][2].h = h;
+    const uint32_t i = c[l]++; if (p[0] >> 28 & 1) c[l] = 0;
+    if (i < 2) return;
+    float x0 = 0, y0 = 0, x1 = 640, y1 = 480; const uint32_t *const cl = fr_[l].cl;
+    if ((fr_[l].hd[0] >> 16 & 3) == 2) { x0 = 32.0f * cl[0]; y0 = 32.0f * cl[1]; x1 = 32.0f * cl[2] + 32; y1 = 32.0f * cl[3] + 32; }
+    int lx = 1, gx = 1, ly = 1, gy = 1, b = 1;
+    for (int j = 0; j < 3; j++) { lx &= q[l][j].x < x0; gx &= q[l][j].x > x1; ly &= q[l][j].y < y0; gy &= q[l][j].y > y1; b &= !(q[l][j].z > 0); }
+    if (b) { see.back++; return; }
+    if (lx | gx | ly | gy) { see.out++; return; }
+    float a = (q[l][1].x - q[l][0].x) * (q[l][2].y - q[l][0].y) - (q[l][2].x - q[l][0].x) * (q[l][1].y - q[l][0].y); if (i & 1) a = -a;
+    const uint32_t cu = fr_[l].hd[1] >> 27 & 3;
+    if ((cu == 2 && a < 0) || (cu == 3 && a > 0)) { see.turn++; return; }
+    if (!(a > 0.01f || a < -0.01f)) { see.area++; return; }
+    h = FNV(FNV(FNV(q[l][0].h, q[l][1].h), q[l][2].h), fr_[l].hd[1] ^ fr_[l].hd[2]); h ^= h >> 15;
+    see.n++; see.s += h; if (a > 0.5f || a < -0.5f) { see.n5++; see.s5 += h; }
+}
+#endif
 static void shown(int l, const uint32_t *p) {
     const uint32_t c = p[0] >> 29;
     if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
@@ -84,6 +106,9 @@ static void shown(int l, const uint32_t *p) {
     uint32_t g = FNV(FNV(FNV(2166136261u, fr_[l].hd[0] & ~4u), fr_[l].hd[1]), FNV(fr_[l].hd[2] & ~0xC00000u, fr_[l].hd[3]));
     for (int j = 0; j < 7; j++) g = FNV(g, j < 4 && in ? FNV(p[j], fr_[l].cl[j]) : p[j]);
     fr_[l].g = FNV(fr_[l].g, g);
+#ifdef RUN_SEEN
+    seen_tri(l, p);
+#endif
     fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
 }
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
@@ -373,6 +398,9 @@ int main(int argc, char **argv) {
         dc_gs_pvr_flip();
         printf("RF %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %lu %08lx", (unsigned long)fr_[l].n, (unsigned long)fr_[l].h);
         printf(" all %lu %08lx\n", (unsigned long)fn_, (unsigned long)fall);
+#ifdef RUN_SEEN
+        printf("RW %d %lu %08lx %lu %08lx | out %lu back %lu turned %lu area %lu\n", f, (unsigned long)see.n, (unsigned long)see.s, (unsigned long)see.n5, (unsigned long)see.s5, (unsigned long)see.out, (unsigned long)see.back, (unsigned long)see.turn, (unsigned long)see.area); memset(&see, 0, sizeof see);
+#endif
         printf("RG %d", f); for (int l = 0; l < TA_NLISTS; l++) printf(" %08lx", (unsigned long)fr_[l].g); printf("\n"); memset(fr_, 0, sizeof fr_); fall = fn_ = 0;
     }
     printf("PVRNEW: lit meshes again at another place %lu\n", (unsigned long)nring);
