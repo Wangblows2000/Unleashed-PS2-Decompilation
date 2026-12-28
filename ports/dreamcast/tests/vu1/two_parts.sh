@@ -46,7 +46,7 @@ static uint32_t fu(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 static uint32_t zf(float f) { return fu(f); }
 static void layer(dc_vu1_t *v, int l) { (void)v; (void)l; }
 static int st_ = 0; static int gs_pvr_vu_state(const uint32_t *t) { (void)t; return st_++ & 1 ? (int)s2v : (int)s1v; }
-static int gs_pvr_vu_room(uint32_t n) { (void)n; return 0; }
+static uint32_t shorts; static int gs_pvr_vu_room(uint32_t n) { if (n + 16 <= freec) return 0; shorts++; freec = 4096 - 128 * (shorts * 7 % 9); return 1; }   /* (a list goes: most of the pool is free again) */
 static int gs_pvr_vu_low(uint32_t n) { return n > freec; }
 static void gs_pvr_vu_cull(uint32_t c) { (void)c; }
 static uint32_t uv_set_own(void) { return 0; } static uint32_t uv_set_two(dc_vu1_t *v, const float *m, uint32_t e) { (void)v; (void)m; (void)e; return 0; }
@@ -57,7 +57,7 @@ static uint32_t end0[2];
 static void out(int l, uint32_t *d, uint32_t first) { for (uint32_t c = 0; c < cb[l]; c++) { uint32_t *b = buf[l] + 8 * 128 * c, w = c ? 128 : first; uint32_t *e = c + 1 == cb[l] ? d : b + 8 * w; memcpy(L[l] + 8 * nL[l], b, (size_t)(e - b) * 4); nL[l] += (uint32_t)(e - b) / 8; } }
 static void gs_pvr_vu_two_grow(dc_vu1_out_t *o) { o->d = newc(0); o->dend = o->d + 8 * 128; }
 static uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) { k->d = newc(1); k->dend = k->d + 8 * 128; return k->d; }
-static void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)k; (void)f; out(0, o->d, 77); }
+static void gs_pvr_vu_two_end(dc_vu1_out_t *o, dc_vu1_ta_t *k, int f) { (void)k; (void)f; out(0, o->d, 77); freec -= freec < 2 * o->n ? freec : 2 * o->n; }
 static int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) { (void)n; (void)k; return ++qcount != refuse; }
 static int two_ok(dc_vu1_t *v, uint32_t e) { (void)v; (void)e; return 1; } static int rows(dc_vu1_t *v, uint32_t f) { (void)v; (void)f; return 1; }
 static uint32_t skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t set, const dc_nm1_ev_t *r) { (void)v; (void)fam; (void)ns; (void)set; (void)r; return nb; }
@@ -88,7 +88,7 @@ static void far_to(uint32_t *d, uint32_t n, uint32_t a) { (void)d; (void)n; (voi
 C
 grep -m1 '^AI uint32_t top1(' $S
 sed -n '/^AI uint32_t flat(/,/^}/p; /^AI uint32_t flat_lane(/p; /^AI uint32_t flat_word(/,/^}/p; /^AI void fill(/p; /^AI uint32_t same_c(/,/^}/p; /^AI void cu(/,/^}/p; /^NI void cu_two(/,/^}/p' $S
-sed -n '/^AI uint32_t less(/,/^}/p; /^typedef struct .* ends_t;/p; /^AI uint32_t ends_of(/p; /^AI void ends(/,/^}/p; /^NI uint32_t skin_two(/,/^}/p' $S
+sed -n '/^AI uint32_t less(/,/^}/p; /^typedef struct .* ends_t;/p; /^AI uint32_t ends_of(/p; /^AI void ends(/,/^}/p; /^NI uint32_t two_more(/,/^}/p; /^NI uint32_t skin_two(/,/^}/p' $S
 cat <<'C'
 static uint32_t slow, slow_at[64], most;
 static uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, const dc_nm1_ev_t *rec, const dc_nm1_part_t *p) {
