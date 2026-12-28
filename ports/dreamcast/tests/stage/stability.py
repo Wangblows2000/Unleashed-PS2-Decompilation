@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Stability set of a game disc: 18 acts (day and night) with real play, a pause and a death each, and the nine bosses, in four chains from one title state.
 
-usage (ports/dreamcast, after env.sh): stability.py DISC_DIR OUT [--short] [--full 0x4E,...] [--places N] [--only 0x06,0x4E,...] [--read]
+usage (ports/dreamcast, after env.sh): stability.py DISC_DIR OUT [--short] [--full 0x4E,...] [--places N] [--only 0x06,0x4E,...] [--state FILE] [--read]
   DISC_DIR  holds gdi/disc.gdi and unleashed.elf          OUT  wiped first: a run a chain, table.txt, sheet*.png
   --short   20 s of play an act and a boss (else 50 and 45), pause and death in every second act (about half the fields)
   --full    these in the long form all the same       --only a,b/c,d: chains of one's own; `late` in one: 0x4E loaded at its later sections
+  --state   a title state of this very disc, kept from another run (else chain 0 makes one)
   --read    only the table again, from the runs in OUT
 Each stage is started from the one before (sweep_pad.py's request), so every change of stage counts too. A chain that stops goes on behind the stage that
 stopped it, from the title state; a stage that did not even load is tried once more from there (then the change was at fault, not the stage).
@@ -103,7 +104,7 @@ def chain(a, k, units, state, out):
     n = 0; again = set()
     while units:
         lt = units[0] == 'late'
-        d = '%s/%s%d_%d' % (a.out, 'late' if lt else 'lane', k, n); open(d + '.pad', 'w').write(late(a.syms) if lt else pad(units, a.short, a.syms, a.full)); st = ['--save-state', state + '@title_ready'] if k == 0 and n == 0 else ['--load-state', state]
+        d = '%s/%s%d_%d' % (a.out, 'late' if lt else 'lane', k, n); open(d + '.pad', 'w').write(late(a.syms) if lt else pad(units, a.short, a.syms, a.full)); st = ['--save-state', state + '@title_ready'] if k == 0 and n == 0 and not a.state else ['--load-state', state]
         with open(d + '.log', 'w') as f:
             rc = subprocess.run([sys.executable, 'tools/input/run_script.py', d + '.pad', a.disc + '/gdi/disc.gdi', '--out', d, '--wall', '3600', '--png-every', '0'] + st, stdout=f, stderr=f, stdin=subprocess.DEVNULL, cwd=PORT).returncode
         if os.path.exists(d + '/audio.wav'): os.remove(d + '/audio.wav')
@@ -208,7 +209,7 @@ def sheets(runs, out):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('disc'); ap.add_argument('out'); ap.add_argument('--short', action='store_true'); ap.add_argument('--places', type=int, default=4); ap.add_argument('--only'); ap.add_argument('--full', default=''); ap.add_argument('--read', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('disc'); ap.add_argument('out'); ap.add_argument('--short', action='store_true'); ap.add_argument('--places', type=int, default=4); ap.add_argument('--only'); ap.add_argument('--state'); ap.add_argument('--full', default=''); ap.add_argument('--read', action='store_true')
     a = ap.parse_args(); a.disc = os.path.abspath(a.disc); a.out = os.path.abspath(a.out); elf = a.disc + '/unleashed.elf'; t0 = time.time()
     a.syms = {p[2].lstrip('_'): int(p[0], 16) for p in (l.split() for l in subprocess.run(['sh-elf-nm', elf], stdout=subprocess.PIPE, text=True).stdout.splitlines()) if len(p) == 3 and p[2][1:] in COUNTS}
     lanes = [list(x) for x in LANES]
@@ -226,15 +227,15 @@ def main():
         shutil.rmtree(a.out, ignore_errors=True); os.makedirs(a.out)
         e = os.environ; g = os.path.expanduser('~/Downloads/saturncast-linux-x64/gate-keep')
         for k, v in (('FLYCAST_DIR', g), ('FLYCAST_PRIO', '1'), ('DCPORT_NICE', '0'), ('LP_NUM_THREADS', '2'), ('FLYCAST_MEM', '700')): e.setdefault(k, v)
-        state = a.out + '/title.state'; res = [[] for _ in lanes]; T = []
+        state = os.path.abspath(a.state) if a.state else a.out + '/title.state'; res = [[] for _ in lanes]; T = []
         for k, l in enumerate(lanes):
-            if k == 1:
+            if k == 1 and not a.state:
                 while T[0].is_alive() and not os.path.exists(state): time.sleep(2)
                 time.sleep(2)
                 if not os.path.exists(state): break          # the title was not reached: chain 0 says why
             t = threading.Thread(target=chain, args=(a, k, l, state, res[k])); t.start(); T.append(t)
         for t in T: t.join()
-        if os.path.exists(state): os.remove(state)
+        if os.path.exists(state) and not a.state: os.remove(state)
         runs = [r for l in res for r in l]
     rows, red, tr = judge(runs, elf); want = sum(u != 'late' for l in lanes for u in l); n = len({r.split()[1] for r in rows if ' 0x' in r}); red += n < want and not a.read
     for f in sorted(x[:-4] for x in os.listdir(a.out) if x.startswith('late') and x.endswith('.pad')):
