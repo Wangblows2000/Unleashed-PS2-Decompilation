@@ -81,6 +81,7 @@ static void put(const dc_nm1_ev_t *r, const uint32_t *u, uint32_t *d, uint32_t n
 #define dc_skin_e3(r, u, d, n, m) put(r, u, d, n, 9)
 #define U_ENV2(r, u, a, b, n, uv) (put(r, u, a, n, 0), put(r, u, b, n, 9))
 #define dc_skin_e13(r, u, a, b, n, uv, m) (put(r, u, a, n, 0), put(r, u, b, n, 9))
+#define U_ENV2P(r, u, a, b, n, uv) U_ENV2(r, u, a, b, n, uv)
 #define dc_skin_e13p(r, u, a, b, n, uv, m) dc_skin_e13(r, u, a, b, n, uv, m)
 static void uv_pack(uint32_t *d, uint32_t n) { (void)d; (void)n; } static void ta_far_z(uint32_t *l, float z) { (void)l; (void)z; }
 static void eols(uint32_t *d, uint32_t n, uint32_t s) { for (; s; s &= s - 1) d[8 * (__builtin_ctz(s) - 1)] = EOL; d[8 * (n - 1)] = EOL; }

@@ -1679,6 +1679,7 @@ void dc_skin_e13(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t
 void dc_skin_e13p(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t *d2, uint32_t n, const float *uv, const float *m);
 void dc_skin_e2(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, int32_t w);
 void dc_skin_e12(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t n, uint32_t *d2, int32_t w, const float *uv);
+void dc_skin_e12p(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d1, uint32_t n, uint32_t *d2, int32_t w, const float *uv);
 void dc_skin_v1(const int16_t *nrm, uint32_t *w, uint32_t n, const float *ab);
 void dc_skin_v2(const float *l, uint32_t *w, uint32_t n, const float *ab);
 void dc_skin_cu(const float *C, const float *l, uint32_t *u, uint32_t n, uint32_t or_);
@@ -2003,6 +2004,7 @@ NI void u_env(const dc_nm1_sk_t *r, const float *const me, const float *const m,
 }
 #define U_ENV(r, u, d, n) dc_skin_e2(r, u, d, n, (int32_t)((const char *)U2 - (const char *)U))
 #define U_ENV2(r, u, d1, d2, n, uv) dc_skin_e12(r, u, d1, n, d2, (int32_t)((const char *)U2 - (const char *)U), uv)   /* and the first layer's */
+#define U_ENV2P(r, u, d1, d2, n, uv) dc_skin_e12p(r, u, d1, n, d2, (int32_t)((const char *)U2 - (const char *)U), uv)
 /* no depth range known yet (0): 0 < 1 / w < far; u_look compares the nearest and the farthest vertex with lo */
 AI void u_window(dc_skin_k_t *const K, const float a, const float b, const uint32_t known, const float far) {
     if (!known) { K->qm = 0.0f; K->qc = 2000.0f / (far * S.zf); return; }
@@ -2441,7 +2443,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
         r += n; nt += n - 2; ne += m;
         if (chk || i + 1 == nb) continue;
         /* nothing left to ask: the other batches in one go, both layers in pieces up to the next end of a chunk */
-        const uint32_t both = (uint32_t)(s1 > 0) & (uint32_t)(p1 != 0) & (uint32_t)(p2 != 0) & (uint32_t)(env == 0);
+        const uint32_t both = (uint32_t)(s1 > 0) & (uint32_t)(p1 != 0) & (uint32_t)(p2 != 0);
         uint32_t p = 0, t = 0;
         for (uint32_t j = i + 1; j < nb; j++) t += ns[j] >> 26;
         ends_t e = { i + 1, 0, ends_of(ns[i + 1]), 0, 0, 0 };
@@ -2453,8 +2455,8 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
             c = t - p;
             if (c > w2) c = w2;
             if (c > w1) c = w1;
-            if (env) { if (s1 > 0) U_ENV2(r, U, d1, d2, c, uv1); else U_ENV(r, U, d2, c); }
-            else if (both) dc_skin_e13p(r, U, d1, d2, c, uv1, m2);   /* (packs them too) */
+            if (both) { if (env) U_ENV2P(r, U, d1, d2, c, uv1); else dc_skin_e13p(r, U, d1, d2, c, uv1, m2); }   /* (pack them too) */
+            else if (env) { if (s1 > 0) U_ENV2(r, U, d1, d2, c, uv1); else U_ENV(r, U, d2, c); }
             else if (s1 > 0) dc_skin_e13(r, U, d1, d2, c, uv1, m2);
             else dc_skin_e3(r, U, d2, c, m2);
             if ((p2 != 0) & (both ^ 1)) uv_pack(d2, c);
