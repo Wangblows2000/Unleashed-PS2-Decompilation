@@ -205,6 +205,9 @@ uint32_t ta_opb_sent(void);
  * needs more all of a sudden is noticed on its way, at the latest by scene_over, which holds it back. */
 #define TA_OPB_QUIET (TA_OPB_CAP / 8u * 3u)
 int ta_opb_quiet(uint32_t sent, uint32_t wait);
+/* The same up to TA_OPB_MID words in the last picture, for a scene that streams: the words this one has taken, 0: look. gs_pvr.c opb_near does the rest. */
+#define TA_OPB_MID (TA_OPB_CAP / 8u * 5u)
+uint32_t ta_opb_mid(uint32_t sent);
 void ta_strm_begin(void);                                /* after ta_open: more passes may come, the render waits for ta_strm_last */
 int ta_pass_begin(void);                                 /* the three lists have ended (ta_send_list): the scene goes on with new ones; 0: it cannot, close it */
 void ta_strm_last(void);                                 /* before the last pass's first list end: rendered when its lists are in */

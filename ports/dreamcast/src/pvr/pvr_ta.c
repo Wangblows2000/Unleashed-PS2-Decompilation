@@ -388,6 +388,7 @@ int ta_opb_quiet(uint32_t sent, uint32_t wait) {
     const uint32_t w = ta_opb_sent();
     return w <= TA_OPB_QUIET && w + w / 16u * (32u * wait / sent) <= TA_OPB_QUIET;
 }
+uint32_t ta_opb_mid(uint32_t sent) { return (opb_sh < 0) | (ta_tight != 0) | (opb_last > TA_OPB_MID) | (sent < TA_POOL_ENTRIES / 2) ? 0 : ta_opb_sent(); }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there).

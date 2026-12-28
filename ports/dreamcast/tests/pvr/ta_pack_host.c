@@ -40,7 +40,7 @@ static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
 static struct { const void *kl; } gs_pvr_hot;                                            /* gs_pvr.c: the state table entry in place */
 uint32_t ta_strm_vram;
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, late_pt, shut, uv16, raise, passes, flush_vb, clip_n; } S;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t opb_near, opb_look, pack_n, late, late_pt, shut, uv16, raise, passes, flush_vb, clip_n; } S;
 static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late, pt_need; } cur;
 static struct { const uint8_t *alut; } fk; static const uint8_t c8lut[1], alut_p[1];
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
@@ -217,6 +217,8 @@ int ta_opb_quiet(uint32_t sent, uint32_t wait) {                        /* pvr_t
     n_quiet++;
     return 1;
 }
+static uint32_t n_mid2;
+uint32_t ta_opb_mid(uint32_t sent) { if (!reg_on || q_last > TA_OPB_MID || sent < TA_POOL_ENTRIES / 2) return 0; n_mid2++; return ta_opb_sent(); }
 #define CLIP_OF(e) ((e)[4] << 15 | (e)[5] << 10 | (e)[6] << 5 | (e)[7] | 1u << 31)
 static uint32_t n_chg, n_endc;                                          /* header word 5 in this test: the clip wanted (0: none, 1: not said) */
 static void clips(const char *what, const uint32_t *e, uint32_t n, int l) {   /* a list as the TA gets it */
@@ -304,7 +306,7 @@ static void emit_none(scn_t *s) {                               /* the first str
     }
     lserial[TA_OP] = 0; s->cm[TA_OP] = 1;
 }
-static uint32_t vu_need;
+static uint32_t vu_need; static int wall;                      /* wall: strips of the near-plane path (ta_look) */
 static void put(int l) {                                        /* list_ready and a strip */
     static uint32_t e[8 * 32];
     const int l0 = l;
@@ -350,6 +352,7 @@ static void put(int l) {                                        /* list_ready an
     }
     for (uint32_t i = 0; i < n; i++) {
         if (!ta_put32(l, e + 8 * i)) DIE("pool full");
+        if (wall) ta_look(ta_wp[l]);
         if (memcmp(ta_wp[l] - 8, e + 8 * i, 32)) DIE("list %d: entry %u changed in the pool", l, i);
     }
     {   /* what the writers tell: of half the strips the bytes they store, of each header and clip that it stores none */
@@ -486,8 +489,30 @@ static void case6(void) {
     printf("equal frames, 81 sizes: %u never cut, %u always, %u now and then (first ten frames: %u cut)\n", nev, alw, mix, first);
     if (mix || !nev || !alw) DIE("equal frames are not treated alike, or the sizes miss the limit");
 }
+static void case10(void) {
+    /* boss arenas: 25,000 to 45,000 words of middling strips, and walls close by that come and go, a few strips more from picture to picture, in
+     * one burst or several, by the near-plane path. No look at the pool may not mean too many words (pass_end). */
+    uint32_t q0 = n_quiet, near = S.opb_near, look = S.opb_look, pics = 0; n_cut = n_opb = wmax = 0;
+    tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0; reg_on = 1; calm = 1; vb_packed = VB_PACKED_SRC;
+    for (int sd = 0; sd < 24; sd++) {
+        const int bursts = 1 + sd % 4, step_ = 2 + sd % 5 * 6, base = 900 + sd / 4 * 250; const float wl = sd & 1 ? 20 : 8;
+        for (int t = 0; t < 80; t++) {
+            const int walls = (t < 40 ? t : 79 - t) * step_ / bursts;
+            srand((unsigned)(sd * 7 + (t & 1)));
+            for (int b = 0; b < bursts; b++) {
+                big = 3; for (int k = 0; k < base / bursts; k++) put(TA_OP);
+                wall = 1; big = wl; for (int k = 0; k < walls; k++) put(TA_OP); wall = 0;
+            }
+            big = 2; for (int k = 0; k < 100; k++) put(TA_TR);
+            scene_end(); pics++;
+        }
+    }
+    near = S.opb_near - near; look = S.opb_look - look;
+    printf("walls close by: %u pictures, %u cut (%u by pointers), most overflow words %u of %u; %u times quiet, %u times quiet with the chunks of the walls, %u times not\n", pics, n_cut, n_opb, wmax, TA_OPB_CAP, n_quiet - q0, near, look);
+    reg_on = 0;
+}
 int main(int argc, char **argv) {
-    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') case6(); else if (*argv[1] == '9') case9(); else { masks(); case7(); } return 0; }
+    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') case6(); else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
     uint64_t tin = 0, tout = 0, nfar = 0, nfill = 0;
@@ -609,9 +634,9 @@ int main(int argc, char **argv) {
             scene_end();
         }
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
-        if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer\n", n_quiet, n_loud); if (!n_quiet || !n_loud) DIE("not exercised"); }
+        if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer; asked beyond that %u times\n", n_quiet, n_loud, n_mid2); if (!n_quiet || !n_loud) DIE("not exercised"); }
     }
-    case5(16, 0); case5(7, 60); case6(); case7(); case8(); case9();
+    case5(16, 0); case5(7, 60); case6(); case7(); case8(); case9(); case10();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
