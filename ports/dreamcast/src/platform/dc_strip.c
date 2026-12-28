@@ -1282,7 +1282,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, 
  * else in plain_rare.  strip_run's result to the bit; what only that one does ends the run, and it goes on from there (dc_vu1.c dc_nnmesh_run).
  * The constants hold for the run: the depth step (k->zf) and dc_vu1n_fb_gen change only where a batch opens. VF16, VI6 and VI7 are not left as ran() leaves them:
  * the caller asks dc_vu1_noted != 0 */
-typedef struct { uint32_t *d, *dend; int32_t fr; uint32_t ne, nv, nd, ncut, lu, lb, am; } plain_t;    /* d NULL: no batch open yet; the rest as in strip_run */
+typedef struct { uint32_t *d, *dend; int32_t fr; uint32_t ne, nv, nd, ncut, lu, lb, am, kept; } plain_t;    /* d NULL: no batch open yet; the rest as in strip_run */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 /* before the first batch drawn */
@@ -1417,15 +1417,39 @@ NI const uint32_t *chain(chain_t *const q, plain_t *const L) {
     else { S.fn(&S.k, q->r, q->d, q->ends); if (POST) post(q->d, n); }
     return q->r + 5 * n;
 }
-/* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done */
-NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t kn) {
-    plain_t L = { .fr = fr };
+/* the end of plain_go's run, c batches done; lc: the last drawn vertex's colour */
+NI void plain_end(const plain_t *const L, const uint32_t *const lc, const uint32_t c) {
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    uint32_t *const d = L->d;
+    if (L->nd) k->d = d;
+    if (L->ne) {                                                   /* (as strip_run) */
+        const uint32_t *const e = d - 8;
+        const uint32_t nv = L->nv - L->ncut;
+        k->last = d - 8; k->pre = 3; k->nput += L->ne; k->ntri += L->nv - 2 * L->nd;
+        far_to(d, L->ne, L->am);
+        if (L->lu) *k->less += 40 * nv - (k->vs * (nv + 2 * L->lb) + 12 * L->lu);
+        LR.e = e; LR.c = lc ? lc : e + 6; LR.m = S.u16 ? 0xFFFF0000u : ~0u;
+        if (!L->kept || S.r->cull != PVR_CULLING_SMALL) dc_strip_regs();      /* (kept: once behind the last one; with a culling of its own the batch ends below) */
+        dc_vu1n_fb_g = dc_vu1n_fb_last; dc_vu1n_fb_n = 1;
+#ifndef DC_NOSTATS
+        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
+        dc_vu1n_bfp.np += L->nd; dc_vu1n_bfp.tri += L->nv - 2 * L->nd;
+#endif
+    }
+    NQ.r = NULL;                                                  /* (the same records with other rows) */
+    ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += L->nv; dc_strip_stats.entries += L->ne);
+    if (S.r->cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
+    mine(0);
+}
+/* plain_go but for the meshes it does itself; L_: d set: a batch is open; fb: faces()' answers, known for kn & W_IN */
+NI uint32_t plain_rest(const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t kn, plain_t *const L_, const uint8_t *fb) {
+#define L (*L_)
     const float *const grid = h->grid;
     const u32a *const R = (const u32a *)S.nw, *const Q = (const u32a *)S.win;
     const uint32_t in = kn & W_IN;
     const float *pe = NULL;
-    __builtin_prefetch(dc_nm1_batches(h));                        /* (read behind the planes) */
-    if (kn & W_DEEP) pe = in ? S.p[0] : edge_planes(grid, kn >> 4);
+    if (in) pe = S.p[0];
+    else if (kn & W_DEEP) pe = edge_planes(grid, kn >> 4);
     else {
         if ((uint32_t)(S.grid != grid) | (uint32_t)(S.wk != 1) | (R[0] ^ Q[0]) | (R[1] ^ Q[1]) | (R[2] ^ Q[2]) | (R[3] ^ Q[3])) planes(grid, S.nw);
         range();
@@ -1433,24 +1457,20 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
     const dc_nnmesh_pk_t *t = dc_nm1_batches(h), *const t0 = t, *te = t + h->nb;
     const uint32_t *p = *pp, *lc = NULL;
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
-    k->own = 1;                                                   /* mine(1), no batch open */
-    uv_max(h, 0);
-    NQ.r = NULL;
-    const uint8_t *const fb = faces(h, t0, h->nb);
-    if ((fb == NULL) & (in != 0)) plain_open(&L);                 /* (each batch is drawn: the first one need not go through plain_rare) */
+    if (!in) fb = faces(h, t0, h->nb);
     chain_t q;
     uint32_t rest = 0, rn = 0;                                    /* the part behind the chunk's end of the batch before t: its strips' ends, its entries */
     do {
         uint32_t *const dend = L.dend;
         q.r = p; q.d = q.e = L.d; q.c = q.ends;
         if (rest) { *q.c++ = rest; q.e += 8 * rn; rest = 0; }
-        t = scan(&q, &L, fb ? fb + (t - t0) : NULL, t, te, pe, grid);
+        t = scan(&q, L_, fb ? fb + (t - t0) : NULL, t, te, pe, grid);
         p = q.r;
         uint32_t ns = 0, n = 0, m = 0, cut = 0;
         const uint32_t o = q.o;
         if (t < te) {
             const uint32_t z = t->z;
-            if ((uint32_t)(o == 1) & (uint32_t)(L.d == NULL)) { plain_open(&L); continue; }        /* the first one to draw: it goes with the ones behind it */
+            if ((uint32_t)(o == 1) & (uint32_t)(L.d == NULL)) { plain_open(L_); continue; }        /* the first one to draw: it goes with the ones behind it */
             ns = t->ns; n = ns >> 26;
             cut = (uint32_t)(o == 1) & (uint32_t)((uint8_t)z >= L.am);
             if (cut) {                                            /* across the chunk's end: m entries, the rest in the next one */
@@ -1459,7 +1479,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
                 L.lu += z >> 8 & 15; L.lb += z >> 12;
             }
         }
-        if (q.c != q.ends) { p = chain(&q, &L); lc = p - 1; }
+        if (q.c != q.ends) { p = chain(&q, L_); lc = p - 1; }
         if (t >= te) break;
         t++;
         if (cut) {
@@ -1469,7 +1489,7 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
             rest = ss >> m >> 1; rn = n - m;
         } else if ((o & 6) == 0 && o >> 3) p += 5 * n;            /* beyond an edge */
         else {
-            const uint32_t r = plain_rare(&L, t - 1, p, o, grid);
+            const uint32_t r = plain_rare(L_, t - 1, p, o, grid);
             if (!r) { t--; break; }
             p += 5 * n;
             if (r == 2) lc = p - 1;
@@ -1477,28 +1497,47 @@ NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t *
         if (__builtin_expect(L.fr < ROOM, 0)) te = t;             /* the lists' room again: strip_run */
     } while ((t < te) | (uint32_t)(rest != 0));
     const uint32_t c = (uint32_t)(t - t0);
-    uint32_t *const d = L.d;
-    if (L.nd) k->d = d;
-    if (L.ne) {                                                   /* (as strip_run) */
-        const uint32_t *const e = d - 8;
-        const uint32_t nv = L.nv - L.ncut;
-        k->last = d - 8; k->pre = 3; k->nput += L.ne; k->ntri += L.nv - 2 * L.nd;
-        far_to(d, L.ne, L.am);
-        if (L.lu) *k->less += 40 * nv - (k->vs * (nv + 2 * L.lb) + 12 * L.lu);
-        LR.e = e; LR.c = lc ? lc : e + 6; LR.m = S.u16 ? 0xFFFF0000u : ~0u;
-        if (fr != KEPT || S.r->cull != PVR_CULLING_SMALL) dc_strip_regs();      /* (kept: once behind the last one; with a culling of its own the batch ends below) */
-        dc_vu1n_fb_g = dc_vu1n_fb_last; dc_vu1n_fb_n = 1;
-#ifndef DC_NOSTATS
-        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
-        dc_vu1n_bfp.np += L.nd; dc_vu1n_bfp.tri += L.nv - 2 * L.nd;
-#endif
-    }
     *pp = p;
-    NQ.r = NULL;                                                  /* (the same records with other rows) */
-    ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += L.nv; dc_strip_stats.entries += L.ne);
-    if (S.r->cull != PVR_CULLING_SMALL) gs_pvr_vu_cull_end();
-    mine(0);
+    plain_end(L_, lc, c);
+#undef L
     return c;
+}
+/* h's batches on the rows in S, fr entries in unused chunks at least; kn: keep's kin; *pp: its first record, then that of the first batch not done.  Returns the batches done.
+ * Here: a mesh wholly inside, every batch of it to be drawn and in one chunk, in one call of the vertex loop; any other in plain_rest, whose code it does not touch then */
+NI uint32_t plain_go(const dc_nm1_t *const h, const int32_t fr, const uint32_t **const pp, const uint32_t kn) {
+    plain_t L = { .fr = fr, .kept = fr == KEPT };
+    const dc_nnmesh_pk_t *t = dc_nm1_batches(h);
+    const uint32_t nb = h->nb;
+    const uint8_t *fb = NULL;
+    __builtin_prefetch(t);
+    dc_vu1n_fb_k.own = 1;                                         /* mine(1), no batch open */
+    uv_max(h, 0);
+    NQ.r = NULL;
+    if (kn & W_IN) {
+        uint32_t i = nb;
+        if ((fb = faces(h, t, nb)) != NULL) for (i = 0; i < nb && !fb[i]; i++) ;
+        if ((i == nb) & (uint32_t)(h->nv <= TA_CHUNK)) {
+            plain_open(&L);
+            if ((uint32_t)((uint32_t)(L.dend - L.d) >= 8u * h->nv) & (uint32_t)(dc_nm1_all(h)->am >= L.am)) {
+                uint32_t ends[TA_CHUNK / 3 + 3], *c = ends, a = 0, b = 0, n = 0;
+                do {
+                    const uint32_t ns = t->ns, z = t->z;
+                    t++; n += ns >> 26; a += z >> 8; b += z >> 12;
+                    *c++ = ((ns & 0x3FFFFFFu) | 1u << (ns >> 26)) >> 1;
+                } while (--i);
+                *c = 0;
+                const uint32_t *const p = *pp;
+                uint32_t *const d = L.d;
+                L.nd = nb; L.ne = L.nv = n; L.lu = a - 16 * b; L.lb = b; L.d = d + 8 * n;
+                if (__builtin_expect(S.u16 == 2, 0)) dc_strip_h(&S.k, p, d, ends);
+                else { S.fn(&S.k, p, d, ends); if (POST) post(d, n); }
+                *pp = p + 5 * n;
+                plain_end(&L, p + 5 * n - 1, nb);
+                return nb;
+            }
+        }
+    }
+    return plain_rest(h, pp, kn, &L, fb);
 }
 /* ---- meshes kept: the strips after the state of several (dc_strip_s.h) ---- */
 /* A record instead of the strips, on dc_strip_plain's state.  Later nothing can be asked again (the registers and the constants are the next meshes'), so only a mesh whose
