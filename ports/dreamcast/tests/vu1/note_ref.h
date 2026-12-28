@@ -1,4 +1,5 @@
 /* TEST ONLY (note_eq.c): the strips' constants as they were taken from the registers of an init that has run (dc_strip.c before the inits were noted) */
+uint32_t gs_pvr_frame_no(void) { return 1; }                      /* (one picture: rows_more may take the lights of the call before, LS) */
 __typeof__(S) S1; __typeof__(SL) SL1; dc_rows_t R1;
 NI int ref_lights(const dc_vu1_t *v) {
     const float *const L = v->mem[1016].f, *const C = v->vf[9], cap = v->vf[18][1], capa = v->vf[18][2];

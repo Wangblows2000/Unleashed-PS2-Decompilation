@@ -1376,6 +1376,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 
 ## hw-ringlit (2026-12-27): rings share their light. ms NOT measured, not run in the game yet
 - Every ring has the same rotation in an update, only the position differs, but each drawn ring had its colours and its environment map's u v worked out anew. Now dc_strip.c light() keeps them (LK, 128 vertices) when a lit,
+- hw-samelit (2026-12-28): the light and colour matrices of a lit rigid mesh (lights(), rows_more) are kept too while only the matrix at 508-511 changes: such a change and the noted init after it move the upper half of dc_vu1_kgen (DC_KGEN_MAT), everything else the lower. c24 trace, EGBd running: 40 calls an update, lights 0.15 + rows_more 0.11 ms of the model; expected gain about 0.2 ms there, 0.05 in SEAd and CHNn. ESTIMATE, not timed.
+- Tests: note_eq.c kept_eq (host): 120,320 of 199,992 lit meshes with kept lights, 0 differ from new ones, two controls fail; run_eq 0 of 52 frames differ.
   environment-mapped mesh comes with the constants of the one before it in the same picture, and copies them for the next. Positions, depth and fog are still worked out for each ring: sharing them saves nothing (one transform a vertex either way).
 - The kept values are bit for bit those worked out anew. Key: normal, uv and colour matrices, alpha word, picture number; per vertex by the record's address. A mesh with a second uv matrix is left out.
 - Estimate from the cache model of 0x06's start (about 20 rings drawn, 2,203 vertices): dc_lit_e 0.34 + dc_skin_c 0.21 + light 0.04 ms, copying about 0.13: -0.45 ms an update, 0.024 a ring. Nothing where no ring is in view.

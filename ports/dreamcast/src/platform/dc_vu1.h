@@ -214,6 +214,9 @@ extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_p
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,
  * UNPACK into the qwords the kernels read): kernels reuse constants built under the same value. */
 extern uint32_t dc_vu1_kgen;
+/* A change of nothing but the matrix at 508-511, and a noted init after it, move the upper half (DC_KGEN_MAT): lights made under the same lower half hold (dc_strip.c rows_more) */
+#define DC_KGEN_MAT 0x10000u
+#define DC_KGEN_LIT 0xFFFFu
 /* dc_vu1_native.c: 1: the init `kind` ran last with these inputs and what it set is untouched; init_new: it has run (new generation) */
 int dc_vu1n_init_same(const dc_vq_t *m, int kind, uint32_t z);
 void dc_vu1n_init_new(void);

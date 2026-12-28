@@ -19,6 +19,7 @@ static void hw(const void *p, size_t n) { const uint32_t *w = p; for (n /= 4; n;
 int gs_pvr_prmode(uint32_t v) { prm = v & 0x7FF; return 1; }
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { if (qwc == 2 && (uint8_t)p[3] == 0x1B) prm = p[2] & 0x7FF; else hw(p, qwc * 16); }
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *a, const struct dc_nnmesh_pk *t, uint32_t n, const uint32_t **p, const uint32_t o[2]) { return 0; }
+uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t f, const struct dc_nm1 *a, const uint32_t **p, const uint32_t o[2]) { return 0; }
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t f, const uint32_t *a, uint32_t n, uint32_t b, const struct dc_nm1_ev *r, const uint32_t t[2], const struct dc_nm1_part *p) { return 0; }
 static uint32_t rs; static uint32_t rn(void) { rs = rs * 1664525u + 1013904223u; return rs >> 8; }
 static float rf(void) { const uint32_t r = rn(); return r % 9 == 0 ? 0.0f : r % 9 == 1 ? -0.0f : ((int)(r & 0xFFFF) - 32768) * 0.013f; }
@@ -286,7 +287,45 @@ static uint32_t init_eq(void) {
     printf("init_eq: %u native inits against the translated ones, %u differing\n", n, bad);
     return bad | !n;
 }
+/* the lights kept from one lit mesh to the next (dc_strip.c LS): constants through put_const, one group at a time or none, most often the matrix, then rows() for some lit program;
+ * its lights and environment rows against those of a second rows() that keeps nothing */
+static float kf(void) { return (float)(rn() % 1000 + 1) / 512.0f; }
+static uint32_t kept_eq(void) {
+    rs = 28;
+    static const uint8_t fams[8] = { 1 | 8, 1 | 8 | 32, 2 | 8, 2 | 8 | 32, 1 | 8 | 16, 1 | 8 | 16 | 32, 2 | 8 | 16, 2 | 8 | 16 | 32 };
+    static const uint16_t at[9] = { 508, 1016, 1020, 496, 1008, 730, 218, 506, 508 }, len[9] = { 4, 4, 4, 4, 4, 2, 2, 2, 8 };
+    uint32_t n = 0, kept = 0, bad = 0, fam = fams[0];
+    dc_vu1_init(); memset(&dc_vu1, 0, sizeof dc_vu1); LS.key = 0;
+    dc_vu1.mem[220].u[0] = dc_vu1.mem[221].u[0] = 1;
+    for (uint32_t t = 0; t < 200000; t++) {
+        const uint32_t k = t < 8 ? t : rn() % 3 ? 0 : rn() % 9, a = at[k];
+        float q[8][4] __attribute__((aligned(16)));
+        if (k < 8 && (t < 8 || rn() % 8)) {
+            for (int i = 0; i < 8; i++) for (int j = 0; j < 4; j++) q[i][j] = kf();
+            if (a >= 1008) for (int i = 0; i < 4; i++) q[i][3] = i == 3 ? 1.0f : 0.0f;
+            if (a == 1008) for (int i = 0; i < 4; i++) q[i][2] = i == 3 ? 1.0f : 0.0f;
+            if (a == 496) q[3][1] = 255.0f;
+            if (a == 730) q[0][3] = 1.0f;
+            if (a == 506) { q[0][2] = 0.0f; q[0][3] = 0.5f; q[1][3] = 9.0f; }
+            put_const(a, (const uint32_t *)(const void *)q, len[k]);
+        }
+        if (rn() % 2) dc_vu1_kgen += DC_KGEN_MAT;                /* (a noted init) */
+        if (rn() % 4 == 0) fam = fams[rn() % 8];
+        if (t < 8) continue;
+        dc_vu1_cnew = 0;
+        const uint32_t had = LS.key == fam && !((LS.gen ^ dc_vu1_kgen) & DC_KGEN_LIT);
+        const int r1 = rows(&dc_vu1, fam);
+        memcpy(&SL1, &SL, sizeof SL); memcpy(&S1, &S, sizeof S);
+        LS.key = 0;
+        const int r2 = rows(&dc_vu1, fam);
+        n += r1; kept += had & r1;
+        if (r1 != r2 || !r1 || memcmp(SL.L, SL1.L, 64) || memcmp(SL.C, SL1.C, 64) || memcmp(SL.N, SL1.N, 64) || SL.a != SL1.a || ((fam & 16) && memcmp(S.E, S1.E, sizeof S.E))) bad++;
+    }
+    printf("kept_eq: %u lit meshes, %u with the lights of the mesh before, %u differing\n", n, kept, bad);
+    return bad | !kept;
+}
 int main(int c, char **v) {
+    if (c > 2 && !strcmp(v[2], "kept")) return kept_eq() != 0;      /* note_eq IMAGE kept: that part alone */
     FILE *f = fopen(v[1], "rb"); if (!f) return 2;
     uint8_t *im = mmap((void *)0xD0000, 0x7A3000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (im != (void *)0xD0000) { perror("mmap"); return 2; }
@@ -310,6 +349,6 @@ int main(int c, char **v) {
     printf("  batches behind an init %u, after strips %u, constants changed in between %u (asked for %u), other inits %u; rows() %u, differing %u, declined %u\n", n_batch, n_after, n_late, note_lost, n_other,
            n_rows, n_rowbad, n_rowno);
     printf("  constants by a plain UNPACK %u; batches for a handler %u, for programs without one %u\n", n_plain, n_sd, n_sdno);
-    const uint32_t dep = init_eq() + (c > 2 ? 0 : live());
+    const uint32_t dep = init_eq() + kept_eq() + (c > 2 ? 0 : live());
     return (bad | bad_map | n_rowbad | dep) != 0 || !n_noted || !n_rows || !n_late || !n_other || !n_plain || !n_sd;
 }

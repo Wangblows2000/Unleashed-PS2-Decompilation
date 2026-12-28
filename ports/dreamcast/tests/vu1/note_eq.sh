@@ -35,6 +35,8 @@ neg "the environment map's fog registers" dc_vu1_native.c 's/fog = kind == 4 ? 2
 neg "matrix rows" dc_strip.c 's/b = f\[1\] \* sy/b = f[1] * sx/'
 neg "far limit" dc_strip.c 's/hi = m\[507\].f\[3\]/hi = m[506].f[3] * 2/'
 neg "colour factors" dc_strip.c 's/c0\[12\] \* fa\[0\]/c0[12] * fc[0]/'
+neg "lights of other constants taken" dc_strip.c 's/ | ((LS.gen ^ dc_vu1_kgen) \& DC_KGEN_LIT)//'
+neg "a change of lights counted as one of the matrix" dc_vu1.c 's/(addr >= 508) & (uint32_t)(x <= 511) ? DC_KGEN_MAT/(addr >= 496) ? DC_KGEN_MAT/'
 neg "alpha cap" dc_strip.c 's/capa = m\[two ? 503 : 499\].f\[2\]/capa = m[499].f[3]/'
 neg "rows of changed constants" dc_strip.c 's/if (dc_vu1_cnew \&\& !(skin \&\& (fam .*TWO)))) return 0;//'
 exit $N
