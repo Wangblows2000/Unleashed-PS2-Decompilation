@@ -17,8 +17,8 @@ static u32 lg[64], nl, ne[2]; static int who;
 extern "C" {
 u32 dc_mips_argsp;
 unsigned char *h_frame(unsigned n) { static unsigned at; at = (at + n + 31) & ~15u; if (at + n > 0x10000) at = 0; unsigned char *p = (unsigned char *)PT(H + 0x80000 + at); at += n; return p; }
-u32 orig_006331D0(ARGS), orig_00566950(ARGS), orig_00632E60(ARGS), orig_00564CC0(ARGS), orig_00632370(ARGS), orig_00634760(ARGS);
-void func_006331D0(u32, u32, u32, u32, u32, f32, f32, f32), func_00566950(u32, u32, u32, u32), func_00564CC0(u32, u32, u32, u32, u32);
+u32 orig_006331D0(ARGS), orig_00566950(ARGS), orig_00632E60(ARGS), orig_00564CC0(ARGS), orig_00632370(ARGS), orig_00634760(ARGS), orig_0056FDA0(ARGS);
+void func_006331D0(u32, u32, u32, u32, u32, f32, f32, f32), func_00566950(u32, u32, u32, u32), func_0056FDA0(u32, u32, u32, u32), func_00564CC0(u32, u32, u32, u32, u32);
 u32 func_00632E60(u32, u32, u32, f32, f32, f32);
 u32 func_00634760(u32 a, u32 b, u32 c, u32 d, u32 e) { ne[1]++; return orig_00634760(a, b, c, d, e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 void func_00632370(u32 a, u32 b, u32 c, f32 x, f32 y) { orig_00632370(a, b, c, 0, 0, 0, 0, 0, x, y, 0, 0, 0, 0, 0, 0); }
@@ -55,13 +55,13 @@ int main(int ac, char **av) {
         || mmap(PT(0x827000), 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED
         || mmap(PT(0x872000), 0x1000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
     M32(0x872F68) = H + 0x4000; M32(H + 0x4004) = M32(H + 0x400C) = 1;
-    memcpy(PT(0x827950), "\2\0\1\2\0", 5);   /* the edges' corners */
+    memcpy(PT(0x827950), "\2\0\1\2\0", 5); memcpy(PT(0x827940), "\377\377\2\377\1\377\370\377\0\377\371\377\372\377\377\377", 16);   /* the edges' corners */
     fesetround(FE_TOWARDZERO);
     const u32 A = H + 0x1000, B = A + 0x20, SA = A + 0x40, SB = A + 0x100, MA = A + 0x200, MB = A + 0x240, IN = A + 0x280, C = A + 0x2C0, V = A + 0x300, O = A + 0x400, K = A + 0x500;
-    const long N = ac > 1 ? atol(av[1]) : 400000; long bad = 0, hit[4] = {}, got[3] = {}, again = 0;
+    const long N = ac > 1 ? atol(av[1]) : 400000; long bad = 0, hit[5] = {}, got[3] = {}, again = 0;
     static u32 q[0x200], r[2][0x200]; static u32 l0[64]; u32 n0 = 0;
     for (long i = 0; i < N; i++) {
-        const int f = i % 4; memset(PT(A), 0, 0x600);
+        const int f = i % 5; memset(PT(A), 0, 0x600);
         grid = rnd() % 3 == 0 ? (rnd() & 1 ? 0.25f : 1.0f) : 0; size = rnd() % 16 ? 1.0f : 1e-4f;
         rot(MA); rot(MB); M32(A) = SA; M32(A + 8) = MA; M32(B) = SB; M32(B + 8) = MB;
         for (int p = 0; p < 3; p++) for (int k = 0; k < 3; k++) { if (p < 2) FA(SA + 0x20 + 16 * p + 4 * k) = co(0.6f); FA(SB + 0x20 + 16 * p + 4 * k) = co(1); }
@@ -69,6 +69,7 @@ int main(int ac, char **av) {
         FA(SA + 0x10) = rnd() % 4 ? (rnd() % 100) * 4e-3f * size : 0; FA(SB + 0x10) = rnd() % 2 ? 0.02f * size : 0; FA(IN + 4) = (rnd() % 4) * 0.05f * size;
         M32(C) = V; M32(V + 0xC) = 0x200;
         const u32 two = rnd() & 1; const f32 ra = FA(SA + 0x10), rb = FA(SB + 0x10), tol = FA(IN + 4);
+        if (f == 4) { FA(MA + 60) = rnd() % 4 ? (f32)(rnd() & 1) : rf(2); if (rnd() % 8) FA(IN + 4) = (rnd() % 1000) * 1e-3f; if (rnd() % 64 == 0) memcpy(PT(SB + 0x30), PT(SB + 0x20), 12); }
         if (f == 1) preps(SB + 0x20, K);
         for (int k = 0; k < 24; k++) M32(O + 4 * k) = 0x7FFF0000 + k;
         if (f == 0) {   /* the same pair again, as it was or with one thing changed: 0x566950 keeps its answers */
@@ -90,17 +91,18 @@ int main(int ac, char **av) {
             case 0: if (s) func_00566950(A, B, IN, C); else orig_00566950(A, B, IN, C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); break;
             case 1: if (s) func_006331D0(SA + 0x20, SB + 0x20, K, two, O, ra, rb, tol); else orig_006331D0(SA + 0x20, SB + 0x20, K, two, O, 0, 0, 0, ra, rb, tol, 0, 0, 0, 0, 0); break;
             case 2: v[s] = s ? func_00632E60(SA + 0x20, SB + 0x20, O, ra, rb, tol) : orig_00632E60(SA + 0x20, SB + 0x20, O, 0, 0, 0, 0, 0, ra, rb, tol, 0, 0, 0, 0, 0); break;
+            case 4: if (s) func_0056FDA0(A, B, IN, C); else orig_0056FDA0(A, B, IN, C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); break;
             default: if (s) func_00564CC0(7, A, B, IN, C); else orig_00564CC0(7, A, B, IN, C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); break;
             }
             memcpy(r[s], PT(A), 0x600); if (!s) memcpy(l0, lg, sizeof lg), n0 = nl;
         }
-        hit[f] += f == 0 || f == 3 ? nl != 0 : f == 2 ? !v[0] : M32(O + 28) != 0x7F7FFFEE || M32(O + 60) != 0x7F7FFFEE;
+        hit[f] += f == 0 || f >= 3 ? nl != 0 : f == 2 ? !v[0] : M32(O + 28) != 0x7F7FFFEE || M32(O + 60) != 0x7F7FFFEE;
         if (f == 1) { got[0] += M32(O + 60) != 0x7F7FFFEE; got[1] += M32(O + 28) != 0x7F7FFFEE && M32(O + 60) != 0x7F7FFFEE; got[2] += M32(O + 60) >> 31; }
         int at = -1; if (v[0] != v[1] || n0 != nl || memcmp(l0, lg, 4 * nl)) at = 0x1000;
         for (int k = 0; k < 0x180 && at < 0; k++) if (r[0][k] != r[1][k]) at = k;
         if (at >= 0 && bad++ < 8) printf("DIFFERS case %ld function %d two %u grid %g at %#x: %08x %08x, calls %u %u\n", i, f, two, grid, 4 * at, at < 0x180 ? r[0][at] : l0[1], at < 0x180 ? r[1][at] : lg[1], n0, nl);
     }
-    printf("test_capsule: %ld cases, contacts %ld / %ld / %ld / %ld (triangle: second %ld, both %ld, inside %ld), %ld differ\n", N, hit[0], hit[1], hit[2], hit[3], got[0], got[1], got[2], bad);
+    printf("test_capsule: %ld cases, contacts %ld / %ld / %ld / %ld / sphere %ld (triangle: second %ld, both %ld, inside %ld), %ld differ\n", N, hit[0], hit[1], hit[2], hit[3], hit[4], got[0], got[1], got[2], bad);
     printf("test_capsule: %ld pairs again\n", again);
     return bad != 0;
 }
