@@ -187,6 +187,7 @@ pack. Residency, identity, disc and RAM follow from that.
     A set sent to another address (190 of 322 packets of a picture of 0x4E) moves without that when a later packet lies over its texture (`pd_off`, 2026-12-27), also if its CLUT is still
     live: no TEX0 names a CLUT without its texture. Not if a single transfer found that CLUT in place and left it (`rs_mix`, 2026-12-28): another packet of the asset, its texture elsewhere, is drawn with it. A full list first loses what later packets cover (`pd_pack`). Replayed over a RAM image of 0x4E: 23 -> 5 looks, 235 -> 126 wakes a picture.
     Host tests: `tests/pvr/pd_move.c` (the list against the plain rule), `upl_view.c`.
+    A set whose first upload is not a CLUT moves the same way when later packets lie over both uploads (2026-12-28).
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses
     its key, a baked view is noted only if its CLUT is a member of the same set, banded levels never, and with any DT binding the note is not asked. Else `tv_find`: the look-ups below.
