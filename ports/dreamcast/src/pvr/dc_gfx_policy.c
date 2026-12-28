@@ -158,11 +158,11 @@ static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time o
  * dropping by the frame's own flag (b151..b57) dropped every drawn picture and presented the skipped frames' clears (a
  * flat clear colour, frozen). A window without displayer calls that has GS work carries the pending frame's packets
  * once (fs_pend cleared); an empty one (the second DISPFB write) changes nothing.
- * Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean update time (drawn + (N-1) skipped) / N is <=
- * FS_AUTO_TARGET_US, from running means of the window times by the content they carry (one window per cycle runs the
+ * Auto: every picture while a drawn update stays within FS_AUTO_TARGET_US, else every second one, if a skipped update is at least a quarter
+ * shorter than a drawn one. Never fewer: up to one in 8 (until 28 Dec 2026) meant 4-5 pictures a second where skipped updates alone were
+ * near the target (the tutorials), for a few ms of game speed. From running means of the window times by the content they carry (one window per cycle runs the
  * drawn frame's GS work: fs_td; the others fs_ts), less the time in the game's vblank wait. */
-#define FS_AUTO_MAX 8               /* b189: 6 -> 8 */
-#define FS_AUTO_TARGET_US 33000u    /* b189: aim the game update rate at 30 Hz (was 70 ms): skip rendering more often */
+#define FS_AUTO_TARGET_US 33000u    /* 30 updates a second */
 int dc_fskip_mode = -1;
 /* Every build runs the release default (Auto). The perf metric (ms per game update with frame skip off: tools/prof,
  * tests/stage/bench.py) is an explicit setting of the run, not of the build: the bench pad pokes dc_fskip_mode = 0
@@ -190,13 +190,12 @@ static uint32_t fs_mean(uint32_t mean, int k, uint32_t w) {
     return n < 5 ? w : (mean * 7 + w) / 8;
 }
 static uint32_t fs_auto_n(void) {
-    uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;
-    for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
-    return FS_AUTO_MAX;
+    const uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;   /* (fs_ts stays known once an update was skipped) */
+    return td > FS_AUTO_TARGET_US && ts <= td - td / 4 ? 2 : 1;
 }
 /* The game's own vblank wait (once an update, before the flip): until 60 / hz fields have passed since the last update, two in play
  * (hz 30), one on the title and in menus. Not work: with it in the means an update held to two fields (33.4 ms) missed the 33.0 ms
- * target however short it was, and so did every skipped one: Auto drew one picture in FS_AUTO_MAX where all of them fit. */
+ * target however short it was, and so did every skipped one: Auto skipped where all of them fit. */
 extern void __real_func_00500E10(uint32_t self);
 void __wrap_func_00500E10(uint32_t self) {
     const uint64_t t = dc_perf_clock();
