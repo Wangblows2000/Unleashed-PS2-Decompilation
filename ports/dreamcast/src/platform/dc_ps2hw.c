@@ -238,7 +238,7 @@ static __attribute__((noinline)) const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
-/* the same for dma_chain1's per-tag path: the scratchpad case out of the way */
+/* the same for dma_chain1's rows: the scratchpad case out of the way */
 static inline __attribute__((always_inline)) const void *dma_ptr_v(uint32_t addr) {
     if (__builtin_expect((int32_t)addr < 0, 0)) return dma_ptr(addr);
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
@@ -431,154 +431,130 @@ static __attribute__((noinline)) void tex_list(const uint32_t *pic, uint32_t n) 
         if (!guard) st.bad++;
     }
 }
-/* The game's VIF1 chains (TTE), in the normal state (no DIRECT owed, no payload pending, VU1 set up). Four forms are nearly all of its tags
- * (Dragon Road, an update: 750 + 410 + 270 + 120 of 1,556), taken here as vif1_tag + dma_data + vif1_data take them, in few cache lines of code:
- *  - ref / refs / cnt, two count-only codes: the packet to VU1;
- *  - ref / refs / cnt, count-only + DIRECT / DIRECTHL n >= QWC > 0: the packet to the GIF in place, n - QWC DIRECT qwords still owed;
- *  - call without data, two count-only codes: a texture's upload, taken whole; a model's list of them in one tag (GP_TEX_CODE);
- *  - ref, count-only + UNPACK V4-32 of its data: a material.
- * Everything else, a tag with its IRQ bit set too, goes through tag1_slow. Same consumer calls, state and HW counters as the generic walk
- * (tests/dma/vifbench: hash + HW lines; tests/vu1/sd.mk walkeq). The DIRECT tags' counters (report only) are a histogram by (ID, first code,
- * DIRECT / DIRECTHL) and a qword sum, added to st at the end of the chain. */
-#ifndef DC_NOSTATS
-static uint32_t fh[128];   /* fast-tag histogram: fh_key(); fhk[0..nfk): the keys counted since the last fold */
-static uint8_t fhk[128];
-static uint32_t nfk;
-/* count-only code (0x00 0x06 0x07 0x10 0x11 0x13) -> 0 6 7 8 9 11; DIRECTHL -> +16; ID 1 / 3 / 4 -> +32 / +96 / +0 */
-static inline uint32_t fh_key(uint32_t id, uint32_t m0, uint32_t c1) {
-    return (m0 & 7) | ((m0 >> 1) & 8) | ((c1 >> 20) & 16) | ((id & 3) << 5);
-}
-static __attribute__((noinline)) void fh_fold(uint32_t qf) {
-    static const uint8_t m0of[16] = { 0x00, 0, 0, 0, 0, 0, 0x06, 0x07, 0x10, 0x11, 0, 0x13, 0, 0, 0, 0 };
-    uint32_t nf = 0;
-    for (uint32_t i = 0; i < nfk; i++) {
-        const uint32_t k = fhk[i], c = fh[k];
-        fh[k] = 0; nf += c;
-        st.tag_id[(k >> 5) == 0 ? 4 : (k >> 5)] += c; st.vif[m0of[k & 15]] += c; st.vif[0x50 | ((k >> 4) & 1)] += c;
-    }
-    nfk = 0;
-    st.tags += nf; st.bytes[1] += qf * 16; st.direct_qw += qf;
-}
-#endif
-/* The line of the packet the next tag names, asked for while this tag's packet runs (packets are read in the order they were
- * written, one or two lines each: every one was a miss). For tags that tadr + 16 follows for certain: nothing is read that
- * would not be (scratchpad tags wrap at its end: left out). An address that is no RAM (cnt / ret tags, scratchpad) makes a pref without effect or a wrong line, no more. */
-#define DMA_AHEAD(tag) do { if ((int32_t)tadr >= 0) __builtin_prefetch((const void *)(uintptr_t)((tag)[5] & 0x0FFFFFF0u)); } while (0)
-/* The state all this is for changes only where a consumer leaves something owed (DIRECT data, a payload cut by its packet): asked there and at the start, not for every tag. */
+/* The game's VIF1 chains (TTE), in the normal state (no DIRECT owed, no payload pending, VU1 set up).  Nearly all of its tags are of these forms, taken as vif1_tag + dma_data +
+ * vif1_data take them:
+ *  - ref / refs / cnt, count-only + DIRECT / DIRECTHL n = QWC > 0: the packet to the GIF in place;
+ *  - ref: a register record (GS_REC_CODE), constants (GP_CONST_CODE), a material (UNPACK V4-32 of its data);
+ *  - ref / refs / cnt, two count-only codes or a program start (GP_CALL_CODE): the packet to VU1, mostly a mesh;
+ *  - call without data: a texture's upload, taken whole; cnt: a model's list of them (GP_TEX_CODE).
+ * They are read by rows: row_read looks at up to ROW tags in one go, row_run draws them.  Tag by tag, every consumer (a mesh, a state) threw the reader's code out of the
+ * instruction cache: 40 % of 1.1-2.2 ms an update in the bosses (cache model, c23ks).  Nothing changes a chain while it runs, so reading ahead sees the same tags.
+ * Everything else, a tag with its IRQ bit set too, ends a row and goes through tag1_slow.  Same consumer calls, state and HW counters as the generic walk (tests/vu1/sd.mk walkeq). */
+#define ROW 12
+enum { R_GIF, R_REC, R_CONST, R_VU, R_MAT, R_UPL, R_TEX };
+typedef struct { const uint32_t *tag; uint32_t w; } row_t;                            /* w: the data's address | R_x */
 #pragma GCC push_options
 #pragma GCC optimize("Os")
-static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
-    vif_state_t *const s = &vifs[1];
-    dma_cs_t cs = { { 0, 0 }, (chcr >> 4) & 3, 0 };
-    uint32_t tadr = R10(0x10009030u), guard = 65536, t0;
-    const uint32_t *tag;
-#ifndef DC_NOSTATS
-    uint32_t qf = 0;
-#endif
-    if (__builtin_expect(!vu1_ready, 0)) { dc_vu1_init(); vu1_ready = 1; }
-#define NEXT() do { if (__builtin_expect(!--guard, 0)) goto bad; goto next; } while (0)
-owed:
-    if (__builtin_expect(s->direct | s->need, 0)) { tag = (const uint32_t *)dma_ptr_v(tadr); t0 = tag[0]; goto other; }
-next:
-    tag = (const uint32_t *)dma_ptr_v(tadr); t0 = tag[0];
-    {
-        const uint32_t qwc = t0 & 0xFFFF, id = t0 >> 28, c1 = tag[3], m1 = c1 >> 24, m0 = tag[2] >> 24;   /* IRQ bits included: with one, other */
-        __builtin_prefetch(tag + 8);                                                  /* the tags lie in rows: the next line while this one's packet runs */
-        if (__builtin_expect(m0 != 0, 0) && !vif1_count_only(m0)) goto other;
-        /* the packet and the next tag: ref / refs at ADDR, cnt behind the tag; a texture's upload is a call. next, ret, the
-         * calls of other chains, end, refe, the IRQ bit: tag1_slow (two tags an update) */
-        uint32_t pa = tag[1], to = tadr + 16;
-        if (__builtin_expect(id - 3 > 1, 0)) {
-            if (id == 1) { pa = to; to += qwc * 16; }
-            else {
-                if (id != 5 || qwc || !vif1_count_only(m1) || cs.asp >= 2) goto other;
-                DMA_AHEAD(tag);
-                if ((int32_t)pa < 0 || !gs_pvr_upl_run(&tag[1], 1)) goto other;                    /* taken whole (gs_pvr_run.h)? */
-                DC_STAT(st.vif[m0]++; st.vif[m1]++; up_count(&tag[1], 1));
-                tadr = to;
-                NEXT();
-            }
-        } else DMA_AHEAD(tag);
-        const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
-        if (__builtin_expect(m1 >> 1 == 0x50 >> 1, 1)) {              /* a packet to the GIF in place */
-            const uint32_t n = ((c1 - 1) & 0xFFFF) + 1;                               /* DIRECT 0 = 65536 */
-            if (__builtin_expect(qwc - 1 >= n, 0)) goto other;
-            DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
-            tadr = to;
-            dc_gs_gif_stream((const uint64_t *)w, qwc);
-            if (__builtin_expect(n != qwc, 0)) { s->direct = n - qwc; if (!--guard) goto bad; goto owed; }
-            NEXT();
+/* the simple tags from *at on, at most ROW; *at: behind them */
+static __attribute__((noinline)) uint32_t row_read(uint32_t *const at, row_t *e) {
+    uint32_t tadr = *at, n = 0;
+    do {
+        const uint32_t *const tag = (const uint32_t *)dma_ptr_v(tadr);
+        __builtin_prefetch(tag + 8);                                                  /* the tags lie in rows */
+        const uint32_t t0 = tag[0], qwc = t0 & 0xFFFF, id = t0 >> 28, c1 = tag[3], m1 = c1 >> 24, m0 = tag[2] >> 24;   /* IRQ bits included: with one, no simple tag */
+        uint32_t pa = tag[1], to = tadr + 16, op;
+        if (__builtin_expect(m0 != 0, 0) && !vif1_count_only(m0)) break;
+        if (__builtin_expect(id - 3 > 1, 0)) {                                        /* ref / refs: the packet at ADDR */
+            if (id == 1) { pa = to; to += qwc * 16; }                                 /* cnt: behind the tag */
+            else if (id == 5 && !qwc && vif1_count_only(m1) && (int32_t)pa >= 0) { op = R_UPL; goto put; }
+            else break;                                                               /* next, ret, end, refe */
         }
-        /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
-        if ((c1 >> 16) == (0x6C00u | qwc)) {
-            if (id != 3 || qwc - 1 >= 255) goto other;
-            DC_STAT(dc_vu1_ref_check(tag[2], c1, w, qwc));
-            if (!dc_vu1_tag_unpack(c1, w, qwc)) goto other;
-            DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
-            tadr = to;
-            NEXT();
-        }
-        if (m1 == GP_CONST_CODE) {                                    /* constants (dc_gspacket.c): always ref */
-            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.bytes[1] += qwc * 16);
-            tadr = to;
-            vu_const(c1, w);
-            NEXT();
-        }
-        if (m1 - GS_REC_CODE < 3) {                                   /* a register record (dc_gspacket.c): always ref, QWC no length */
-            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
-            tadr = to;
-            gs_rec(t0, tag[1], c1);
-            NEXT();
-        }
-        if (m1 != 0) {
-            if (m1 == GP_CALL_CODE) vu_call(c1);                      /* a program start, mostly in its mesh's tag, or a mask */
-            else if (m1 == GP_TEX_CODE) {
-                if (id != 1) goto other;
-                DC_STAT(st.vif[m0]++);
-                tex_list(w, c1 & 0xFFFF);
-                tadr = to;
-                if (!--guard) goto bad;
-                goto owed;
-            }
-            else if (!vif1_count_only(m1)) goto other;
-        }
-        /* both codes count-only: the packet to vif1_data, which in this state is vif1_packet (no DIRECT owed) */
-        DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++; st.bytes[1] += qwc * 16);
+        if (m1 >> 1 == 0x50 >> 1) {
+            if (__builtin_expect(!qwc || ((c1 ^ qwc) & 0xFFFF), 0)) break;
+            op = R_GIF;
+        } else if (vif1_count_only(m1) || m1 == GP_CALL_CODE) op = R_VU;
+        else if (m1 == GP_TEX_CODE) { if (id != 1) break; op = R_TEX; }
+        else if (id != 3) break;
+        else if (m1 - GS_REC_CODE < 3) op = R_REC;
+        else if (m1 == GP_CONST_CODE) op = R_CONST;
+        else if ((c1 >> 16) == (0x6C00u | qwc) && qwc - 1 < 255) op = R_MAT;
+        else break;
+put:
+        e->tag = tag; e->w = (uint32_t)(uintptr_t)dma_ptr_v(pa) | op; e++;            /* (dma_ptr: 16-byte aligned) */
         tadr = to;
-        if (__builtin_expect(!qwc, 0)) NEXT();
-        if (dc_nnmesh_is(w, qwc * 4)) {                               /* a native mesh packet: all of it, as vif1_packet does in this state */
-            dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
-            NEXT();
-        }
-        if (qwc < 32 || w[0] == DC_QUADS) {                           /* a constant, an init call, a mask: most packets */
-            const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
-            if (k) {
-                DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
-                        else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
-                        else if (k == DC_PKT_QUADS) { const uint32_t q = w[1]; st.vif[1] += 2 * q; st.vif[0] += 8 * q; st.vif[0x60] += 2 * q; st.vif[3] += q; st.vif[2] += q; st.vif[0x14] += q; st.vif[0x17] += q; st.vif_bytes_unpack += 18 * 16 * q; }
-                        else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
-                        else { st.vif[0x20]++; st.vif[0] += 2; });
-                NEXT();
+    } while (++n < ROW);
+    *at = tadr;
+    return n;
+}
+/* the row's tags to their consumers.  How many are done: fewer than n where one is not taken here, or the one before it has left something owed */
+static __attribute__((noinline)) uint32_t row_run(const row_t *e, const uint32_t n) {
+    vif_state_t *const s = &vifs[1];
+    const row_t *const e0 = e, *const end = e + n;
+    do {
+        const uint32_t *const tag = e->tag, *const w = (const uint32_t *)(uintptr_t)(e->w & ~15u);
+        const uint32_t op = e->w & 15, t0 = tag[0], qwc = t0 & 0xFFFF, c1 = tag[3];
+        if (e + 1 != end) __builtin_prefetch((const void *)(uintptr_t)(e[1].w & ~15u));      /* the next one's data, while this one runs */
+        DC_STAT(if (op != R_UPL && op != R_MAT) { st.tags++; st.tag_id[t0 >> 28]++; st.vif[tag[2] >> 24]++; });
+        if (op == R_GIF) {
+            DC_STAT(st.vif[c1 >> 24]++; st.bytes[1] += qwc * 16; st.direct_qw += qwc);
+            dc_gs_gif_stream((const uint64_t *)w, qwc);
+        } else if (op == R_REC) {                                                     /* QWC is no length */
+            DC_STAT(st.vif[c1 >> 24]++);
+            gs_rec(t0, tag[1], c1);
+        } else if (op == R_CONST) {
+            DC_STAT(st.bytes[1] += qwc * 16);
+            vu_const(c1, w);
+        } else if (op == R_VU) {
+            if (c1 >> 24 == GP_CALL_CODE) vu_call(c1);                                /* a program start, mostly in its mesh's tag, or a mask */
+            DC_STAT(st.vif[c1 >> 24]++; st.bytes[1] += qwc * 16);
+            if (!qwc) continue;
+            if (dc_nnmesh_is(w, qwc * 4)) {                                           /* a native mesh packet: all of it, as vif1_packet does in this state */
+                dc_nnmesh_run(w, qwc * 4, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+                continue;
             }
+            if (qwc < 32 || w[0] == DC_QUADS) {                                       /* a constant, an init call, a mask: most packets */
+                const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
+                if (k) {
+                    DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
+                            else if (k == DC_PKT_QUAD) { st.vif[1] += 2; st.vif[0] += 8; st.vif[0x60] += 2; st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0x17]++; st.vif_bytes_unpack += 18 * 16; }
+                            else if (k == DC_PKT_QUADS) { const uint32_t q = w[1]; st.vif[1] += 2 * q; st.vif[0] += 8 * q; st.vif[0x60] += 2 * q; st.vif[3] += q; st.vif[2] += q; st.vif[0x14] += q; st.vif[0x17] += q; st.vif_bytes_unpack += 18 * 16 * q; }
+                            else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
+                            else { st.vif[0x20]++; st.vif[0] += 2; });
+                    continue;
+                }
+            }
+            const uint32_t pn = dc_vu1_prog(w, qwc);
+            if (pn) { DC_STAT(st.vif[0] += 3; st.vif[0x4A] += 1 + (pn > 256); st.mpg_bytes += pn * 8); continue; }
+            vif_stream(1, w, qwc * 4, 0);
+            if (s->direct | s->need) { e++; break; }
+        } else if (op == R_MAT) {
+            DC_STAT(dc_vu1_ref_check(tag[2], c1, w, qwc));
+            if (!dc_vu1_tag_unpack(c1, w, qwc)) break;
+            DC_STAT(st.tags++; st.tag_id[3]++; st.vif[tag[2] >> 24]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
+        } else if (op == R_UPL) {
+            if (!gs_pvr_upl_run(&tag[1], 1)) break;                                   /* taken whole (gs_pvr_run.h)? */
+            DC_STAT(st.vif[tag[2] >> 24]++; st.vif[c1 >> 24]++; up_count(&tag[1], 1));
+        } else {
+            tex_list(w, c1 & 0xFFFF);
+            if (s->direct | s->need) { e++; break; }
         }
-        const uint32_t pn = dc_vu1_prog(w, qwc);
-        if (pn) {
-            DC_STAT(st.vif[0] += 3; st.vif[0x4A] += 1 + (pn > 256); st.mpg_bytes += pn * 8);
-            NEXT();
+    } while (++e != end);
+    return (uint32_t)(e - e0);
+}
+static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
+    const vif_state_t *const s = &vifs[1];
+    dma_cs_t cs = { { 0, 0 }, (chcr >> 4) & 3, 0 };
+    uint32_t tadr = R10(0x10009030u);
+    int32_t left = 65536;
+    row_t e[ROW];
+    if (__builtin_expect(!vu1_ready, 0)) { dc_vu1_init(); vu1_ready = 1; }
+    do {
+        const uint32_t from = tadr;
+        uint32_t n = 0, k = 0;
+        if (__builtin_expect(!(s->direct | s->need), 1) && cs.asp < 2 && (n = row_read(&tadr, e)) != 0) {
+            k = row_run(e, n);
+            if (k < n) tadr = from + ((uint32_t)(uintptr_t)e[k].tag - (uint32_t)(uintptr_t)dma_ptr_v(from));
         }
-        vif_stream(1, w, qwc * 4, 0);
-        if (!--guard) goto bad;
-        goto owed;
-    }
-other:
-    DC_STAT(st.tags++; st.tag_id[(t0 >> 28) & 7]++);
-    tadr = tag1_slow(tag, tadr, &cs);
-    if (!cs.done && !((t0 >> 31) && (chcr & 0x80))) {                                 /* TIE: stop on tag IRQ */
-        if (--guard) goto owed;
-bad:    st.bad++;
-    }
-#undef NEXT
-    DC_STAT(fh_fold(qf));
+        if (k == ROW || (s->direct | s->need && k)) { left -= k; continue; }
+        const uint32_t *const tag = (const uint32_t *)dma_ptr_v(tadr);                /* the one that ended the row */
+        const uint32_t t0 = tag[0];
+        DC_STAT(st.tags++; st.tag_id[(t0 >> 28) & 7]++);
+        tadr = tag1_slow(tag, tadr, &cs);
+        if (cs.done || ((t0 >> 31) && (chcr & 0x80))) goto end;                       /* TIE: stop on tag IRQ */
+        left -= k + 1;
+    } while (__builtin_expect(left > 0, 1));
+    st.bad++;                                                                         /* a chain without an end */
+end:
     R10(0x10009030u) = tadr;
 }
 #pragma GCC pop_options
