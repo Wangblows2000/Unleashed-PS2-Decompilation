@@ -11189,6 +11189,20 @@ _func_002B0400
 _func_002B0610
 _func_0023FAD0
 _func_006C1398
+_func_004169C0
+_func_00416A40
+_func_00415D30
+_func_00415E00
+_func_00416220
+_func_00258200
+_func_0059DFD0
+_func_00402050
+_func_0024C2C0
+_func_00485D00
+_func_003D8380
+_func_004852A0
+_func_002C2570
+_func_00406070
 #tier warm
 _func_005D7A40
 _func_001F9500
@@ -13988,16 +14002,11 @@ _func_005830E0
 _func_003BB6D0
 _GimDroppedRing_vfunc02
 _func_001FA020
-_func_0059DFD0
 _func_004179C0
 _func_0039CC50
 _func_0049C400
 _func_004F5A00
 _func_0032BE20
-_func_004169C0
-_func_00416A40
-_func_00415E00
-_func_00415D30
 _func_0041FA10
 _func_0041B980
 _func_0041B970
@@ -14015,17 +14024,13 @@ _func_001F5F40
 _func_001EA3B0
 _func_00185700
 _func_001EB110
-_func_0024C2C0
 _func_004F58D0
 _func_00445780
 _func_003D8530
 _func_001DA840
 _func_003D8520
-_func_003D8380
 _func_00485210
-_func_004852A0
 _func_00485930
-_func_00485D00
 _func_004860D0
 _func_004858E0
 _TChipTalk_PlayKeyTalkScene
@@ -14037,7 +14042,6 @@ _CSonicPostureQuickStepPath_MakeSharedPtr
 _func_00691C30
 _func_00691B70
 _func_00691CE0
-_func_00416220
 _func_002157D0
 _func_00201DB0
 _func_001E8150
@@ -14061,7 +14065,6 @@ _func_00186E10
 _CSonicContext_CStateQuickStep_vfunc04
 _func_001B8940
 _boost_detail_sp_counted_impl_p_Message_MsgSetRestartPoint_vfunc01
-_func_00258200
 _func_0056B320
 _func_0032C2F0
 _func_0032C620
@@ -14302,7 +14305,6 @@ _func_00191D90
 _func_0020ACF0
 _func_001EBA70
 _func_000F1290
-_func_002C2570
 _func_000DFFB0
 _func_004DB4A0
 _func_004DB0D0
@@ -18123,7 +18125,6 @@ _func_00473330
 _func_0035CAE0
 _func_0035C740
 _func_00402100
-_func_00402050
 _func_00466000
 _func_0045E2D0
 _func_00279610
@@ -18270,7 +18271,6 @@ _func_004C3B20
 _func_004C3A30
 _func_00185D60
 _func_00380E10
-_func_00406070
 _func_004DF570
 _func_004DF2D0
 _func_004DF420
