@@ -2121,6 +2121,32 @@ static inline __attribute__((always_inline)) void gf_cb_merge(float *mn, float *
     for (uint32_t k = 0; k < 4; k++) mn[k] = gf_cb_min(mn[k], p[k]);
     for (uint32_t k = 0; k < 4; k++) mx[k] = gf_cb_max(mx[k], p[k]);
 }
+/* a body without child AABBs: its shape's AABB (ab: min, max) quantised, and the swept bounds as offsets, in one walk over the axes */
+static __attribute__((noinline)) uint32_t gf_cb_one(const uint32_t E, const uint32_t s5, const float *const ab, const float tol) {
+    const float *const c = (const float *)(uintptr_t)(E + 0x120), *const in = (const float *)(uintptr_t)(s5 + 0x20);
+    const float *const hl = (const float *)(uintptr_t)CB_HI, *const ll = (const float *)(uintptr_t)CB_LO;
+    int32_t *const o = (int32_t *)(uintptr_t)(E + 0x30);
+    const float r = *(const float *)(uintptr_t)(E + 0x180), R = r + tol, d = r * *(const float *)(uintptr_t)(E + 0x17C);
+    uint32_t dn[3], dx[3], t = 0, s = 0;
+    for (uint32_t k = 0; k < 3; k++) {
+        const float mn = ab[k], mx = ab[4 + k], cc = c[4 + k], mv = c[k] - cc;
+        const float lo = gf_cb_min(gf_cb_max(mn - d, cc - R), mn) + (0.0f < mv ? 0.0f : mv);
+        const float hi = gf_cb_max(gf_cb_min(mx + d, cc + R), mx) + (0.0f <= mv ? mv : 0.0f);
+        const float sc = in[8 + k], h = hl[k], l = ll[k], a = in[k], b = in[4 + k];
+        const int32_t qn = gf_cb_q(mn, a, sc, h, l), qx = gf_cb_q(mx, b, sc, h, l);
+        dn[k] = (uint32_t)qn - (uint32_t)gf_cb_q(lo, a, sc, h, l);
+        dx[k] = (uint32_t)gf_cb_q(hi, b, sc, h, l) - (uint32_t)qx;
+        t |= dn[k] | dx[k];
+        o[k] = qn; o[4 + k] = qx;
+    }
+    while (!((int32_t)t < 0x800)) { t >>= 4; s += 4; }
+    while (!((int32_t)t < 0x100)) { t >>= 1; s += 1; }
+    /* the fourth word: the offsets and the shift; of the max one the last byte is the fourth lane's */
+    o[3] = (int32_t)((uint32_t)(uint8_t)((int32_t)dn[0] >> s) | (uint32_t)(uint8_t)((int32_t)dn[1] >> s) << 8 | (uint32_t)(uint8_t)((int32_t)dn[2] >> s) << 16 | s << 24);
+    o[7] = (int32_t)((uint32_t)(uint8_t)((int32_t)dx[0] >> s) | (uint32_t)(uint8_t)((int32_t)dx[1] >> s) << 8 | (uint32_t)(uint8_t)((int32_t)dx[2] >> s) << 16 |
+                     ((uint32_t)gf_cb_q(ab[7], in[7], in[11], hl[3], ll[3]) & 0xFF000000u));
+    return (uint32_t)((int32_t)dx[1] >> s);
+}
 /* frame: AABB out +0x000 (0x20), child shape buffer +0x030 (0x200), 0x5A9530 block +0x230 (0x1A0) */
 #define CB_FRAME 0x3D0
 #ifndef __sh__
@@ -2142,31 +2168,8 @@ uint32_t __wrap_func_005CABB0(GF_ARGS) {
         const uint32_t E = S32(a1 + 4u * (uint32_t)i), C = E + 0x10, shape = S32(E + 0x10);
         const uint32_t n = S16(E + 0x50);
         if (n == 0) {   /* 0x5CC8F8 */
-            v0 = gf_rm(S32(S32(shape) + 0x24))(shape, E + 0xE0, ab, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
-            const float mn[4] = { NF(ab), NF(ab + 4), NF(ab + 8), NF(ab + 0xC) };
-            const float mx[4] = { NF(ab + 0x10), NF(ab + 0x14), NF(ab + 0x18), NF(ab + 0x1C) };
-            const float r = NF(E + 0x180), R = r + tol, d = r * NF(E + 0x17C);
-            float lo[3], hi[3];
-            for (uint32_t k = 0; k < 3; k++) { lo[k] = mn[k] - d; hi[k] = mx[k] + d; }
-            const float cx = NF(E + 0x130), cy = NF(E + 0x134), cz = NF(E + 0x138);
-            const float cmn[3] = { cx - R, cy - R, cz - R }, cmx[3] = { cx + R, cy + R, cz + R };
-            for (uint32_t k = 0; k < 3; k++) lo[k] = gf_cb_max(lo[k], cmn[k]);
-            for (uint32_t k = 0; k < 3; k++) lo[k] = gf_cb_min(lo[k], mn[k]);
-            for (uint32_t k = 0; k < 3; k++) hi[k] = gf_cb_min(hi[k], cmx[k]);
-            for (uint32_t k = 0; k < 3; k++) hi[k] = gf_cb_max(hi[k], mx[k]);
-            const uint32_t M = E + 0xE0;
-            const float mv[3] = { NF(M + 0x40) - cx, NF(M + 0x44) - cy, NF(M + 0x48) - cz };
-            float slo[3], shi[3];
-            for (uint32_t k = 0; k < 3; k++) {
-                const float ng = (0.0f < mv[k]) ? 0.0f : mv[k], ps = (0.0f <= mv[k]) ? mv[k] : 0.0f;
-                slo[k] = lo[k] + ng;
-                shi[k] = hi[k] + ps;
-            }
-            gf_cb_q4(C + 0x20, mn, s5, 0x20);
-            gf_cb_q4(C + 0x30, mx, s5, 0x30);
-            int32_t d2, d4;
-            gf_cb_exp(C + 0x20, slo, shi, s5, &d2, &d4);
-            ra2 = (uint32_t)d4;
+            v0 = ((uint32_t (*)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, float))gf_rm(S32(S32(shape) + 0x24)))(shape, E + 0xE0, ab, a3, t0, tol);
+            ra2 = gf_cb_one(E, s5, (const float *)(uintptr_t)ab, tol);
             continue;
         }
         const uint32_t ch0 = S32(C + 0x44);
