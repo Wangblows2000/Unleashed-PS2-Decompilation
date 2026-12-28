@@ -703,6 +703,8 @@ test-host: th-padclear
 # the hash map of the body collision (src/platform/dc_island.c) finds what the original's finds
 th-ddmap: ; sh tests/asm_c/test_ddmap.sh
 test-host: th-ddmap
+th-hudname: ; sh tests/asm_c/test_hudname.sh
+test-host: th-hudname
 # parameter lookups of the player states (src/game/asm_c/param*) == the translated originals
 th-param: ; sh tests/asm_c/test_param.sh
 test-host: th-param
