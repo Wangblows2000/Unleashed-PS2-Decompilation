@@ -4154,7 +4154,7 @@ void gs_pvr_vu_two_end(dc_vu1_out_t *const o, dc_vu1_ta_t *const k, const int fa
     if (!o->n) ta_commit(l, (uint32_t)(o->d - ta_wp[l]) >> 3);
     else if (c < o->n) {                              /* the run ended early: the second header and its entries move up */
         const uint32_t up = o->n - c, t = ta_cnt[l] + ((uint32_t)(k->d - ta_wp[l]) >> 3);
-        for (uint32_t i = e; i + up < t; i++) memcpy(ta_entry(l, i), ta_entry(l, i + up), 32);
+        ta_up(l, e, up, t);
         ta_cut(l, t - up);
         k->d = ta_wp[l]; k->dend = ta_we[l];
         VU_FGEN(vb_gate);
