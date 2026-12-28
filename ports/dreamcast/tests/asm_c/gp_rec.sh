@@ -7,7 +7,7 @@ cd "$(dirname "$0")/../.."
 mkdir -p build; T=$(mktemp -d build/gp_rec.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 { sed -n '/^#include/p;/^#define S32/p;/^#define S16/p;/^typedef.*gf_u\(16\|32\)a;/p' src/platform/dc_gamefast.c; echo 'uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t); extern uint32_t dc_gp_at; void dc_gp_gs_off(void), dc_gp_flush(void);'
   sed -n '/^uint32_t __wrap_func_00537B60/,/^}/p' src/platform/dc_gamefast.c; } > $T/gf.c
-X=$(for a in 00537D40 005381A0 00538210 00536390 005363A0 005363C0 005363D0 00536410 00536420 0052AAC0 005242A0; do printf -- ' -Dfunc_%s=__wrap_func_%s' $a $a; done)
+X=$(for a in 00537D40 005381A0 00538210 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 0052AAC0 005242A0; do printf -- ' -Dfunc_%s=__wrap_func_%s' $a $a; done)
 mats() {   # NAME FLAGS [NNMAT NNTEX]: the material set-ups and their texture part (the names they call: the port's)
   gcc -O1 -w -Isrc/platform $2 -fno-pie -fno-strict-aliasing $X -c -o $T/nm_$1.o ${3:-src/platform/dc_nnmat.c}
   gcc -O1 -w -Isrc/platform $2 -fno-pie -fno-strict-aliasing $X -c -o $T/nx_$1.o ${4:-src/platform/dc_nntex.c}
@@ -39,6 +39,8 @@ negm() {   # NAME SED-EXPR FILE: a broken set-up (dc_nnmat, dc_nntex)
   if $T/m > $T/m.out 2>/dev/null && cmp -s $T/a.out $T/m.out; then echo "gp_rec: negative control passed: $1"; exit 1; fi; echo "gp_rec: control ($1) differs, as it must"
 }
 negm "a material's TEST at ZBUF's place" 's/GP_K_TEST, 0x47/GP_K_ZBUF, 0x47/' dc_nnmat
+negm "TEST for one context only" 's/^    dc_gp_put(k + (GP_K_TEST2.*$//' dc_nnmat
+negm "the second context in place of the first" 's/dc_gp_put(k + (GP_K_TEST2 - GP_K_TEST), r + 1/dc_gp_put(k, r/' dc_nnmat
 negm "a lit material sent as it is" 's/if (__builtin_expect(s5, 0)) dc_gp_lit(0, s2);/if (s5) func_00536390(s2);/' dc_nnmat
 neg "a value given that is not kept" 's/^    w\[0\] = lo; w\[1\] = hi; gp_gs.ok |= b;$/    gp_gs.ok |= b;/'
 negm "a material's registers kept over tags of the upload callback" 's/^            dc_gp_begin();.*$//' dc_nntex

@@ -32,7 +32,7 @@ extern uint32_t dc_gp_late;
 void dc_gp_flush_now(void);
 typedef struct { uint32_t ok, v[GP_REGS + 1][2]; uint8_t at[0x50]; } dc_gp_gs_t;   /* at: 1 + place of a register that is kept; the last place: PRMODE, never kept */
 extern dc_gp_gs_t dc_gp_gs;
-enum { GP_K_TEX0, GP_K_CLAMP, GP_K_TEX1, GP_K_TEXA, GP_K_ALPHA, GP_K_TEST, GP_K_ZBUF };   /* GP_REG_AT - 1 */
+enum { GP_K_TEX0, GP_K_CLAMP, GP_K_TEX1, GP_K_TEXA, GP_K_ALPHA, GP_K_TEST, GP_K_ZBUF, GP_K_TEST2 = 9, GP_K_ZBUF2 };   /* GP_REG_AT - 1 */
 void dc_gp_begin(void), dc_gp_new(uint32_t what, uint32_t lo, uint32_t hi);              /* what: place << 8 | register */
 static inline __attribute__((always_inline)) void dc_gp_put(uint32_t k, uint32_t reg, uint32_t lo, uint32_t hi) {
     if (!(dc_gp_gs.ok >> k & 1) || ((dc_gp_gs.v[k][0] ^ lo) | (dc_gp_gs.v[k][1] ^ hi))) dc_gp_new(k << 8 | reg, lo, hi);

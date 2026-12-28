@@ -3,6 +3,7 @@
  * the chain has set, the uploads in their order) and one of the draw state's words; the script compares the output with that of the loop without its short way. */
 #define _GNU_SOURCE 1
 #include <stdint.h>
+#include "dc_gspacket.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,13 +43,7 @@ u32 func_00522D50(u32 a) { return mark(W(a) + 77); } u32 func_00522D90(u32 a) { 
 u32 func_00524A50(u32 a) { return mark(W(a) + 1000); } u32 func_00529C50(float a, float b, float c, float d) { return 0; } u32 func_00529DB0(u32 a) { return 0; }
 u32 func_0052A450(u32 a, u32 b) { return mark(H(a + 6) * 3 + H(b + 6)); } u32 func_0052C140(u32 a, u32 b, u32 c, u32 d) { return mark(a / 8); } u32 func_0052F940(u32 a, u32 b) { return mark(a / 8 + 500); }
 u32 func_0052C090(void) { const u32 w = W(0x0089C8F4u) ? 2 : W(0x0089C8F0u) ? 0 : 1; if (W(0x0089C958u) != w) { __wrap_func_00536420(w); W(0x0089C958u) = w; } return 0; }
-u32 func_00523BC0(void) {
-    const u32 a = W(0x0089C914u);
-    if (W(0x0089C960u) != a) { mark(2000 + a); W(0x0089C960u) = a; }
-    if (!a && W(0x0089C95Cu) != W(0x0089C91Cu)) { mark(3000 + W(0x0089C91Cu)); W(0x0089C95Cu) = W(0x0089C91Cu); }
-    if (W(0x0089C69Cu)) { __wrap_func_00536940(); W(0x0089C69Cu) = 0; }
-    return 0;
-}
+u32 func_00520B00(u32 a) { return mark(3000 + a); }
 u32 func_005184C0(u32 d, u32 a, u32 b) { u32 t[16]; for (int k = 0; k < 16; k++) t[k] = (W(a + 4 * k) * 31 ^ W(b + 4 * k)) & 0x3FFFFFFF; for (int k = 0; k < 16; k++) W(d + 4 * k) = t[k]; return 0; }
 static u32 light1(u32 d, u32 n, u32 m) { for (int k = 0; k < 16; k++) W(d + 4 * k) = W(m + 4 * k) * 7 ^ W(n); return 0; }
 static u32 env(u32 m, u32 k) { return mark(m / 64 + 7 * k); }
@@ -70,6 +65,11 @@ static void chain(u32 t) {
     if (x >> 24 == 8) { gs(x & 0xFF, ad, x >> 16 & 0xFF); if (x & 0x100) gs((x & 0xFF) + 1, ad, x >> 16 & 0xFF); return; }
     if (x >> 24 == 9) { gs(a >> 8 & 0xFF, ad, (a & 0xFF) << 24 | (x & 0xFFFFFF)); return; }
     if (x >> 24 == 0x0A) return;
+    if (x >> 24 == GP_REGS_CODE) {                                                       /* registers together, by place: their values behind the tag */
+        static const uint8_t at[0x50] = GP_REG_AT; u32 v = t + 16;
+        for (u32 k = 0; k <= GP_REGS; k++) if (x >> k & 1) { u32 r = 0x1B; for (u32 i = 0; i < 0x50; i++) if (at[i] == k + 1) r = i; gs(r, W(v), W(v + 4)); v += 8; }
+        return;
+    }
     if (x >> 24 == 0x0C) { for (u32 k = 0; k < 4 * q; k++) vu[((x & 0x3FF) * 4 + k) & 4095] = W(ad + 4 * k); return; }
     if (x >> 24 == 0x0B) {
         if (!(x & 1)) {
@@ -142,12 +142,13 @@ static int run(int c, char **v) {
         for (u32 a = 0x0089C8B0u; a <= 0x0089C8E4u; a += 4) W(a) = calm || rnd() % 9 ? 0 : 1u << (rnd() % 3);
         W(0x0089C698u) = rnd() & 1; W(0x0089C69Cu) = rnd() & 1; W(0x0089C97Cu) = W(0x0089C980u) = W(0x0089C958u) = W(0x0089C960u) = W(0x0089C95Cu) = ~0u;
         W(0x008728C0u) = 0x400; W(0x008728C4u) = MATS + 0x100 * (n + 2);                             /* the material of an object in one colour */
+        W(0x00873D1Cu) = rnd() & 1;                                                                  /* (with it 0x89C940 follows the texture part's 0x873D24) */
         W(0x00873E24u) = rnd() & 0x20; W(0x00873D08u) = !(rnd() % 12); W(0x0089C8ACu) = 0;
         const u32 nst = rnd() & 1 ? NST : 0;
         for (int pass = 0; pass < 2; pass++) (how == 0 ? __wrap_func_005327C0 : how == 1 ? __wrap_func_00523640 : how == 2 ? __wrap_func_00532C40 : __wrap_func_0052C660)(OBJ, SUBS, MTX, nst);
         { extern void dc_gp_flush(void); dc_gp_flush(); }              /* what still waits belongs to this chain (0x537650) */
         chain_n = chain_h = 0; memset(gsr, 0, sizeof gsr); memset(vu, 0, sizeof vu); prog = 0; chain_show = seed == (u32)show;
-        for (u32 t = TAG; t < W(CTX + 0x24); t += 16) chain(t);
+        for (u32 t = TAG; t < W(CTX + 0x24); t += 16 + (W(t) >> 28 == 1 ? 16 * (W(t) & 0xFFFF) : 0)) chain(t);
         const u32 h = chain_h, tags = chain_n;
         u32 g = 0;
         for (u32 a = 0x0089C840u; a < 0x0089C9C0u; a += 4) { if (seed == (u32)show) printf("S %x %x\n", a, W(a)); g = sum(g, W(a)); }

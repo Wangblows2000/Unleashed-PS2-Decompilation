@@ -11,7 +11,7 @@ for f in dc_nntex dc_gspacket; do $C -c -o $T/$f.o src/platform/$f.c; done
 $C -c -o $T/gf.o $T/gf.c; $C -c -o $T/h.o tests/asm_c/test_texrun.c
 build() {   # build OUT MESHCULL NNMAT
   $C -c -o $T/mc.o $2; $C -c -o $T/nm.o $3
-  D=; for s in 00523060 0052CF60 00523300 0052BAA0 00523B80 005246B0 0052AF30 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536A60 00537D40 00538210; do D="$D -Wl,--defsym=func_$s=__wrap_func_$s"; done   # (0x5242A0 / 0x52AAC0: nx_tex, dc_nntex.c)
+  D=; for s in 00523060 0052CF60 00523300 0052BAA0 00523B80 005246B0 0052AF30 00536390 005363A0 005363C0 005363D0 00536410 00536420 00536940 00536A60 00537D40 00538210; do D="$D -Wl,--defsym=func_$s=__wrap_func_$s"; done   # (0x5242A0 / 0x52AAC0: nx_tex, dc_nntex.c)
   gcc -no-pie -Wl,-Ttext-segment=0x58000000 $D -o $1 $T/h.o $T/mc.o $T/nm.o $T/gf.o $T/dc_nntex.o $T/dc_gspacket.o -lm
 }
 M=src/platform/dc_meshcull.c; A=src/platform/dc_nnmat.c
@@ -33,5 +33,7 @@ neg "offset in the mark" $A 's/^    return !((NM_W(0x0089C974u).*/    return 1;/
 neg "texture" $A 's/if (!(NM_W(N97C) & 0x10)) return 1;/return 1;/'
 neg "matrix" $T/new.c 's/ mc_consts(mtx + (mc_run.mx << 6), how);//'
 neg "matrix in the mark" $T/new.c 's/ only <<= 1;//'
-neg "program" $T/new.c 's/((MC_W(MC_W(ve + 4)) & MC_VF) ^ mc_run.fl) || //'
+# (mc_again's own look at the vertex list's flags cannot be a control: gp_kick compares the program word itself and starts another program)
+neg "program" $A 's/^        if (!n\[n940\]) NM_W(0x0089C934u) &= ~0x2000u;$//'
 neg "node status" $T/new.c 's/ && mc_run.st == st//'
+neg "0x89C940 after the texture" $A 's/^        nm_end(g, n);$//'
