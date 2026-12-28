@@ -4035,9 +4035,17 @@ uint32_t dc_tp_n PVR_HOT = 0;
 static uint32_t tp_need, tp_cut, tp_lists;           /* entries they may take; DC_TP_CUT: one of them is cut; the lists they are in */
 extern __typeof__(dc_strip_go) dc_strip_go __attribute__((weak)); extern __typeof__(dc_strip_regs) dc_strip_regs __attribute__((weak));   /* (harnesses without dc_strip.c keep nothing) */
 static void tp_get(dc_tp_t *const q) {
-    const uint32_t *h = (const uint32_t *)&cur.hdr;
-    for (int i = 0; i < 8; i++) q->hdr[i] = h[i];
-    q->ua = fk.ua; q->ub = fk.ub; q->va = fk.va; q->vb = fk.vb; q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
+#ifdef __sh__
+    const uint32_t *h = (const uint32_t *)&cur.hdr; const float *f = &fk.ua; uint32_t *d = (uint32_t *)q + 12;
+    _Static_assert(!(offsetof(fk_t, ua) & 7) && offsetof(dc_tp_t, ua) == 32, "tp_get: fmov pairs");
+    __asm__ __volatile__(                                         /* the header, and ua .. vb behind it */
+        "fschg\n\tfmov @%0+,dr0\n\tfmov @%0+,dr2\n\tfmov @%0+,dr4\n\tfmov @%0+,dr6\n\tfmov @%1+,dr8\n\tfmov @%1+,dr10\n\t"
+        "fmov dr10,@-%2\n\tfmov dr8,@-%2\n\tfmov dr6,@-%2\n\tfmov dr4,@-%2\n\tfmov dr2,@-%2\n\tfmov dr0,@-%2\n\tfschg"
+        : "+r"(h), "+r"(f), "+r"(d) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fr10", "fr11", "memory");
+#else
+    memcpy(q->hdr, &cur.hdr, 32); memcpy(&q->ua, &fk.ua, 16);
+#endif
+    q->fogmask = fk.fogmask; q->rgbor = fk.rgbor; q->alut = fk.alut; q->mode = fk.mode;
     q->rz = rs_z; q->list = (uint32_t)cur.list; q->serial = cur.serial; q->textured = (uint32_t)cur.textured; q->avmin = cur.avmin;
 }
 /* what the strips' calls ask of cur and fk; the header, uv, fog, colour and alpha table are gs_pvr_vu_run_open's alone and stay in the record (tp_go) */
