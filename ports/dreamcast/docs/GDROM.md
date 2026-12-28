@@ -530,6 +530,9 @@ What changed (same files, same order of requests, same data: `afs_equiv` 4,783 i
 - A dropped file page is read again with several commands and decoding between them. While that goes on, the read-ahead of code pages
   (`DC_DISC_AHEAD`) and the music's next piece (`opt >= DC_DISC_TRY`) stay in the queue (`dc_disc_hold`, called by `adxf_refill`); every other read runs as usual. In play both also stay
   60 ms behind a read the game stood still for (it often needs the next page at once; 2026-12-28), at most 250 ms after they were asked for. tests/gdrom/dischold_host.sh.
+- Opening a stream takes some twelve reads in a row, and nobody fills the other streams meanwhile. While pieces of music are asked for, and 150 ms after the last one
+  (`dc_disc_music`, `DC_DISC_ROW`; 2026-12-28), the sweep of the next tier reads no code page, and the file read-ahead waits with it. In 0x4E BTL_A opened in 676 ms, before in 2212,
+  and the 1.1 s of silence at the battle's start is gone (Flycast, one run each).
 - File table and read-ahead: see Design.
 
 Tried, not kept: the drive waits up to 25 ms after a code page for the next one before it goes to another file. Four loads 0.5-1.5 s

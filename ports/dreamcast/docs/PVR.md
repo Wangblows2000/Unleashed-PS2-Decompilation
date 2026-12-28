@@ -482,8 +482,17 @@ night 0x37 22 / 56, Dragon Road +600 fields 14.7 / 32, +1200 21.9 / 42. The pres
   depth is moved to x -64 and the TA drops it. (Not a degenerate strip in place: the chip draws those as lines.) Dragon Road +1200 21.9 -> 17.4 ms, battles
   -0.1. CPU: one test a strip, at most 1,400 strips a picture = some 40 us; no second walk over the vertices.
 - Opaque layers at the head of the TR list (`tz_lead`): sent at the end of the opaque list, where only the top one of a pixel is shaded. Conditions
-  in its header; stops at the first run that blends, so the order against translucent layers stays. Title 32.4 -> 25.1 (worst 94 -> 79); stages have
-  only the present copy there: no gain, one header read. It goes between two `ta_none` strips, as its clip state may differ from the opaque list's and from the closing header's.
+  in its header; stops at the first run that blends, so the order against translucent layers stays. Stages have
+  only the present copy there: no gain, one header read. (The title's gain first written here, 32.4 -> 25.1, was counted on captures: on the disc its layers came
+  with GEQUAL and none was moved until 2026-12-28.) It goes between two `ta_none` strips, as its clip state may differ from the opaque list's and from the closing header's.
+- Title and its menu (game mode word 9 only, `dc_title_shown` / `dc_game_title`; 2026-12-28), three steps. All ms are counts on captures (tools/prof/pvr_fill.c), not console runs:
+  1. `title_scene` (pvr_ta.c): where the opaque list wrote no depth, `tz_lead` takes GEQUAL as ALWAYS and vertex alpha 254 as 255. Menu 32.1 -> 21.5 ms.
+  2. `title_cells` (title_cells.h): each quad is taken apart in cells of 1/16 of its texture. Empty cells are left out, opaque ones go to the opaque list with a depth of
+     their own and hide what is below. title_masks.h holds the cells by record hash (tools/prof/title_masks.py, from captures); a texture with another hash is drawn whole.
+     Menu 11 ms with step 3; SH-4 8.0 ms an update for 5.34 (emulator). Colours differ by at most 1 of 255 (host).
+  3. `copy_gone` (gs_pvr.c): the 512-wide back buffer is drawn at 640 and sent to the framebuffer in place of the game's copy of it. Where the display's scene holds
+     anything else (a fade), the copy stays, pixel for pixel. A build with statistics prints why. Without the copy a picture waits for the render before it.
+  Tests: tests/pvr/test_ta_pass.c, tests/pvr/title_cells.sh. Pictures against the disc before: fades, logo, menu, Options, Start Game (Flycast).
 - Werehog radar (`dc_gspacket.c` `__wrap_func_004E4930`): the game cuts the radar out with a full-screen mask of alpha 0 that writes depth. A GS scissor of
   the window's box from the mask to the radar's end makes that 16 tiles. Only where the radar shows (seen in 0x37 and 0x4E battles; elsewhere at night it was hidden by a bug of ours until hw-far2d, COMPATIBILITY.md "Fixed 2D view keeps its far plane"). Six such captures with that clip put in: pixels equal, -1.6 to -2.4 ms (worst -3.6 to -4.2). What the game draws later
   tests ALWAYS or lies in front of the mask.
