@@ -5391,6 +5391,9 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * a small one).  Nor more than the bound says of what is to come, if it is as in those two scenes: with exact counts from the writers (ta_less) and 16-bit texture
  * coordinates that is often less, and the entries need not be read. A cut all the same raises what is added to it (strm_bk), as strm_pk. */
 static int strm_rg;                      /* the register has taken the count's place in this scene (strm_reg): the rest of it is read */
+/* Does a scene that the register saved teach what a cut one does? Only where a further pass may follow, which takes room of its own (ta_pack.sh: 3 cuts of 42, else 6).
+ * In one pass it is whole, and its size tells what the next ones need: with the lesson each later picture of the stage had 6,000 to 12,000 entries more read. */
+#define RG_CUT (TA_GAME_PASSES > 1)
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m == ~0u) return VB_ROOM;
@@ -5646,7 +5649,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
     strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
-    const int full = strm_cut | strm_rg;                    /* (saved by the register: as near to a cut, the next two are read as after one) */
+    const int full = strm_cut | (RG_CUT & strm_rg);
     if (full || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = full ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = full ? ~0u : strm_bd; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
@@ -5684,7 +5687,7 @@ static void strm_flush(void) {
 #endif
     }
     strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_NOW;
-    if (strm_cut && !strm_rg) strm_more_rest();
+    if (strm_cut && !(RG_CUT && strm_rg)) strm_more_rest();
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
     opb_short = 0;
@@ -5737,7 +5740,7 @@ static int strm_reg(void) {
     if (strm < 0) return 0;
     const uint32_t v = ta_vb_sent();
     if (!v || v + 2u * VB_REG > strm_vram) return 0;
-    if (!strm_rg) strm_more_rest();
+    if (RG_CUT && !strm_rg) strm_more_rest();
     strm_vram = v + VB_REG; strm_rg = 1;
     strm_lim();
     return 1;

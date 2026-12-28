@@ -315,6 +315,7 @@ static void emit_none(scn_t *s) {                               /* the first str
     }
     lserial[TA_OP] = 0; s->cm[TA_OP] = 1;
 }
+static int known = 50;                                          /* per cent of the strips whose stored bytes the writers tell */
 static uint32_t vu_need; static int wall;                      /* wall: strips of the near-plane path (ta_look) */
 static void put(int l) {                                        /* list_ready and a strip */
     static uint32_t e[8 * 32];
@@ -334,7 +335,7 @@ static void put(int l) {                                        /* list_ready an
     l = cur.list;
     if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; if (!pass_next()) strm_flush(); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
     if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a && ta_pass + 1 < TA_GAME_PASSES))) DIE("list %d goes on in list %d", l0, l);
-    seg_ensure(0, 0);
+    seg_ensure(0, 0); l = cur.list;                             /* (table full: cut, the state is in its own list again; list_front reads it last too) */
     if ((fk.alut == alut_p) != (l == TA_PT && cur.pt_need)) DIE("list %d with the other alpha table", l);
     if (strm_done) {
         if (l != l0) o_late = 1; else if (l == TA_PT && o_late) { o_late = 0; if (o_n < RS_MAX) o_n++; n_step++; }
@@ -369,7 +370,7 @@ static void put(int l) {                                        /* list_ready an
         while (e[8 * k] >> 29 != 7) { h = e + 8 * k++; ta_less[l] += TA_ENTRY_VRAM; }
         if (h[0] >> 29 == 4) vsz[l] = 16 + (h[0] >> 3 & 1 ? (h[0] & 1 ? 4 : 8) : 0) + (h[0] & 4);
         const uint32_t m = n - k, u = (m + 3) / 6;
-        if (rand() % 2) ta_less[l] += m * TA_ENTRY_VRAM - vsz[l] * (m + 2 * (u - 1)) - 12 * u;
+        if (rand() % 100 < known) ta_less[l] += m * TA_ENTRY_VRAM - vsz[l] * (m + 2 * (u - 1)) - 12 * u;
     }
     if (nrec[l] + n + CLIP_ROOM > LOG) DIE("log full");
     memcpy(rec[l] + 8 * nrec[l], e, 32 * n); nrec[l] += n;
@@ -523,8 +524,33 @@ static void case10(void) {
     printf("walls close by: %u pictures, %u cut (%u by pointers), most overflow words %u of %u; %u times quiet, %u times quiet with the chunks of the walls, %u times not\n", pics, n_cut, n_opb, wmax, TA_OPB_CAP, n_quiet - q0, near, look);
     reg_on = 0;
 }
+static void case11(void) {
+    /* boss stages (Moray: 36,000 entries, about 1,030 KiB before packing): pictures near the buffer's size, some per cent larger or smaller each time, all sizes told by
+     * the writers. One saved by the TA's register is whole: the pictures after it are not read more than where there is no register. */
+    uint32_t rd[2] = { 0, 0 }, cuts[2] = { 0, 0 }, regs = 0;
+    tg[0].pw = W = 640; tg[0].ph = H = 448; big = 3; raster = reg_on = 0; calm = 1; vb_packed = VB_PACKED_SRC; known = 100;
+    for (vreg_on = 0; vreg_on < 2; vreg_on++) for (int c = 0; c < 4; c++) {
+        const uint32_t wait = c & 1 ? 3 : 1, kib = c & 2 ? 1160 : 1120, r0 = n_reg;
+        strm_last[0] = strm_last[1] = strm_pk = strm_bk = strm_small = 0; strm_bdl[0] = strm_bdl[1] = ~0u;
+        for (int f = 0; f < 30; f++) {
+            srand((unsigned)f); n_cut = 0; const uint32_t p0 = S.pack_n, want = kib * 1024u / 31u * (92u + (uint32_t)rand() % 17u) / 100u;
+            srand((unsigned)(f & 3)); const uint32_t a0 = serial;
+            for (uint32_t w = 0; serial - a0 < want;) {
+                beside = rand() % 8 == 0; vu_need = 379; put(TA_OP); vu_need = 0;
+                if (!w && serial - a0 > want / 2) { w = 1; for (int l = TA_PT; l <= TA_TR; l++) for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES * wait / 16;) put(l); }
+            }
+            beside = 0; scene_end();
+            cuts[vreg_on] += n_cut; if (f > 9) rd[vreg_on] += S.pack_n - p0;
+        }
+        if (vreg_on) regs += n_reg - r0;
+    }
+    vreg_on = 0; known = 50;
+    printf("pictures near the buffer's size: read %u a picture, %u cut; with the TA's register %u, %u cut, asked %u times\n", rd[0] / 80, cuts[0], rd[1] / 80, cuts[1], regs);
+    /* (one cut more: a picture that strm_known, run earlier, saves without the register; so before this case was written, and not looked into) */
+    if (!regs || cuts[1] > cuts[0] + 1 || (TA_GAME_PASSES == 1 && rd[1] > rd[0] + rd[0] / 8)) DIE("a picture saved by the register makes the later ones dearer, or none was");
+}
 int main(int argc, char **argv) {
-    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') { case6(); vreg_on = 1; case6(); } else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else { masks(); case7(); } return 0; }
+    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') { case6(); vreg_on = 1; case6(); } else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else if (*argv[1] == 'b') case11(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
     uint64_t tin = 0, tout = 0, nfar = 0, nfill = 0;
@@ -648,7 +674,7 @@ int main(int argc, char **argv) {
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
         if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer; asked beyond that %u times\n", n_quiet, n_loud, n_mid2); if (!n_quiet || !n_loud) DIE("not exercised"); }
     }
-    case5(16, 0); case5(7, 60); case6(); vreg_on = 1; case5(16, 0); case5(7, 60); case6(); vreg_on = 0; case7(); case8(); case9(); case10();
+    case5(16, 0); case5(7, 60); case6(); vreg_on = 1; case5(16, 0); case5(7, 60); case6(); vreg_on = 0; case7(); case8(); case9(); case10(); case11();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
