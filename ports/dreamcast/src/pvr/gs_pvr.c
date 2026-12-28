@@ -3831,7 +3831,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 #pragma GCC push_options
 #pragma GCC optimize("Os")
 /* The state's list has ended at the TA and the translucent one cannot take its draws (gs_pvr_vu_run_open: late_tr): new lists or a new scene, list_front's */
-static __attribute__((noinline)) int run_ended(const tgt_t *const T) { return T->open == strm && (strm_done >> cur.list & 1) && !late_ok(); }
+static __attribute__((noinline)) int run_ended(const tgt_t *const T) { return T->open == strm && !late_ok(); }                /* (asked with strm_done's bit of the list set) */
 __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *const s, const int need) {
     if (gif_left) return 0;
     if (dc_vu1_ta_sopen) vu_close();                /* (the mesh before, in the same state: no header again, and this one can be kept) */
@@ -3842,7 +3842,7 @@ __attribute__((noinline)) int gs_pvr_vu_run(const uint32_t prim, dc_strip_s_t *c
     if (__builtin_expect(kept != dc_tp_n, 0)) prim_reset();   /* the build ran the kept meshes, behind gs_prim */
     const tgt_t *const T = &tg[cur.tgt];
     const int fr = (int)(ta_lim - ta_used + ta_nfree) * (int)TA_CHUNK;
-    if (__builtin_expect(strm_done, 0) && run_ended(T)) return 0;
+    if (__builtin_expect(strm_done >> cur.list & 1, 0) && run_ended(T)) return 0;
     const int g = (ta_room(cur.list) < 7) | (strm_done != 0) ? (int)TA_CHUNK : 0;   /* what run_open may take: 5 entries of a clip, the header, one of the first strip, all in the list's chunk or all in the next (a list has ended: perhaps another list's) */
     if ((cur.ok == 0) | ((fk.mode | !cur.textured) == 0) | (fr - g < need + 16) | (cur_sgt != cur.tgt)) return 0;
     if (fk.geo & 2) {
@@ -3877,7 +3877,7 @@ static __attribute__((noinline)) uint32_t fog_other(scn_t *const s, const float 
 uint32_t gs_pvr_vu_fgen PVR_HOT = 0;                 /* (here for its place in memory: GCC puts what is defined last first) */
 static const dc_tp_t *tp_go PVR_HOT = NULL;          /* the kept mesh whose strips are being made (gs_pvr_tp_flush) */
 __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip_s_t *const s) {
-    if (__builtin_expect(strm_done, 0)) late_tr();              /* (list_front's; a kept mesh's state has gone already: gs_pvr_tp_new, and no list ends while they wait) */
+    if (__builtin_expect(strm_done >> cur.list & 1, 0)) late_tr();              /* (list_front's; a kept mesh's state has gone already: gs_pvr_tp_new, and no list ends while they wait) */
     const int l = cur.list;
     const dc_rows_t *const r = s->r;
     uint32_t *d = ta_wp[l];
@@ -4061,6 +4061,7 @@ __attribute__((noinline)) static void vu_close(void) {
     vu_regs();
     vn = 3; vq_list = (int)l; strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l];
 }
+void gs_pvr_vu_shut(void) __attribute__((alias("vu_close")));      /* dc_strip_s.h */
 #pragma GCC pop_options
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
 int gs_pvr_vu_low(const uint32_t n) { return ta_free_chunks() * TA_CHUNK < n; }
