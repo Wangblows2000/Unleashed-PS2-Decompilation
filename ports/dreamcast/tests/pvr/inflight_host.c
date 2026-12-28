@@ -30,6 +30,7 @@ static uint32_t unit_last[64], used_by[64];
 static struct { uint64_t id; uint32_t csa, ncol; int valid; uint16_t ge1, ge80; } pb[64];
 static uint8_t pbm[4096];
 static uint32_t pal_calls;
+#define PAL_COLD 64u
 #define PU(f, cpsm) ((uint8_t)((f) + 1 + ((cpsm) != 0) * 128))
 enum { upl_hi = 96 }; static struct { uint8_t pu; } ub[upl_hi]; static uint64_t ub_id[upl_hi];   /* the uploads' notes of their palette, and the palette each stands for */
 static void ta_pal(uint32_t u, const uint32_t *e) { (void)e; pal_calls++; CHECK(used_by[u] <= drawn, "palette unit %u written, frame %u of %u not drawn", u, used_by[u], frame_no); }
@@ -40,6 +41,25 @@ static int pal_new(uint64_t id, unsigned ncol) {
     ub_id[ui] = id; CHECK(ub[ui].pu, "palette of upload %d not noted", ui);
     for (int i = 0; i < upl_hi; i++) if (ub[i].pu) { const int u = (ub[i].pu & 127) - 1; CHECK(pb[u].valid && pb[u].id == ub_id[i], "upload %d: its note names unit %d of another palette", i, u); }
     return best;
+}
+static int pal(uint64_t id, unsigned ncol) {   /* as pal_bind: a palette that is there, else pal_new */
+    int u = 0;
+    while (u < 64 && !(pb[u].valid && pb[u].id == id && pb[u].ncol == ncol)) u++;
+    if (u == 64) u = pal_new(id, ncol);
+    for (int k = 0; u >= 0 && k < (ncol == 256 ? 16 : 1); k++) unit_last[u + k] = used_by[u + k] = frame_no;
+    return u;
+}
+/* a stage: n4 palettes of 16 in every frame, one more in turn out of nt, and after 100 frames n8 of 256 behind them (a prompt). Returns the draws lost */
+static unsigned stage(int n4, int nt, int n8) {
+    static uint32_t base = 1u << 20; const unsigned l0 = TS.pal_full;
+    base += 4096;
+    for (int f = 0; f < 400; f++, frame_no++) {
+        drawn = frame_no - 2;
+        for (int i = 0; i < n4; i++) pal(base + (uint32_t)i, 16);
+        if (nt) pal(base + 1024 + (uint32_t)(f / 8 % nt), 16);
+        for (int i = 0; i < n8 && f >= 100; i++) pal(base + 2048 + (uint32_t)i, 256);
+    }
+    return TS.pal_full - l0;
 }
 /* ---- DMA source pages ---- */
 enum { DC_DMA_PVR, DC_DMA_AICA }; enum { DC_DMA_TA, DC_DMA_VRAM64, DC_DMA_VRAM32, DC_DMA_YUV }; enum { DC_DMA_FREE_SRC = 1, DC_DMA_CLEAN = 2 };
@@ -82,6 +102,9 @@ int main(void) {
     }
     CHECK(S.zq_wait && !S.zq_force, "queue: waits %u, freed early %u", S.zq_wait, S.zq_force);
     CHECK(TS.pal_steal, "no palette unit was short");
+    {   const struct { int n4, nt, n8; unsigned most; } T[] = { { 40, 0, 1, 1 }, { 30, 12, 1, 1 }, { 40, 7, 1, 1 }, { 47, 0, 1, 1 }, { 30, 0, 2, 2 }, { 12, 20, 3, 4 }, { 40, 0, 1, 1 }, { 60, 0, 0, 0 }, { 60, 40, 0, 0 } };
+        for (unsigned i = 0; i < sizeof T / sizeof *T; i++) { const unsigned l = stage(T[i].n4, T[i].nt, T[i].n8); printf("inflight: %d palettes of 16 (+ 1 of %d in turn), %d of 256: %u draws lost\n", T[i].n4, T[i].nt, T[i].n8, l); CHECK(l <= T[i].most, "%u lost, %u at most", l, T[i].most); }
+    }
     for (int i = 0; i < 200; i++) {
         memset(pg, 0, sizeof pg); for (int k = 0; k < 8; k++) pg[k].dirty = 1;
         const size_t o = (size_t)(rand() % 0x2000) * 32, n = (size_t)(1 + rand() % 0x1FFF) * 32; sent = 0;
