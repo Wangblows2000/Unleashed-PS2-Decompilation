@@ -726,6 +726,8 @@ th-modeldraw: ; sh tests/asm_c/test_modeldraw.sh
 test-host: th-modeldraw
 th-bossshots: ; sh tests/asm_c/test_bossshots.sh
 test-host: th-bossshots
+th-ringmakers: ; sh tests/asm_c/test_ringmakers.sh
+test-host: th-ringmakers
 th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
