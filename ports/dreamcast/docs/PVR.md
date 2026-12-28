@@ -1,9 +1,9 @@
 # GS -> PowerVR2 backend v2 (`src/pvr/`)
 
-**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+**Status (28 Dec 2026):** the port is considered finished at release 26a47a108; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 Game meshes that take the direct strip path are in the last section ("Direct mesh draw").
 
-Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
+Release `26a47a108` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
 
 The API is `src/platform/dc_gs_pvr.h` (the first backend, `dc_gs_pvr.c`, is gone). Game meshes mostly go straight from the draw call to TA strips
 ("Direct mesh draw"); everything else comes as a PS2 GIF stream, which is

@@ -86,4 +86,5 @@ console figures: HANDOFF.md, docs/PERF_STUDIES.md. Emulator milliseconds are not
 
 ## 28 December release (`a83a79dfd`, diagnostic disc)
 boot and the first three rows on the emulator (MYKd, SNWd, EUCd: 33 ms an update on average, worst 36, 43 and 38 ms, no graphics chip errors, store queue check 0 wrong of 1,041); the other rows did not run
+This disc still has the crash repaired in `26a47a108` (HANDOFF.md): build a new one from there before the next console sweep.
 Console times are not measured yet; the estimates stand in `../HANDOFF.md`.

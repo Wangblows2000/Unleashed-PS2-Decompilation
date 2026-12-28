@@ -1,6 +1,6 @@
 # Performance studies (history, one paragraph each)
 
-**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+**Status (28 Dec 2026):** the port is considered finished at release 26a47a108; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 Entry names are the branch names the area docs cite. Full tables: git history of docs/PERF_LEDGER.md (removed after 9a988fe64). Cache-model and emulator figures are not console times.
 
@@ -455,7 +455,7 @@ Cause at 105: code on 43 pages in 40 updates for 25 frames, 16 of the pages with
 `tests/mem/coldfit.py` (with coldfit.c) puts everything any logged play runs on common pages and swaps functions until no stage needs more than --keep pages. First try on 11 cache simulator windows, not block logs:
 all code they run is 962 KiB, 16 pages. Pages needed on average: 105 34.8 -> 24.0 (8 of them overlay and VU1), 102 24.5 -> 17, Dragon Road 21.9 -> 17, 0x2E 20.2 -> 19.
 A stage left out gains nothing and loses 1-2 pages (105 left out: 34.8 -> 35.5), so every stage needs a log. No order file is changed yet, nothing replayed, nothing built.
-Next: block logs of all stages (functions per 100 ms), kept with their ELF in MAINSTORAGE dcport/l2all/n1224 (scripts there too); coldfit.py on them; coldreplay.py --storm --stages old against new order, no stage worse; then one build, pairs at 105, 102 and Dragon Road. ...
+Next: block logs of all stages (functions per 100 ms), kept with their ELF in l2all/n1224 (scripts there too); coldfit.py on them; coldreplay.py --storm --stages old against new order, no stage worse; then one build, pairs at 105, 102 and Dragon Road. ...
 
 ## GS state on hw-sys3 (2026-12-25, night). NOT run in the emulator or on a console yet, no ms measured
 

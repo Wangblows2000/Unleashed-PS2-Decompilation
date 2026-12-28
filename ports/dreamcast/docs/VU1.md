@@ -1,6 +1,6 @@
 # VU1 (PS2 vector unit) on SH-4
 
-Release `52676467f` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
+Release `26a47a108` (28 December 2026; diagnostic disc `a83a79dfd`), tested in the emulator only. Frame times per stage and boss are estimates and stand in `../HANDOFF.md`; 40 ms is not reached everywhere.
 
 Build time: `tools/vu1_extract.py` finds MPG uploads in `orig/SLUS_218.46` -> `build/vu1/chunks.json`;
 `tools/vu1c.py` translates every unique chunk to C (`build/vu1/gen/vu1_gen_NN.c` + `vu1_gen_tab.c`, files are only

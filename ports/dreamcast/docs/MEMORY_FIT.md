@@ -2,11 +2,11 @@
 
 Files: src/mem/**, src/platform/dc_psmem.c, tests/mem/**. The game's own heaps: docs/MEMORY_HEAPS.md. Stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors).
 
-## Current layout (release `52676467f`; from the code and its serial log)
+## Current layout (release `26a47a108`; from the code and the serial log of `52676467f`)
 
 | Region | Size | Where it is set |
 |---|---|---|
-| Image (`_end` 8c2230a0 game, 8c22a7a0 diagnostic) | about 2.1 MiB from 8c010000 | limit `END_LIMIT` 8c237000 (Makefile, checked by tools/place.py after each release link) |
+| Image (`_end` 8c223060 game, 8c22a7a0 diagnostic) | about 2.1 MiB from 8c010000 | limit `END_LIMIT` 8c237000 (Makefile, checked by tools/place.py after each release link) |
 | Code frames: pages of `.cold` and of the overlays | 25 x 64 KiB | `DC_COLD_FRAMES` (dc_cold.h) |
 | ANON pool: PS2 data window from 0x700000 and the whole PS2 heap up to 0x01F30000, frames only for touched pages | 11,904 KiB = 186 x 64 KiB | what is left above the reserve (dc_psmem.c) |
 | KOS heap reserve | 560 KiB release, 1,152 KiB dev | `PSHEAP_RESERVE_ANON`; when it is full, dc_kosspill.c takes frames of the pool |
@@ -930,7 +930,7 @@ VU1 microcode: the programs seen to run come first in the order, so they lie on 
 microcode page that is not run when a hot page needs a frame (dc_cold.c ph_trade).
 The overlay's pinned size ends at the last function a log saw run: ENM_NIGH 2 pages (173 functions, 96 KiB); with the unseen callees it was 3.
 A fight whose code no dump holds can go round again: `cold: pl` lines that name the same pages 4 times a second show it; add a dump of it
-(lists and logs: MAINSTORAGE/dcport/l2night-lists/v2).
+(lists and logs: l2night-lists/v2).
 
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.

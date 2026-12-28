@@ -1,13 +1,20 @@
 # Handoff (28 December 2026)
 
-State: release `52676467f` (game) and `a83a79dfd` (diagnostic), 28 Dec, tested in the emulator only; 40 ms is NOT reached in every stage and boss. Verdict 28 December, 14:05: all 27 stages and bosses ran in the emulator without a crash, about 20 seconds each. Not run: whole stages to the goal apart from the first tutorial section, the towns, and a real console.
+State: release `26a47a108` (game), 28 Dec, delivered 15:35, tested in the emulator only. It is `52676467f` with the crash in the menu repaired and the counter line off. The user has halted optimisation and counts the game as done; 40 ms is NOT reached in every stage and boss. All 27 stages and bosses ran in the emulator without a crash, about 20 seconds each; title 10 minutes with film and all menus; title to stage and back, pause menu, save and continue. Not run: a real console, whole stages to the goal apart from the first tutorial section, the towns, the world map.
 
 ## Release
 | | |
 |---|---|
-| Commit | game `52676467f88206d976612bb36a975345363c1f66` (`hw-c29`), diagnostic `a83a79dfdd1bb0e16c2a8e0fc79e7081110288ce` (`hw-c29-bench`); asset pack `pk29d`, sha1 `4a61bf775b13917861eedc871d78d5ce50460f74` |
-| Game disc | `SonicUnleashedDC-1228-52676467f` (real movies), track03 sha1 61e26951dd1f23ff001ea7bb1ac3ab744d5ed89d |
+| Commit | game `26a47a108a20567eafa37387e778f1cc08d3522b` (`hw-c30a`), diagnostic `a83a79dfdd1bb0e16c2a8e0fc79e7081110288ce` (`hw-c29-bench`); asset pack `pk29d`, sha1 `4a61bf775b13917861eedc871d78d5ce50460f74` |
+| Game disc | `SonicUnleashedDC-1228-26a47a108` (real movies), track03 sha1 e6125c9fe14691e2e806c17af459790a57fba675 |
+| Do not use | `52676467f` crashed in the menu on the console; `863070b27` and the diagnostic disc `a83a79dfd` have the same fault |
 | Diagnostic disc | `SonicUnleashedDC-1228-bench-a83a79dfd`, track03 sha1 1640d7e4d3193b5dc4fb742895052fdae5772e57 |
+
+## The crash in the menu (console, 28 Dec) and its repair
+The hook that answers accesses to PS2 hardware registers read the opcode of the faulting instruction inside the exception. On the SH-4 code goes on running from the
+instruction TLB after the page's data entry was replaced, so this read could miss again: a double fault. Now the hook only notes the access and the thread answers it
+(`dc_vm_defer`, `src/mem/dc_vmem.h`). Flycast never shows the fault in the game; `tests/mem/hwtraptest.c` forces it: red with the old hook, green with the new. No run on a console yet.
+The counter line at the top of the picture is drawn on `BENCH=1` discs only; the crash report still shows its last figures.
 
 ## Speed on the console (ms per game update, frame skip off)
 | Stage or boss | console 27 Dec | expected now (estimate) |
@@ -32,10 +39,10 @@ State: release `52676467f` (game) and `a83a79dfd` (diagnostic), 28 Dec, tested i
 Target 33 ms; accepted up to 40 ms.
 40 ms is NOT reached in Adabat night, late Dragon Road day and all nine bosses (estimates; the console has the last word). Console times come from the diagnostic disc (`docs/STAGE_BENCH.md`, `docs/HW_DIAG.md`).
 
-Title: drawing cut from about 32 to 11 ms by count; menu probably 60 fps, Options and the sky crossfade about 45, the light burst before the logo about 30 for 1-3 s. Model on estimated console times, never measured on a console; 17.9 fps was measured on 22 December. Picture slightly sharper, 1 px to the right. If the title hangs on a console, `863070b27` is the fallback.
+Title: drawing cut from about 32 to 11 ms by count; menu probably 60 fps, Options and the sky crossfade about 45, the light burst before the logo about 30 for 1-3 s. Model on estimated console times, never measured on a console; 17.9 fps was measured on 22 December. Picture slightly sharper, 1 px to the right.
 Music gap at a battle's start and in the Dragon Road night jingle (1.1 s and 0.4 s) repaired: gone in the emulator.
 
-## Changed in this release (batches A `hw-c28` and B `hw-c29`, since `863070b27`)
+## Changed by batches A `hw-c28` and B `hw-c29` (`52676467f`, since `863070b27`)
 Gains are not measured on a console. To take one patch out: `git revert -m 1 <merge>` (order and conflicts: the batch list kept outside the repository).
 
 | Area | What | Merges |
@@ -64,9 +71,20 @@ Dreamcast work is pushed only to `dreamcast-port`; `main` is the PS2 baseline.
 - Heavy slowdown late in a stage (0.5 to 7 pictures a second, console, 27 Dec): one cause repaired (code read again after a fall; emulator only); not shown on a console.
 - The Apotos crash on the game disc (a99b0f7dd): cause not found, never reproduced; two faults that fit were repaired.
 - 0x58: the big sphere is plain green.
-- A half-second stop at the first enemies of 0x48 (Shamar night) and 0.3 to 0.6 s at the first crate broken; both repairs are written for the next build.
+- Short stops while the disc is read: 0.9 s at the first fight of 0x48 (Shamar night; once, in one test), about half a second at the first crate broken.
+- A load may take up to a minute before the game calls it a hang.
+- Open risks found in the review of the crash repair, none seen in a run:
+  - `vblank_irq` (dc_ps2k_intc.c) writes the game's vsync flag and csr inside the interrupt; if they lay in a page that is not mapped, that would be a double fault too.
+  - A thread ended while its page fault is being served keeps its entry of the 8 in `dc_vmem.c` (`NFAULT`); eight of them stop the game with "too many concurrent page faults".
+  - The `FPUDETECT` handler (`src/fpu/dc_fpu_ee.c`, dev builds only, not in a release) reads the opcode in the exception, as the old hook did.
+- For the next bug-fix build: `64e3ca623` (`hw-trapreview`): a wild jump into the register range is reported instead of run; more cases in hwtraptest.
 - To ask at the next console look: do Moray, Keeper and the small night enemies shine or are they flat-coloured; is the Apotos crash still there.
 - Over 40 ms: Adabat night, late Dragon Road day, the nine bosses; Dragon Road night and late Adabat day can be just over. Over 33 ms: nearly all of the rows above.
+
+## Tried or written, not in the release
+`hw-firstev2` (`3cd3c59a0`, order of the first-use code pages) was run against the stops above: better in 0x48 and on the way through 0x24, worse at the crates of 0x30 (39 -> 48) and in 0x12
+(14 -> 38), so it was left out. `hw-lead30` (`b38e17e86`, opaque background layers in the opaque list) and `hw-title-sets` (`a60dcf879`, two large buffer sets for the title) were never
+tested on their own and are left out; the title one needs a console run.
 
 ## Hard rules
 Stock 16 MiB only. No new build switches. Conversion at build time. Stability before speed.

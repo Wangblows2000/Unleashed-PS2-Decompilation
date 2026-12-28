@@ -1,6 +1,6 @@
 # Testing: the per-build gate and on-demand tests
 
-**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+**Status (28 Dec 2026):** the port is considered finished at release 26a47a108; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 One gate per build, six emulator runs (DR, stage 0x3C, stage 0x12, VMU
 save->reload, title BGM seam, stock Flycast title idle), all started at once (save->reload ordered; the slot queue
@@ -69,6 +69,7 @@ They need the linked assets, `orig/`, `~/Desktop/game` and, for th-hull, the mas
 | toolchain, compile flags, mips2c float PRELUDE | tests/asm_c/abi_prefix_check.py; audit fpsem |
 | scheduler: dc_ps2k_thread.c, dc_ps2kernel.c, dc_ps2k*.c, dc_sifrpc* | eesched/run.py --quick (test-host); test_ps2k_thread.sh (A/B); eitest_old; gate |
 | memory / paging: src/mem/**, dc_psmem.c | heaprel_host, zram_rt, peekwant_host (dc_vm_peek want sets) (test-host); `make -C tests/mem` vmtest / anon / coldtest(+fatal); test_coldpack.py (coldpack.py); `stage_pad.py 0x3C --load-only`; pagein_guard.py (hot.txt, cold_order.txt); tier 1 |
+| exception hooks: dc_fault_hook (dc_mips_rt.c), dc_vm_defer (dc_vmem.c) | tests/mem hwtraptest.elf in the emulator: `make -C tests/mem $PWD/build-mem/hwtraptest.elf` (from ports/dreamcast), serial `HWTRAPTEST DONE 0`; the game itself never shows this class in Flycast. No hook may load from a paged address |
 | dc_stackguard.c | test_stackguard.sh; tests/mem htoptest.elf |
 | dc_ps2timer.c | test_ps2timer.c |
 | dc_resolve_memo.h, mips_resolve | test_resolve_memo.sh |

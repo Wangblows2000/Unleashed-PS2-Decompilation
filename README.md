@@ -4,6 +4,11 @@ A work-in-progress **matching decompilation** of the PlayStation 2 version of *S
 (USA, `SLUS-21846`, executable `SLUS_218.46`). The goal is source code that the original compiler
 turns back into the original machine code, byte for byte.
 
+## Dreamcast port (this branch)
+
+`ports/dreamcast/` holds a native Sega Dreamcast port for a stock 16 MiB console. Release `26a47a108` (28 December 2026) is tested in the
+emulator only; state, open faults and speed are in `ports/dreamcast/HANDOFF.md`. The disc is built from your own copy of the game (`ports/dreamcast/easybuild/`).
+
 ## Progress
 
 **100.00 % of in-scope functions matched** — 24,611 of 24,611 game functions (main executable + 11 code

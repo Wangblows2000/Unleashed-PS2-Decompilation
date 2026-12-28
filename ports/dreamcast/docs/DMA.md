@@ -1,6 +1,6 @@
 # DMA, memory transfer and cache
 
-**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+**Status (28 Dec 2026):** the port is considered finished at release 26a47a108; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 Files: `src/platform/dc_ps2hw.c`, `src/dma/**`, `tests/dma/**`, this file, `build-dma/`.
 All timings are **flycast emulator numbers** (dynarec, `reicast_emulate_framebuffer=enabled`, MMU on as in the game)

@@ -1,6 +1,6 @@
 # Stage sweep: every playable unit, crash / hang / black-screen classification (owner: SWEEP)
 
-**Status (28 Dec 2026):** the port is considered finished at release 52676467f; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
+**Status (28 Dec 2026):** the port is considered finished at release 26a47a108; later releases are bug fixes. The speed goal was not met in every stage: figures (console estimates) and open points are in HANDOFF.md.
 
 Goal (user, 2026-12-20): the whole game crash-free and stable, and 33 ms per game update in every stage (not only DR).
 This file is the unit list, the method and the result table. Fixes go to the owners (root cause, whole bug class).
@@ -204,4 +204,5 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 | m14 | mode 14 |  | b197p | HANG | 1805 | 16.7 | 5353 | 0 | @9415 HANG beat 16060 main 4006fc36 400730a0 / aica-ad p9  s3 cond_wait    8c11e898 8c11e898 / adxf    p11 s3 sem_wait_t | mode_14 |
 
 ## Result, release `52676467f` (28 December, emulator only)
+(`26a47a108`, the release of the evening, passed the same 27 again.)
 27 of 27 stages green on c29bgame (52676467f, pk29d; 28 Dec, short form of about 20 s of play, 0x4E long with pause and restart; plain core), ms on the timing model for 0x4E, Lancer and Raybird only; ms of the other rows are from c29game (acbe5ac33)
