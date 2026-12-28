@@ -76,15 +76,16 @@ def const(ad, d):
     for i in range(len(d) // 16): V[ad + i & 0x3FF] = d[16 * i:16 * i + 16]
 def vif(d):                                            # codes with their data: constants, programs, starts
     global prog
+    if d[:4] == b'\x55\x51\0\0': other['quads'] = other.get('quads', 0) + 1; return      # (dc_quad.h: its data are no codes)
     p = 0
     while p + 4 <= len(d):
         c = struct.unpack_from('<I', d, p)[0]; p += 4; k = c >> 24 & 0x7F; n = (c >> 16 & 255) or 256
         if k == 0x4A:
-            if (c & 0xFFFF) < 0x400 and k == 0x4A and prog != d: prog = d
+            if (c & 0xFFFF) < 0x400: prog = d
             p += 8 * n
         elif k in (0x50, 0x51): return
         elif k & 0x60 == 0x60:
-            b = (4 << 0) * ((k >> 2 & 3) + 1) >> (k & 3) if k & 3 != 3 else 2
+            b = 4 * ((k >> 2 & 3) + 1) >> (k & 3) if k & 3 != 3 else 2
             q = (b * n + 3) & ~3
             if k & 0x6F == 0x6C and not c & 0x8000: const(c & 0x3FF, d[p:p + 16 * n])
             p += q
@@ -103,7 +104,7 @@ for va in chains[a.chain]:
     elif c >> 16 == (0x6C00 | q): const(c & 0x3FF, d)
     elif is_mesh(at, q): found.append((at, d, prog, dict(V)))
     else: vif(d)
-print('ram_vmc: %d meshes, not understood: %s, program starts %s, paged out: %d%s' % (len(found), other, calls, len(gone), ' ' + str(gone[:6]) if gone else ''))
+print('ram_vmc: %d meshes, other packets: %s, program starts %s, paged out: %d%s' % (len(found), other, calls, len(gone), ' ' + str(gone[:6]) if gone else ''))
 # ---- the corpus
 NEED = [(0x1FA, 2), (0x1FC, 4)]
 def cs(v):
