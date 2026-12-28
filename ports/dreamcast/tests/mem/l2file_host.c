@@ -35,6 +35,8 @@ static uint64_t host_ms;
 static uint64_t timer_ms_gettime64(void) { return host_ms += 100; }
 static uint32_t dc_pvrmem_other_peak(uint32_t *now) { *now = 0; return 0; }
 static void dc_pvrmem_not_code(void *p) { (void)p; }
+static uint32_t n_nowcode, zgive, n_zgive;                /* zgive: the compressed store has so many idle frames */
+static void dc_pvrmem_is_code(void *p) { (void)p; n_nowcode++; }
 static int irq_off, fails, depth;
 static uint32_t rng = 1;
 static uint32_t rnd(uint32_t n) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng % n; }
@@ -66,6 +68,7 @@ static pvr_ptr_t vm_alloc(void) {
     for (uint32_t i = NBLK; i-- > 0; ) if (!vused[i]) { vused[i] = 1; vtag[i] = 0xDEAD0000u | i; nblk_used++; return (void *)(uintptr_t)(VBASE + i * VPITCH); }
     return NULL;
 }
+uint32_t dc_zvram_give(void) { if (!zgive) return 0; zgive--; const uint32_t a = (uint32_t)(uintptr_t)vm_alloc(); n_zgive += a != 0; return a; }
 static uint32_t blk(const void *p) { uint32_t a = (uint32_t)(uintptr_t)p - VBASE; if (a % VPITCH || a / VPITCH >= NBLK) { FAIL("bad VRAM address %p", p); return 0; } return a / VPITCH; }
 static void pvr_mem_free(void *p) { uint32_t b = blk(p); if (!vused[b]) FAIL("double free"); vused[b] = 0; vtag[b] = 0xF4EE0000u; nblk_used--; }
 /* the real dc_pvrmem_span on the holes between the blocks in use */
@@ -354,7 +357,7 @@ static void tex_op(void) {
         }
         break;
     case 3: dc_cold_l2_release_span(1 + rnd(3 * DC_VM_FRAME), (int)rnd(2)); break;
-    default: l2_cap[0] = l2_cap[1] = ~0u; dc_cold_l2_grow(rnd(24) * VPITCH);
+    default: l2_cap[0] = l2_cap[1] = ~0u; zgive = rnd(3) == 0; dc_cold_l2_grow(rnd(24) * VPITCH);
     }
     in_tex = 0;
 }
@@ -870,10 +873,38 @@ static void policy(uint32_t vm) {
     while (dc_cold_l2_yield()) n++;
     if (n != 6 || l2_nv) FAIL("policy: %u slots yielded, %u left", n, l2_nv);
 }
+/* pages in use find no slot: the next flip takes an idle frame of the compressed store, however little VRAM is free; not otherwise */
+static void shortage(void) {
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+    memset(l2_of, 0, sizeof l2_of); memset(play_pi, 0, sizeof play_pi); memset(l2_per, 0, sizeof l2_per); memset(l2_last, 0, sizeof l2_last);
+    for (uint32_t k = 0; k < NFR; k++) { fpg[k] = 0xFFFFFFFFu; ftag[k] = 0xFFFF; fpinned[k] = 0; }
+    play_on = 1; next_f = NULL; vram_cap = NBLK; l2_gfail_flip = 0; l2_cap[0] = l2_cap[1] = 0; zgive = 0;
+    for (uint32_t p = 45; p < 50; p++) { play_pi[p] = 1; slot_new(p, 0); }
+    void *const cp = fpool; const uint32_t nv = l2_nv, z0 = n_zgive;
+    l2_short = 0; zgive = 1; dc_cold_l2_grow(0);
+    if (l2_nv != nv || zgive != 1) FAIL("shortage: a frame taken without one");
+    play_pi[52] = 1; ftg[0] = PTAG(52); if (l2_file(52, cp) || !l2_short) FAIL("shortage: a page in use refused, and nobody told");
+    dc_cold_l2_grow(0);
+    if (l2_nv != nv + 1 || n_zgive != z0 + 1 || l2_short) FAIL("shortage: %u slots of %u", l2_nv, nv + 1);
+    if (!l2_file(52, cp) || l2_short) FAIL("shortage: no slot after the flip");
+    for (uint32_t p = 45; p < 50; p++) if (!l2_of[p]) FAIL("shortage: page %u went", p);
+    l2_drop(l2_of[45] - 1u); play_pi[53] = 1; ftg[0] = PTAG(53); zgive = 1;
+    if (!l2_file(53, cp) || l2_short) FAIL("shortage: told although a slot was empty");
+    { const uint32_t ep = ev_pg, en = ev_n; ev_pg = 46; ev_n = 1; play_pi[46] = 0; play_pi[54] = 1; ftg[0] = PTAG(54); if (!l2_file(54, cp) || l2_of[46] || l2_short) FAIL("shortage: told although a guess went"); ev_pg = ep; ev_n = en; }
+    play_pi[55] = 1; ftg[0] = PTAG(55); (void)l2_file(55, cp); play_on = 0; dc_cold_l2_grow(0);
+    if (l2_nv != nv + 1) FAIL("shortage: a frame taken outside play");
+    /* a second read ahead: an empty slot, not a spare copy's */
+    play_on = 1; ftag[0] = 47; fpg[0] = 47;
+    if (l2_room(31, 1)) FAIL("shortage: a spare read without a slot");
+    ftag[1] = 47; if (!l2_of[47] || !l2_room(31, 0) || l2_room(31, 1)) FAIL("shortage: a spare copy's slot for a second read");
+    l2_drop(l2_of[47] - 1u); if (!l2_room(31, 1)) FAIL("shortage: an empty slot refused");
+    zgive = 0; l2_short = 0;
+    for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (l2s[s]) { l2_drop(s); pvr_mem_free(l2s[s]); l2s[s] = NULL; l2_nv--; }
+}
 int main(int argc, char **argv) {
     uint32_t n = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
-    if (!fails) { readahead(); oneshot(); policy(n & 1); }
+    if (!fails) { readahead(); oneshot(); policy(n & 1); shortage(); }
     if (!fails && !n_ahead) FAIL("no page was read ahead");
     printf("l2file_host: %u further parts by their own miss, %u frames filled up, %u parts L2 had lost, %u pages lost before their frame was mapped\n", n_part, n_fillup, n_orphan, n_gone);
     if (!n_part || !n_fillup) FAIL("no part was copied");

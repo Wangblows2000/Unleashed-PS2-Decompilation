@@ -132,6 +132,9 @@ static uint64_t l2_hit_ns, l2_vict_ns;
 static uint32_t l2_fc;                       /* fault clock: page-ins (.cold + overlays) */
 static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
 static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
+static volatile uint32_t l2_short;            /* in play a code page found no slot, or took one from code that is more than a guess (the event tier): dc_cold_l2_grow looks for a block.
+                                              * Not only from pages that ran: replayed, 0x24's two parts then read 12 pages again instead of 24 (49 without more slots) */
+static uint32_t l2_want;                     /* .. and the compressed store had none: the raw tier is to give one (dc_cold_l2_spare) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint8_t fk_pl[FK_N];                  /* the game's asks since the play start: 1 = one, no slot held it (it may never come back); 2 = a hit or a second one */
@@ -590,6 +593,7 @@ pick:
         }
         if (s != ~0u && l2_page[s] != 0xFFFF && d >= far) { s = ~0u; l2_refused++; }   /* not sooner */
         else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
+        if (play_on && pg < FK_BASE && !(s != ~0u && (dup || l2_page[s] == 0xFFFF || l2_page[s] >= FK_BASE || (ev_has(l2_page[s]) && !play_pi[l2_page[s]])))) l2_short = 1;
     }
     if (s == ~0u) { irq_restore(old); return 0; }
     if (!again++ && l2_partly(s)) { irq_restore(old); l2_whole(s); goto pick; }
@@ -864,6 +868,21 @@ static uint32_t l2_window(void) {                         /* once per flip: sets
     }
     return cap;
 }
+/* A 64 KiB block of another tenant becomes an empty victim slot (texture backend thread): what everything else holds sinks by as much, so neither the margin
+ * for the textures nor the cap has a say (they kept 0x24's second part at 22-29 slots for 35 pages in use, beside 780 KiB empty in the compressed store).
+ * 1 = taken, 0 = no entry free: the caller's still */
+int dc_cold_l2_take(uint32_t a) {
+    uint32_t s = L2_HEAD;
+    while (s < L2_MAX && l2s[s]) s++;
+    if (!a || !l2s[0] || s == L2_MAX) return 0;
+    if (dc_pvrmem_is_code) dc_pvrmem_is_code((void *)(uintptr_t)a);
+    const int old = irq_disable();
+    l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)(uintptr_t)a; l2_nv++;
+    irq_restore(old);
+    l2_want = 0; l2_grown++; l2_count();
+    return 1;
+}
+extern uint32_t dc_zvram_give(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 extern unsigned dc_zvram_trim(void) __attribute__((weak));   /* src/mem/dc_zvram.c */
 /* one victim slot becomes a block of packed pages: at most as many blocks as slots, and only for a page that costs little. The highest one: the
  * slots below keep their run to the textures (dc_cold_l2_release_span) */
@@ -907,6 +926,12 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
     }
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
     const uint32_t cap = l2_window();
+    if (l2_short) {                                       /* one a flip, while pages in use find no slot: an idle frame of the store, else (l2_want) one of the raw tier */
+        l2_short = 0;
+        const uint32_t a = play_on && dc_zvram_give && l2_nv < L2_MAX - L2_HEAD ? dc_zvram_give() : 0;
+        if (a && !dc_cold_l2_take(a)) pvr_mem_free((void *)(uintptr_t)a);
+        if (!a) l2_want = play_on;
+    }
     if (pk_short && !(l2_flip & 3)) pk_grow();
     if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
     l2_gfail_flip = 0;
@@ -1034,7 +1059,8 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_count();
     return 1;
 }
-/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's (2: nor that of a page
+/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot (a spare copy's goes back to its page at the next
+ * eviction: page 26 was read four times a play), 2 and 3 also a spare copy's (2: nor that of a page
  * read ahead; 3: for a page of the stage's list, as l2_file takes one) */
 static int l2_room(uint32_t pg, int spare) {
     uint8_t inf[sizeof l2_of / 8], skip[L2_MAX / 8];
@@ -1043,7 +1069,7 @@ static int l2_room(uint32_t pg, int spare) {
     int old = irq_disable();
     if (spare >= 2) l2_ahead(inf, skip);
     const uint32_t s = l2_cheapest(inf, spare >= 2 ? skip : NULL, &far, &dup);
-    const int ok = s != ~0u && (spare == 3 ? far > DUE_AHEAD : spare ? far == ~0u : l2_due(pg) < far);
+    const int ok = s != ~0u && (spare == 3 ? far > DUE_AHEAD : spare ? far == ~0u && (spare == 2 || !dup) : l2_due(pg) < far);
     irq_restore(old);
     return ok;
 }
