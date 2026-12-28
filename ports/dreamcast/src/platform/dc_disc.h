@@ -39,7 +39,7 @@ struct dc_disc_req {
     uint8_t opt;          /* 0: a read that stays bad (about 30 s of tries) stops the game on the hang screen. 1: may fail (a read-ahead), two
                            * tries at once. DC_DISC_TRY + k: may fail, one try, the caller's k-th: it pauses, others read meanwhile (music) */
     uint8_t ahead;        /* set by dc_disc_submit: DC_DISC_AHEAD */
-    uint8_t urgent;       /* the same: at the front, the game stands still for it */
+    uint8_t urgent;       /* the same: at the front, opt 0: the game stands still for it */
     uint32_t t0;          /* the same: ms */
 };
 #define DC_DISC_AHEAD (-1)   /* dc_disc_submit's `front`: at the end, and not begun while the drive is held (dc_disc_hold) */

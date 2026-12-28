@@ -50,6 +50,7 @@ int main(void) {
                 const int f = rand() % 3 - 1;
                 r->opt = (uint8_t)(rand() % 5); r->ahead = (uint8_t)rand();               /* what stood there before does not count */
                 if (dc_disc_submit(r, f) || r->ahead != (f < 0)) return bad("submit", s);
+                if (r->urgent != (f > 0 && !r->opt)) return bad("urgent", s);
                 at[r - q] = T;
                 if (f > 0) { memmove(m + 1, m, (size_t)mn * sizeof *m); m[0] = r; } else m[mn] = r;
                 mn++; break; }

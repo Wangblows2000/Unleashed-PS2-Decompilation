@@ -430,7 +430,7 @@ int dc_disc_submit(dc_disc_req *r, int front) {
     if (dc_vm_disc_asked) dc_vm_disc_asked();
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
-    r->next = 0; r->ahead = front < 0; r->urgent = front > 0; r->t0 = (uint32_t)timer_ms_gettime64();
+    r->next = 0; r->ahead = front < 0; r->urgent = front > 0 && !r->opt;   /* (a piece of music comes with front 1 too) */ r->t0 = (uint32_t)timer_ms_gettime64();
     if (front > 0) { r->next = g_head; g_head = r; if (!g_tail) g_tail = r; }
     else { if (g_tail) g_tail->next = r; else g_head = r; g_tail = r; }
     mutex_unlock(&g_q);
