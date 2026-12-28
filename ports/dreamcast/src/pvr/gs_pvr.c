@@ -1939,9 +1939,14 @@ static inline uint32_t tgt_txfmt(const tgt_t *T, int k) { return PVR_TXRFMT_RGB5
  * pixels under a 640-pixel DISPLAY, renders 1:1 into the left part of the picture) */
 static float tgt_wext(const tgt_t *T) { float w = T->fbw * 64.0f * T->sx; return w < T->pw ? w : T->pw; }
 
+/* The title: its back buffer (FBW 8 under a 640-pixel DISPLAY) is drawn at the display's size, and where the copy to the display is all that is left
+ * to draw it goes to the framebuffer itself (copy_gone).  Changes at a flip only, when no such target holds a picture in the other size. */
+static int full;
+extern uint32_t dc_game_title(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
+static inline int tgt_back(const tgt_t *T) { return T->used && T->screen && T->fbw == 8 && T->fbp != gs.disp_fbp; }
 static void tgt_geometry(tgt_t *T) {
     if (T->screen) {
-        float sw = gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
+        float sw = full && gs.disp_w == 640 && tgt_back(T) ? 512 : gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
         T->sx = 640.0f / sw; T->sy = 480.0f / sh; T->pw = 640; T->ph = 480;
         if (!T->gw) T->gw = (uint16_t)sw;
         if (!T->gh) { T->gh = (uint16_t)sh; tgr_chg = 1; }
@@ -5700,7 +5705,7 @@ static void ce_miss(void) {
 }
 void dc_gs_pvr_chain_end(void) {         /* a VIF1 DMA chain has been worked off (dc_ps2hw.c) */
     DC_TP_SYNC();                        /* (the game may write the chain's memory again) */
-    if (ce_n++ || !nscn) return;
+    if (ce_n++ || !nscn || full) return; /* (full: to the framebuffer at the flip) */
     if (gs_pvr_ce_wary) { gs_pvr_ce_wary--; return; }
     ce_calm++;
     VU_SCLOSE();
@@ -5910,6 +5915,52 @@ static void skip_flip(void) {
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
+/* d: the displayed target's open scene.  1: it held nothing but the game's copy of a back buffer drawn at the display's size (tgt_geometry `full`), pixel for
+ * pixel, all of it, in white, and that picture is not sent yet: it goes to the framebuffer in d's place.  Anything else in d (a fade, a second draw), a picture that
+ * went on from a capture or that something else reads too: 0, the copy stays. */
+static __attribute__((noinline)) int copy_gone(const int d) {
+    const scn_t *const s = &scn[d];
+    int b = -1, tex = 0;
+    if (strm >= 0 || s->src >= 0 || nseg >= SEG_MAX) return 0;
+    for (int k = 0; k < nscn; k++) if (k != d && !scn[k].drop && tg[scn[k].tgt].screen) {
+        if (scn[k].reads & s->reads) return 0;
+        if (s->reads == 1u << (scn[k].dst & 31) && scn[k].dst >= 0) { if (b >= 0) return 0; b = k; }
+    }
+    if (b < 0 || scn[b].src >= 0 || scn[b].sent || scn[b].to_fb || scn[b].order <= 0 || !tgt_back(&tg[scn[b].tgt])) return 0;
+    tgt_t *const B = &tg[scn[b].tgt];
+    if (B->open >= 0 || B->latest == scn[b].dst || tgt_wext(B) != 640.0f) return 0;
+    const uint32_t tcw = ((uint32_t)(uintptr_t)scr_buf[scn[b].dst] & 0x7FFFFF) >> 3;
+    float area = 0.0f, x[4], y[4]; uint32_t n = 0, skip = 1;
+    for (int j = 0; j < nseg; j++) if (seg_scn[j] == d) {
+        if ((segs[j].s[TA_PT] ^ segs[j].e[TA_PT]) | (segs[j].s[TA_TR] ^ segs[j].e[TA_TR])) return 0;
+        for (uint32_t i = segs[j].s[TA_OP]; i < segs[j].e[TA_OP]; i++) {
+            const uint32_t *const e = ta_entry(TA_OP, i); const float *const f = (const float *)(const void *)e;
+            if (e[0] >> 29 == 4) {
+                skip = !(e[1] >> 29);                               /* emit_none's */
+                n = 0;
+                if (!skip && (!(e[0] & 8) || (e[3] & 0x1FFFFF) != tcw || tex++)) return 0;
+            } else if (e[0] >> 29 != 7) return 0;
+            else if (!skip) {
+                const float u = f[4] * (float)tgt_tw(B, scn[b].dst) - f[1], v = f[5] * (float)B->th - f[2];
+                if (n > 3 || (e[6] & e[6] >> 8 & e[6] >> 16 & 255) != 255 || (e[7] & 0xFFFFFF) || !(fabsf(u) < 1.5f) || !(fabsf(v) < 1.5f)) return 0;
+                x[n] = f[1]; y[n++] = f[2];
+                if (e[0] >> 28 & 1) {                                /* a strip's end: a rectangle */
+                    if (n != 4 || x[0] != x[2] || x[1] != x[3] || y[0] != y[1] || y[2] != y[3]) return 0;
+                    area += fabsf((x[1] - x[0]) * (y[2] - y[0])); n = 0;
+                }
+            }
+        }
+    }
+    if (tex != 1 || !(fabsf(area - 640.0f * 480.0f) < 1500.0f)) return 0;
+    scn[d].order = ++seal_ctr; scn[d].drop = 1;
+    tgt_t *const D = &tg[s->tgt]; D->open = -1; D->latest = -1; D->flat = 0;
+    const tgt_t was = *B;                                         /* (cleared since, for the next picture) */
+    B->open = (int8_t)b; scn[b].order = 0;
+    line_put(scn[b].tgt);
+    scene_seal(b, 1, 0);
+    B->latest = was.latest; B->flat = was.flat; B->flat_col = was.flat_col;
+    return 1;
+}
 void dc_gs_pvr_flip(void) {
     DC_STAT(draw_thd = thd_get_current());
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
@@ -5948,7 +5999,7 @@ void dc_gs_pvr_flip(void) {
 #ifndef DC_NOSTATS
         if (D->open >= 0) { const uint32_t n = scn_entries(D->open); uc.dsp++; uc.dsp_n += n; if (n > uc.dsp_max) uc.dsp_max = n; }
 #endif
-        if (D->open >= 0) { line_put(disp); scene_seal(D->open, 1, 0); }
+        if (D->open >= 0 && !(full && copy_gone(D->open))) { line_put(disp); scene_seal(D->open, 1, 0); }
     }
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
     int on_screen = batch_submit();
@@ -5962,6 +6013,12 @@ void dc_gs_pvr_flip(void) {
     batch_reset();
     for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; if (tg[i].latest >= 0) tk[i].w = scr_w[tg[i].latest]; }
     frame_prims = 0; dirty = 1; geo.ok = 0; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
+    if (__builtin_expect((dc_game_title && dc_game_title()) != full, 0)) {
+        static uint8_t wait;                /* off after 4 pictures in any case: no other mode is drawn this way */
+        int held = 0;
+        for (int i = 0; i < TGT_MAX; i++) held |= tgt_back(&tg[i]) && tg[i].latest >= 0 && scr_stamp[tg[i].latest] + 1 >= frame_no;
+        if (!held || (full && ++wait > 4)) { full ^= 1; wait = 0; }
+    }
     if (on_screen) { fc_snap[frame_no & 7] = pvr_flips(); frame_no++; dc_gfx_stats.part_prev = dc_gfx_stats.part_frame; dc_gfx_stats.part_frame = 0;
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
     scr_idle_free();
