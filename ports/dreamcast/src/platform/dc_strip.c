@@ -289,6 +289,17 @@ NI void turn(const uint32_t *r, const uint32_t sw, uint32_t *const d, uint32_t n
     const float a = S.yu, b = S.yv;
     for (; n; n--, r += sw, q += 8) { const int32_t w = (int32_t)*r; q[0] += a * (float)(w >> 16); q[1] += b * (float)(int16_t)w; }
 }
+/* A colour matrix without light columns (a model the scene does not light: Gaia 1): every normal has the colour of its constant column.  flat_word: that one, as dc_skin_cu and dc_lit_c make it */
+AI uint32_t flat(const float *const C) {
+    const u32a *const c = (const u32a *)C;
+    return ((c[0] | c[1] | c[2] | c[4] | c[5] | c[6] | c[8] | c[9] | c[10]) << 1) == 0;
+}
+AI uint32_t flat_lane(const float x) { return x >= 0x1p31f ? 0x7FFFFFFFu : (uint32_t)(int32_t)x; }
+AI uint32_t flat_word(const float *const C, const uint32_t co) {
+    return (flat_lane(C[12]) >> 7 & 0xFF0000u) | (flat_lane(C[13]) >> 15 & 0xFF00u) | flat_lane(C[14]) >> 23 | co;
+}
+/* w into n entries of sw words */
+AI void fill(uint32_t *d, uint32_t n, const uint32_t sw, const uint32_t w) { do { *d = w; d += sw; } while (--n); }
 /* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d; with the environment map LIGHT_MAX at most: their lights and the records stay in the cache together, LK_N holds them */
 #define LIGHT_MAX 64u
 NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
@@ -305,6 +316,12 @@ NI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
             do { const uint32_t a = q[0], b = q[1], c = q[2]; q += 3; e[4] = a; e[5] = b; e[6] = c; e += 8; } while (--m);
             return;
         }
+    }
+    if (!(S.r->fam & DC_STRIP_ENV) && flat(SL.C)) {
+        ST(dc_strip_stats.lflat += n);
+        fill(d + 6, n, 8, flat_word(SL.C, S.k.co));
+        if (__builtin_expect((S.yu != 0.0f) | (S.yv != 0.0f), 0)) turn(rec, 6, d, n);
+        return;                                                   /* (no q: LK is on with an environment map only) */
     }
     dc_strip_xm(SL.N);
     if (S.r->fam & DC_STRIP_ENV) { dc_lit_e(rec + 4, l, n, d, SL.V); dc_skin_c(SL.C, l, d, n, S.k.co); }
@@ -1889,6 +1906,25 @@ NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb,
     dc_skin_n2(r[n].n, nl + 3 * n, q + k, part->nr - k, rb, &w1);
     dc_strip_xm(L); dc_skin_nl(nl + 3 * n, part->nu - n);
 }
+/* The second layer's colours are the first one's but for the alpha: the same colour matrix, and x (what is ORed to one, against the other's) in the alpha alone */
+AI uint32_t same_c(const float *const c2, const uint32_t x) {
+    uint32_t d = x << 8;
+    for (uint32_t i = 0; i < 16; i++) d |= fu(c2[i]) ^ fu(SL.C[i]);
+    return d == 0;
+}
+/* the colour words of the part's entries at u (from nl, if C has lights) */
+AI void cu(const float *const C, uint32_t *const u, const uint32_t co) {
+    if (flat(C)) fill(u + 4, part->nu, UW, flat_word(C, co)); else dc_skin_cu(C, nl, u, part->nu, co);
+}
+/* both layers' (s1 <= 0: the second one's alone, v: its entries) */
+NI void cu_two(const float *const c2, uint32_t *v, const int s1, const uint32_t co1, const uint32_t co2) {
+    if (s1 > 0) cu(SL.C, U, co1);
+    if (s1 <= 0 || !same_c(c2, co1 ^ co2)) { cu(c2, v, co2); return; }
+    const uint32_t *u = U + 4, x = co1 ^ co2;
+    uint32_t n = part->nu;
+    v += 4;
+    do { *v = *u ^ x; u += UW; v += UW; } while (--n);
+}
 /* Light colours of parts that are far and small on the screen, worked out in every second picture and kept for the one between (hw-skin2); positions are always this picture's.
  * An entry is a part drawn again: the n-th time in a picture is the n-th entry of it.  Kept colours are taken only one picture old, with the same materials and lights, and while the
  * light matrix of the part's first bone has turned by less than about 10 degrees.  No room: every picture as before */
@@ -2102,7 +2138,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
                 uint32_t *to = NULL;
-                if (!env && kept_light(rb, co, nc ? 2 : 1, &to)) lbf = ~0u;   /* (lb is not made) */
+                if (!env && flat(SL.C)) { cu(SL.C, U, co); lbf = ~0u; ST(dc_skin_stats.skflat++); }   /* (lb is not made) */
+                else if (!env && kept_light(rb, co, nc ? 2 : 1, &to)) lbf = ~0u;   /* (lb is not made) */
                 else {
                     const uint32_t kind = fam & (DC_STRIP_SKNC | DC_STRIP_SKENV);
                     if ((old ^ 1) | (lbf ^ kind)) {
@@ -2114,7 +2151,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
                     }
                     if (__builtin_expect(env != 0, 0)) u_env(ur, lbok & 2 ? SE.b : NULL, lbok & 1 ? lb : NULL, rb, SL.L, k);
                     else u_nrm(ur, lbok & 1 ? lb : NULL, rb, SL.L);
-                    dc_skin_cu(SL.C, nl, env ? U2 : U, part->nu, co);
+                    cu(SL.C, env ? U2 : U, co);
                     if (to) for (uint32_t i = 0; i < part->nu; i++) to[i] = U[UW * i + 4];
                 }
             }
@@ -2344,9 +2381,9 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
                 ST(dc_skin_stats.skoff++; dc_skin_stats.skoffv += part->nu);
             } else {
                 if (env) u_env(ur, even & 2 ? SE.b : NULL, even & 1 ? lb : NULL, rb, SL.L, k);
-                else u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
-                if (env) dc_skin_cu(C2, nl, U2, part->nu, c2); else dc_skin_cu(C2, nl, U - 4, part->nu, c2);
-                if (s1 > 0) dc_skin_cu(SL.C, nl, U, part->nu, c1);
+                else if (!(flat(SL.C) & flat(C2))) u_nrm(ur, even & 1 ? lb : NULL, rb, SL.L);
+                else ST(dc_skin_stats.skflat++);
+                cu_two(C2, env ? U2 : U - 4, s1, c1, c2);
             }
         }
     }
@@ -2497,9 +2534,9 @@ void dc_strip_report(void) {
            (unsigned long)s->verts, (unsigned long)s->entries, (unsigned long)s->out, (unsigned long)s->small, (unsigned long)s->behind,
            (unsigned long)s->away, (unsigned long)s->near, (unsigned long)s->room, (unsigned long)s->r_room, (unsigned long)s->r_state, (unsigned long)s->r_rows, (unsigned long)s->r_cull, (unsigned long)s->r_env, (unsigned long)s->r_done,
            (unsigned long)s->r_near, (unsigned long)s->r_far, (unsigned long)s->half, (unsigned long)s->undrawn);
-    printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
+    printf("lit strips: runs %lu, batches %lu, vertices %lu, of them coloured without lights %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts, (unsigned long)s->lflat);
     printf("skinned: runs %lu, batches %lu, vertices %lu, near plane / window %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts, (unsigned long)dc_skin_stats.sksome);
-    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
+    printf("skinned: two-layer slices %lu (over 184 entries: %lu), entries in one row %lu, parts with kept light %lu, without lights %lu, parts outside %lu (vertices %lu)\n", (unsigned long)dc_skin_stats.sktwo, (unsigned long)dc_skin_stats.skbig, (unsigned long)dc_skin_stats.skrow, (unsigned long)dc_skin_stats.skkept, (unsigned long)dc_skin_stats.skflat, (unsigned long)dc_skin_stats.skoff, (unsigned long)dc_skin_stats.skoffv);
 #ifndef DC_NOSTATS
     printf("two passes: queues of 1 to %u:", DC_TP_MAX); for (uint32_t i = 1; i <= DC_TP_MAX; i++) printf(" %lu", (unsigned long)dc_tp_stats.len[i]);
     static const char *const why[10] = { "no depth range", "far limit", "near plane", "depth line", "room", "first of its list", "depth fit", "state / rows / orthographic", "alpha", "reads" };

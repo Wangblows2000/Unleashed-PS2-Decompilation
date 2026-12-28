@@ -1201,8 +1201,9 @@ u32 __wrap_func_0028C810(void);
 u32 __real_func_0028C810(void) { return func_0028C810(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 u32 func_0028C770(u32 a0) { T(0xC770); T(a0); return 0; }
 /* func_00539F80 (__register_global_object): the task test's recording stub above */
-u32 func_0028CC20(u32 a0) { T(0xCC20); T(a0); return hsh(++ncall, a0); }
-u32 func_0028CC60(u32 a0) { T(0xCC60); T(a0); return hsh(++ncall, a0 + 1); }
+u32 func_0028CC90(u32 a) { T(0xCC90); T(a); return 1; } u32 func_0028CCD0(u32 a) { T(0xCCD0); T(a); return 2; }
+u32 func_0028CC20(u32 a) { if (!M32(a)) func_0028CC90(a); M32(a)++; return a; }   /* as the original's; the native walk has them in place */
+u32 func_0028CC60(u32 a) { if (!--M32(a)) func_0028CCD0(a); return a; }
 u32 func_0028C2D0(u32 a0, u32 a1, u32 a2, u32 a3) {
     T(0xC2D0); T(a0); T(a1); T(a2); T(a3); const u32 h = hsh(++ncall, a1 ^ a3);
     if ((h & 7) == 0) M32(a3 + 0x144 + 0x20) ^= 1;          /* the next node turns busy / idle */

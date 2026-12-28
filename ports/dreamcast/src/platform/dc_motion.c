@@ -18,7 +18,6 @@
 
 #define MO_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define MO_F(a) (*(volatile float *)(uintptr_t)(a))
-#define MO_H(a) (*(volatile int16_t *)(uintptr_t)(a))
 #define MO_INLINE static inline __attribute__((always_inline))
 #define MO_OBJ  0x00873C50u   /* gp - 0x4320 */
 #define MO_HOOK 0x00873E98u   /* gp - 0x40D8 */
@@ -89,108 +88,129 @@ uint32_t __wrap_func_00518EE0(uint32_t pf, uint32_t mode, float a, float b, floa
     return r;
 }
 
-/* the last key at or before the frame: keys of 1 << sh bytes that start with a float / with a short */
-MO_INLINE uint32_t mo_find(uint32_t keys, uint32_t n, uint32_t sh, float f) {
-    uint32_t lo = 0, hi = n;
-    while (hi - lo >= 2) { const uint32_t m = (lo + hi) >> 1; if (f < MO_F(keys + (m << sh))) hi = m; else lo = m; }
-    return lo;
-}
-MO_INLINE uint32_t mo_findh(uint32_t keys, uint32_t n, uint32_t sh, float f) {
-    const int32_t t = (int16_t)(int32_t)f;
-    uint32_t lo = 0, hi = n;
-    while (hi - lo >= 2) { const uint32_t m = (lo + hi) >> 1; if (t < MO_H(keys + (m << sh))) hi = m; else lo = m; }
-    return lo;
+/* The game's memory, read without volatile: nothing here is written behind the compiler's back but by the calls */
+typedef union { uint32_t u; int32_t i; float f; int16_t h[2]; } __attribute__((may_alias)) mo_w;
+typedef struct { uint32_t ty, mode; int32_t node; float lo, hi, a, b; uint32_t nk, r20, keys; } __attribute__((may_alias)) mo_track;
+_Static_assert(sizeof(mo_track) == 0x28, "mo_track");
+#define MO_P(a) ((mo_w *)(uintptr_t)(a))
+
+/* the last key at or before the frame (the first one when there is none), the original's probes: keys of w words that start with a float */
+MO_INLINE const mo_w *mo_find(const mo_track *tr, uint32_t w, float f, uint32_t *left) {
+    const mo_w *k = MO_P(tr->keys);
+    uint32_t n = tr->nk, below = 0;
+    while (n >= 2) { const uint32_t h = n >> 1; const mo_w *const m = k + h * w; if (f < m->f) { below += n - h; n = h; } else { k = m; n -= h; } }
+    *left = below;                                                /* 0: it is the last key */
+    return k;
 }
 /* a track of floats: all three (n 3, 16 byte keys) or one (8 byte keys) */
-static void mo_float(uint32_t o, uint32_t tr, uint32_t ip, float f, uint32_t n) {
-    const uint32_t keys = MO_W(tr + 0x24), nk = MO_W(tr + 0x1C), sh = n == 3 ? 4 : 3;
-    const uint32_t i = mo_find(keys, nk, sh, f), k = keys + (i << sh), k1 = k + (1u << sh);
-    if (ip == 4 || (int32_t)i >= (int32_t)(nk - 1)) { for (uint32_t c = 4; c <= 4 * n; c += 4) MO_W(o + c - 4) = MO_W(k + c); return; }
-    const float t1 = MO_F(k1), a = mo_div(f - t1, MO_F(k) - t1), b = 1.0f - a;
-    for (uint32_t c = 4; c <= 4 * n; c += 4) MO_F(o + c - 4) = MO_F(k1 + c) * b + MO_F(k + c) * a;
+static __attribute__((noinline, optimize("O2"))) void mo_float(mo_w *o, const mo_track *tr, uint32_t ip, float f, uint32_t n) {
+    uint32_t left;
+    const mo_w *const k = n == 3 ? mo_find(tr, 4, f, &left) : mo_find(tr, 2, f, &left);
+    if (n == 3) {
+        if (ip == 4 || !left) { o[0].u = k[1].u; o[1].u = k[2].u; o[2].u = k[3].u; return; }
+        const float t1 = k[4].f, a = mo_div(f - t1, k[0].f - t1), b = 1.0f - a;
+        const float x = k[5].f * b + k[1].f * a, y = k[6].f * b + k[2].f * a, z = k[7].f * b + k[3].f * a;
+        o[0].f = x; o[1].f = y; o[2].f = z;
+    } else {
+        if (ip == 4 || !left) { o[0].u = k[1].u; return; }
+        const float t1 = k[2].f, a = mo_div(f - t1, k[0].f - t1), b = 1.0f - a;
+        o[0].f = k[3].f * b + k[1].f * a;
+    }
 }
 /* a track of angles, whole numbers in 32 bits */
-MO_INLINE void mo_angle(int32_t *o, uint32_t tr, uint32_t ip, float f, uint32_t n) {
-    const uint32_t keys = MO_W(tr + 0x24), nk = MO_W(tr + 0x1C), sh = n == 3 ? 4 : 3;
-    const uint32_t i = mo_find(keys, nk, sh, f), k = keys + (i << sh), k1 = k + (1u << sh);
-    if (ip == 4 || (int32_t)i >= (int32_t)(nk - 1)) { for (uint32_t c = 0; c < n; c++) o[c] = (int32_t)MO_W(k + 4 + 4 * c); return; }
-    const float t1 = MO_F(k1), a = mo_div(f - t1, MO_F(k) - t1);
-    if (n == 1) { const float b = 1.0f - a; o[0] = (int32_t)((float)(int32_t)MO_W(k1 + 4) * b + (float)(int32_t)MO_W(k + 4) * a); return; }
+static __attribute__((noinline)) void mo_angle(int32_t *o, const mo_track *tr, uint32_t ip, float f, uint32_t n) {
+    uint32_t left;
+    const mo_w *const k = mo_find(tr, n + 1, f, &left), *const k1 = k + n + 1;
+    if (ip == 4 || !left) { for (uint32_t c = 0; c < n; c++) o[c] = k[1 + c].i; return; }
+    const float t1 = k1->f, a = mo_div(f - t1, k->f - t1);
+    if (n == 1) { const float b = 1.0f - a; o[0] = (int32_t)((float)k1[1].i * b + (float)k[1].i * a); return; }
     for (uint32_t c = 0; c < 3; c++) {
-        const int32_t v1 = (int32_t)MO_W(k1 + 4 + 4 * c), dv = (int32_t)(MO_W(k + 4 + 4 * c) - (uint32_t)v1);
+        const int32_t v1 = k1[1 + c].i, dv = (int32_t)(k[1 + c].u - (uint32_t)v1);
         o[c] = (int32_t)((float)v1 + a * (float)dv);
     }
 }
 /* the same in 16 bits, keys of 8 / 4 bytes */
-MO_INLINE void mo_angleh(int32_t *o, uint32_t tr, uint32_t ip, float f, uint32_t n) {
-    const uint32_t keys = MO_W(tr + 0x24), nk = MO_W(tr + 0x1C), sh = n == 3 ? 3 : 2;
-    const uint32_t i = mo_findh(keys, nk, sh, f), k = keys + (i << sh), k1 = k + (1u << sh);
-    if (ip == 4 || (int32_t)i >= (int32_t)(nk - 1)) { for (uint32_t c = 0; c < n; c++) o[c] = MO_H(k + 2 + 2 * c); return; }
-    const int32_t t1 = MO_H(k1), a = (int32_t)mo_div(65536.0f * (f - (float)t1), (float)(MO_H(k) - t1));
-    for (uint32_t c = 0; c < n; c++) {
-        const int32_t v1 = MO_H(k1 + 2 + 2 * c), dv = (int16_t)(MO_H(k + 2 + 2 * c) - v1);
-        o[c] = (int16_t)(v1 + ((int32_t)((uint32_t)a * (uint32_t)dv) >> 16));
+static __attribute__((noinline, optimize("O2"))) void mo_angleh(int32_t *o, const mo_track *tr, uint32_t ip, float f, uint32_t n) {
+    const int32_t t = (int16_t)(int32_t)f;
+    const uint32_t w = (n + 1) >> 1;                              /* words a key */
+    const mo_w *k = MO_P(tr->keys);
+    uint32_t m = tr->nk, left = 0;
+    while (m >= 2) { const uint32_t h = m >> 1; const mo_w *const p = k + h * w; if (t < p->h[0]) { left += m - h; m = h; } else { k = p; m -= h; } }
+    const int16_t *const v = k->h, *const v1 = k[w].h;
+    if (ip == 4 || !left) { for (uint32_t c = 1; c <= n; c++) *o++ = v[c]; return; }
+    const int32_t t1 = v1[0], a = (int32_t)mo_div(65536.0f * (f - (float)t1), (float)(v[0] - t1));
+    for (uint32_t c = 1; c <= n; c++) {
+        const int32_t e = v1[c], dv = (int16_t)(v[c] - e);
+        *o++ = (int16_t)(e + ((int32_t)((uint32_t)a * (uint32_t)dv) >> 16));
     }
 }
 
-/* one node from track k on; the first track of a later node, or k when there is none (as the original) */
-static uint32_t mo_node(uint32_t out, uint32_t nd, uint32_t n, uint32_t mo, uint32_t k, float frame) {
-    const uint32_t fl = MO_W(nd), order = fl & 0xF00, first = k;
-    uint32_t ret = first, rot = 0, made = 0;
+/* one node from track k on; the first track of a later node, or the number of tracks when there is none (then none of a later node is left either) */
+static __attribute__((optimize("O2"))) uint32_t mo_node(uint32_t out, uint32_t node, uint32_t n, uint32_t mo, uint32_t k, float frame) {
+    const mo_w *const nd = MO_P(node);
+    mo_w *const op = MO_P(out);
+    const uint32_t fl = nd[0].u, order = fl & 0xF00, cnt = MO_W(mo + 0xC);
+    const mo_track *tr = (const mo_track *)(uintptr_t)(MO_W(mo + 0x10) + k * 0x28u);
+    uint32_t ret = cnt, rot = 0, made = 0;
     MO_LOCAL int32_t r[3];
     r[0] = r[1] = r[2] = 0;
     float f = 0.0f;
-    MO_W(out) = MO_W(nd + 0xC); MO_W(out + 4) = MO_W(nd + 0x10); MO_W(out + 8) = MO_W(nd + 0x14);
-    MO_W(out + 0x20) = MO_W(nd + 0x24); MO_W(out + 0x24) = MO_W(nd + 0x28); MO_W(out + 0x28) = MO_W(nd + 0x2C);
+    { const uint32_t x = nd[3].u, y = nd[4].u, z = nd[5].u; op[0].u = x; op[1].u = y; op[2].u = z; }
+    { const uint32_t x = nd[9].u, y = nd[10].u, z = nd[11].u; op[8].u = x; op[9].u = y; op[10].u = z; }
     if (!(fl & 2)) {
-        r[0] = (int32_t)MO_W(nd + 0x18);
-        if (!(fl & 0x1C000u)) { r[1] = (int32_t)MO_W(nd + 0x1C); r[2] = (int32_t)MO_W(nd + 0x20); }
+        r[0] = nd[6].i;
+        if (!(fl & 0x1C000u)) { r[1] = nd[7].i; r[2] = nd[8].i; }
     }
-    for (; (int32_t)k < (int32_t)MO_W(mo + 0xC); k++) {
-        const uint32_t tr = MO_W(mo + 0x10) + k * 0x28u;
-        const int32_t id = (int32_t)MO_W(tr + 8);
-        if ((int32_t)n < id) { ret = k; break; }
-        const uint32_t ty = MO_W(tr);
-        if (id != (int32_t)n || !ty || !(MO_F(tr + 0xC) <= frame) || !(frame <= MO_F(tr + 0x10))) continue;
-        const uint32_t mode = MO_W(tr + 4), ip = mode & 0xE77;
-        if (!mo_range(&f, mode, MO_F(tr + 0x14), MO_F(tr + 0x18), frame)) continue;
+    for (; (int32_t)k < (int32_t)cnt; k++, tr++) {
+        if ((int32_t)n < tr->node) { ret = k; break; }
+        const uint32_t ty = tr->ty;
+        if (tr->node != (int32_t)n || !ty || !(tr->lo <= frame) || !(frame <= tr->hi)) continue;
+        const uint32_t mode = tr->mode, ip = mode & 0xE77, held = mode & 0x1F0040u;
+        if (held == 0x10000u) {                                   /* once: the frame itself */
+            f = frame;
+            if (!(tr->a <= f) || !(f < tr->b)) continue;
+        } else {
+            float g = f;
+            const uint32_t on = mo_range(&g, mode, tr->a, tr->b, frame);
+            f = g;
+            if (!on) continue;
+        }
         const uint32_t plain = ip == 2 || ip == 4;
         if (ty & 0x7800) {
             const uint32_t w = ty & 0x7800, one = w == 0x800 || w == 0x1000 || w == 0x2000, h = (ty & 0x1C) == 0x10;
             if (plain && (one || w == 0x3800)) {
                 int32_t *const o = one ? r + (w >> 12) : r;
-                if (h) { if (one) mo_angleh(o, tr, ip, f, 1); else mo_angleh(o, tr, ip, f, 3); }
-                else if (one) mo_angle(o, tr, ip, f, 1); else mo_angle(o, tr, ip, f, 3);
+                if (h) mo_angleh(o, tr, ip, f, one ? 1 : 3); else mo_angle(o, tr, ip, f, one ? 1 : 3);
                 rot |= 1;
             } else {
                 if (!made) {   /* the quaternion of the rest pose, for a track that writes only a part of it */
                     const uint32_t s = fl & 2;
                     made = 1;
-                    mo_quat((volatile float *)(uintptr_t)(out + 0x10), s ? 0 : (int32_t)MO_W(nd + 0x18), s || (fl & 0x1C000u) ? 0 : (int32_t)MO_W(nd + 0x1C),
-                            s || (fl & 0x1C000u) ? 0 : (int32_t)MO_W(nd + 0x20), order);
+                    mo_quat((volatile float *)(uintptr_t)(out + 0x10), s ? 0 : nd[6].i, s || (fl & 0x1C000u) ? 0 : nd[7].i,
+                            s || (fl & 0x1C000u) ? 0 : nd[8].i, order);
                 }
                 __asm__ __volatile__("" : : "r"(r) : "memory");
-                rot |= func_00519600(tr, (uint32_t)(uintptr_t)r, out + 0x10, order, 0, 0, 0, 0, f);
+                rot |= func_00519600((uint32_t)(uintptr_t)tr, (uint32_t)(uintptr_t)r, out + 0x10, order, 0, 0, 0, 0, f);
                 __asm__ __volatile__("" : : "r"(r) : "memory");
             }
         } else if (ty & 0x700) {
             const uint32_t w = ty & 0x700;
-            if (plain && w == 0x700) mo_float(out, tr, ip, f, 3);
-            else if (plain && (w == 0x100 || w == 0x200 || w == 0x400)) mo_float(out + (w >> 9) * 4, tr, ip, f, 1);
-            else func_00519F50(tr, out, 0, 0, 0, 0, 0, 0, f);
+            if (plain && w == 0x700) mo_float(op, tr, ip, f, 3);
+            else if (plain && (w == 0x100 || w == 0x200 || w == 0x400)) mo_float(op + (w >> 9), tr, ip, f, 1);
+            else func_00519F50((uint32_t)(uintptr_t)tr, out, 0, 0, 0, 0, 0, 0, f);
         } else if (ty & 0x38000u) {
             const uint32_t w = ty & 0x38000u;
-            if (plain && w == 0x38000u) mo_float(out + 0x20, tr, ip, f, 3);
-            else if (plain && (w == 0x8000 || w == 0x10000u || w == 0x20000u)) mo_float(out + 0x20 + (w >> 16) * 4, tr, ip, f, 1);
-            else func_0051A130(tr, out + 0x20, 0, 0, 0, 0, 0, 0, f);
+            if (plain && w == 0x38000u) mo_float(op + 8, tr, ip, f, 3);
+            else if (plain && (w == 0x8000 || w == 0x10000u || w == 0x20000u)) mo_float(op + 8 + (w >> 16), tr, ip, f, 1);
+            else func_0051A130((uint32_t)(uintptr_t)tr, out + 0x20, 0, 0, 0, 0, 0, 0, f);
         } else if (ty & 0xC0000u) {
             MO_LOCAL uint32_t e[8];
             __asm__ __volatile__("" : : "r"(e) : "memory");
-            if (!func_0051A310((uint32_t)(uintptr_t)e, tr, f)) continue;
-            const uint32_t t2 = MO_W(mo + 0x10) + k * 0x28u;
-            e[0] = n; memcpy(e + 1, &frame, 4); e[3] = mo; e[4] = k; e[5] = MO_W(t2); e[6] = MO_W(t2 + 4); e[7] = MO_W(MO_OBJ);
+            if (!func_0051A310((uint32_t)(uintptr_t)e, (uint32_t)(uintptr_t)tr, f)) continue;
+            e[0] = n; memcpy(e + 1, &frame, 4); e[3] = mo; e[4] = k; e[5] = tr->ty; e[6] = tr->mode; e[7] = MO_W(MO_OBJ);
             __asm__ __volatile__("" : : "r"(e) : "memory");
             ((uint32_t (*)(uint32_t))mips_resolve(MO_W(MO_HOOK)))((uint32_t)(uintptr_t)e);
+            __asm__ __volatile__("" : : : "memory");
         }
     }
     if (rot == 1 || !made) mo_quat((volatile float *)(uintptr_t)(out + 0x10), r[0], r[1], r[2], order);

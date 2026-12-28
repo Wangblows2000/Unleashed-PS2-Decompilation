@@ -2,7 +2,7 @@
  * addresses, the original frees (func_000D57A0 / D5860, D5680) are ported from the decomp, dc_vm_anon_release records
  * the released pages. Covers: switch scan (stale block + neighbour headers + pool items pinned, free pages released),
  * stale free (no release, entry dropped), release at the next switch, merged-block release on a current free,
- * corrupt chain -> off.   make -C tests/mem heaprel_host */
+ * a file being read while its heap is emptied (mode change) -> finished first, corrupt chain -> off.   make -C tests/mem heaprel_host */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdint.h>
@@ -41,6 +41,25 @@ uint32_t __real_func_000D57A0(uint32_t p) {
 uint32_t __real_func_000D56E0(uint32_t p) { (void)p; return 1; }
 uint32_t pool_frees;
 uint32_t __real_func_000D5680(uint32_t p) { pool_frees++; uint32_t s = W(p + 0x38); W(p + 0x34) = W(s + 8); W(s + 8) = p; W(s + 0x10)--; return 1; }
+/* the game's file loader (func_000D4810), first request only: 2 open -> 3 -> 4 -> closed; a file object whose page was
+ * given back reads as zero: the open never ends (on the target: 151 polls, then the fault) */
+#define FILEIO_AT 0x00872C6Cu
+#define LOADER 0x00872E00u
+#define REQ    0x00872E80u
+static int pg(uint32_t a);
+static int lost, closed, polls;
+void func_000D4810(uint32_t m) {
+    uint32_t r = W(m + 0x20), f;
+    if (!r) return;
+    f = W(r + 0xA4);
+    if (W(r) >= 2 && W(r) <= 4 && pg(f)) { lost++; return; }
+    switch (W(r)) {
+    case 2: W(r + 0x10) = 0x00B40000; W(r) = 3; break;
+    case 3: W(r) = 4; polls = 5; break;
+    case 4: if (--polls) break; closed++; W(r) = 7; W(m + 0x20) = W(r + 0xA8); break;
+    }
+}
+void dc_heaprel_empty(uint32_t t) __attribute__((weak));     /* the code before it: no such call */
 #include "../../src/mem/dc_heaprel.c"
 
 #define DESC 0x00877280u
@@ -105,6 +124,28 @@ int main(void) {
       __wrap_func_000D57A0(b + 0x40);
       CHECK("merged_release", pg(0x1410000) && pg(0x1420000) && pg(0xB10000) && pg(0x1D00000) && !pg(0xB00000));
       CHECK("merged_one_block", (W(0x00B00000 + 0x10) >> 1) == 0x01300000 && !(W(0x00B00000 + 0x10) & 1)); }
+    /* a mode change with a file open: heaps 2..11 emptied one by one (func_000D8640; the call dc_heapshadow.c makes),
+     * laid out anew, then the loader runs on. For each state in which the game's cancel does nothing, or a read runs */
+    for (uint32_t state = 1; state <= 4; state++) {
+        uint32_t s10[3] = {0x40000, 0x80, 0x2FF80}, sN2[1] = {0x01200000}, s1[1] = {0x100}, sE[1] = {0x70000}; int u10[3] = {0, 1, 0}, u0[1] = {0};
+        for (int i = 2; i < 10; i++) heap(i, 0x00A00000 + (i - 2) * 0x100, 0x100, 1, s1, u0);
+        heap(10, 0x00A10000, 0x70000, 3, s10, u10); heap(11, 0x00B00000, 0x01300000, 1, sN, uN);
+        memset(rel, 0, sizeof rel); lost = closed = 0; polls = 5;
+        W(FILEIO_AT) = LOADER; W(LOADER + 0x20) = REQ; W(REQ + 0xA8) = 0; W(REQ) = state;
+        W(REQ + 0xA4) = state > 1 ? 0x00A50020 : 0; W(REQ + 0x10) = state > 2 ? 0x00B40000 : 0;
+        for (int i = 2; i < 12; i++) {
+            if (dc_heaprel_empty) dc_heaprel_empty(DESC + i * 0x30);
+            if (i == 10) heap(10, 0x00A10000, 0x70000, 1, sE, u0);
+            else if (i == 11) heap(11, 0x00B00000, 0x01300000, 1, sN, uN);
+        }
+        dc_heaprel_switch(2);
+        heap(10, 0x00A10000, 0x70000, 1, sE, u0); heap(11, 0x00C00000, 0x01200000, 1, sN2, uN);
+        for (int k = 0; k < 151 && W(LOADER + 0x20); k++) func_000D4810(LOADER);
+        char nm[48]; snprintf(nm, sizeof nm, "empty_with_file_state%u", (unsigned)state);
+        CHECK(nm, pg(0xA50000) && !lost && (state == 1 ? W(REQ) == 1 && !closed : closed == 1));   /* 1: nothing open yet, stays */
+        W(FILEIO_AT) = 0;
+    }
+    heap(11, 0x00B00000, 0x01300000, 1, sN, uN);
     /* corrupted chain -> off */
     W(DESC + 11 * 0x30 + 8) = 0x01300000; W(0x00B00000 + 0x10) = (0x100 << 1) | 1; W(0x00B00000 + 4) = 0x00B00000 + 0x200;
     dc_heaprel_switch(1);

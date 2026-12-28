@@ -87,6 +87,7 @@ static void eols(uint32_t *d, uint32_t n, uint32_t s) { for (; s; s &= s - 1) d[
 static void far_to(uint32_t *d, uint32_t n, uint32_t a) { (void)d; (void)n; (void)a; out(1, d, 100); }
 C
 grep -m1 '^AI uint32_t top1(' $S
+sed -n '/^AI uint32_t flat(/,/^}/p; /^AI uint32_t flat_lane(/p; /^AI uint32_t flat_word(/,/^}/p; /^AI void fill(/p; /^AI uint32_t same_c(/,/^}/p; /^AI void cu(/,/^}/p; /^NI void cu_two(/,/^}/p' $S
 sed -n '/^AI uint32_t less(/,/^}/p; /^typedef struct .* ends_t;/p; /^AI uint32_t ends_of(/p; /^AI void ends(/,/^}/p; /^NI uint32_t skin_two(/,/^}/p' $S
 cat <<'C'
 static uint32_t slow, slow_at[64], most;

@@ -22,6 +22,12 @@
  *    - The free of a current block runs the original free first; then the 64 KiB pages wholly inside the payload of
  *      the merged free block (the block, joined with free neighbours) that no stale entry touches go back. Only a
  *      block inside its descriptor's current region qualifies.
+ * 3. A heap is emptied: the game's mode change (func_000D8640) empties heaps 2..11 with one call each, before the new
+ *    mode lays them out; dc_heapshadow.c calls dc_heaprel_empty first. An object there is dead for the allocator, so 1.
+ *    gives its pages back. The file loader (func_000D4810) outlives the mode, and the game's cancel (func_000D4F80) does
+ *    nothing between a request's open and its read (states 2, 3): the file object of such a request then lies in a page
+ *    that reads as zero. The open never ends, the loader closes it after 151 polls and frees a block without an owner
+ *    (fault in func_000D57A0). The PS2 kept the old bytes and finished the read. So the file is finished first here.
  * Any inconsistency in a scan (chain break, size out of range) or an allocation failure turns the release off for
  * good and logs "heaprel: off". dc_heaprel_on (.data) = 0 turns it off from the start (tests patch the ELF). */
 #include <stdint.h>
@@ -55,6 +61,19 @@ static spool_t sp[NSP];
 static int nsp;
 
 static struct { uint32_t switches, sw_pages, fr_pages, frees, st_frees, sp_frees, skipped; } hs;
+
+/* Heap t (descriptor) is about to be emptied: the file being read is finished first when its file object or its buffer
+ * lies in that heap. Only the loader's first request can be open; the others hold nothing but their name. */
+#define FILEIO   0x00872C6Cu   /* the loader: +0x20 first request; request: +0 state, +0x10 buffer, +0xA4 file object */
+extern void func_000D4810(uint32_t loader);
+void dc_heaprel_empty(uint32_t t) {
+    uint32_t m = RD(FILEIO), lo = RD(t), n = RD(t + 4), r, k = 0;
+    if (!m || !n) return;
+    while ((r = RD(m + 0x20)) && RD(r) - 2u <= 2u && (RD(r + 0xA4) - lo < n || RD(r + 0x10) - lo < n)) {
+        if (!k++) printf("heaprel: heap %u emptied with a file open (state %u): finished first\n", (unsigned)((t - DESC) / 0x30), (unsigned)RD(r));
+        func_000D4810(m);          /* 2 open, 3 start, 4 wait (its status poll lets the reader run), then closed */
+    }
+}
 
 static void off(const char *why) {
     if (!dc_heaprel_on) return;

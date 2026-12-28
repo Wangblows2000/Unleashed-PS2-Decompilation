@@ -38,8 +38,9 @@ u32 func_0027FF00(FA); u32 func_0027FEE0(FA); u32 func_004F6E30(FA); u32 func_00
 u32 func_0027FF20(FA); u32 func_0027FF30(FA); u32 func_0027FF40(FA);
 u32 func_000D2130(u32 a, u32 i) { T(0xD2130); T(a); T(i); M32(0x00873D88u) = a + 0x40; M32(0x00873D8Cu) = i & 7; M32(0x00873D90u) = 1; return 1; }
 u32 func_00286620(u32 a, u32 b) { T(0x286620); T(a); T(b); M32(a + 4) = M32(b + 4); return 0; }
-u32 func_0028CC20(u32 a) { T(0xCC20); T(a); return 1; }
-u32 func_0028CC60(u32 a) { T(0xCC60); T(a); return 2; }
+u32 func_0028CC90(u32 a) { T(0xCC90); T(a); return 1; } u32 func_0028CCD0(u32 a) { T(0xCCD0); T(a); return 2; }
+u32 func_0028CC20(u32 a) { if (!M32(a)) func_0028CC90(a); M32(a)++; return a; }   /* as the original's; the native walk has them in place */
+u32 func_0028CC60(u32 a) { if (!--M32(a)) func_0028CCD0(a); return a; }
 u32 func_00537AE0(u32 a, u32 b, u32 c) { T(0x37AE0); T(b); T(c); return 3; }
 u32 func_00539F80(u32, u32, u32) { abort(); }
 u32 func_0028C770(u32) { abort(); }
