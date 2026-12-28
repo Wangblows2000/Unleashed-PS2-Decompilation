@@ -3491,17 +3491,10 @@ static void fk_build(void) {
     static uint32_t PF_NAME(NREG, R0, R1, R2, XYZF, TYPE, MODE)(const uint32_t *w, uint32_t ngroups, pf_io_t *io) { \
         PF_LOCALS PF_BODY(NREG, R0, R1, R2, XYZF, TYPE, MODE) PF_STORE return done;                                \
     }
-/* specialised layouts: {RGBAQ,ST}/{ST,RGBAQ} (+FOG) STQ, {RGBAQ,UV}/{UV,RGBAQ}, RGBAQ only; XYZ2 or XYZF2; strip/list;
- * untextured {RGBAQ,ST}/{ST,RGBAQ} strips (mode 0 with ST registers: the VU1 mesh layout ST RGBAQ XYZF2 when the
- * direct TA path does not take the packet, untextured PATH2/3 strips; ~0.9 KB each, so strips only, no FOG) */
-#define PF_STQ(X, NREG, R0, R1, R2, XYZF, TYPE) X(NREG, R0, R1, R2, XYZF, TYPE, 1) X(NREG, R0, R1, R2, XYZF, TYPE, 2)
-#define PF_TYPE(X, T)                                                                                              \
-    PF_STQ(X, 3, 1, 2, 0, 0, T) PF_STQ(X, 3, 2, 1, 0, 0, T) PF_STQ(X, 3, 1, 2, 0, 1, T) PF_STQ(X, 3, 2, 1, 0, 1, T) \
-    X(3, 1, 3, 0, 0, T, 0) X(3, 3, 1, 0, 0, T, 0) X(2, 1, 0, 0, 0, T, 0) X(2, 1, 0, 0, 1, T, 0)
-#define PF_ST0(X) X(3, 1, 2, 0, 0, 4, 0) X(3, 2, 1, 0, 0, 4, 0) X(3, 1, 2, 0, 1, 4, 0) X(3, 2, 1, 0, 1, 4, 0)
-/* sprites: {RGBAQ,UV}/{UV,RGBAQ}, RGBAQ only, {RGBAQ,ST}/{ST,RGBAQ} STQ; XYZ2 (others: pf_generic) */
-#define PF_SPR(X) X(3, 1, 3, 0, 0, 6, 0) X(3, 3, 1, 0, 0, 6, 0) X(2, 1, 0, 0, 0, 6, 0) PF_STQ(X, 3, 1, 2, 0, 0, 6) PF_STQ(X, 3, 2, 1, 0, 0, 6)
-#define PF_LIST(X) PF_TYPE(X, 4) PF_TYPE(X, 3) PF_STQ(X, 4, 2, 1, 0xA, 0, 4) PF_STQ(X, 4, 1, 2, 0xA, 0, 4) PF_ST0(X) PF_SPR(X)
+/* specialised layouts: those that ran in a trace. RGBAQ XYZF2 and ST RGBAQ XYZF2 strips (all of 106 traces of c21b to c25, stages and bosses), ST RGBAQ
+ * XYZ2 / XYZF2 lists (none of those, but in gametext/text_order.txt from an earlier one). Every other one takes pf_generic, the same body with the
+ * layout read at run time (tests/pvr/pf_host.sh): 33 further ones were 32 KB of resident code, half a page frame of the game's memory */
+#define PF_LIST(X) X(2, 1, 0, 0, 1, 4, 0) X(3, 2, 1, 0, 1, 4, 0) X(3, 2, 1, 0, 1, 4, 1) X(3, 2, 1, 0, 1, 4, 2) X(3, 2, 1, 0, 0, 3, 1) X(3, 2, 1, 0, 1, 3, 1)
 PF_LIST(PF_FN)
 static uint32_t pf_generic(const uint32_t *w, uint32_t ngroups, pf_io_t *io) {   /* any other layout / mode */
     const unsigned nreg = gif.nreg, xyzf = (gif.key >> 16) & 1, type = gs.prim & 7, mode = fk.mode;
