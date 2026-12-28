@@ -1583,9 +1583,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - hw-stopen: `dc_strip.c` ends an open batch with gs_pvr.c's own `vu_close` (`gs_pvr_vu_shut`) instead of the kernels' way (`dc_vu1_caller_fp`, `fb_end`, `gs_pvr_vu_end`), which stays for a batch with a new depth sample, unfinished entries or a
   depth step still to apply. On Lancer's c25 trace 57 of 125 batches an update ended there. `late_tr` and `run_ended` are called only when the state's own list has ended, their first question (Lancer: 117 and 131 calls an update that did nothing).
   Estimate -0.2..-0.3 ms where a list ends early, less elsewhere; not traced.
-- hw-stopen, second patch: `build_state` goes to the table at once for the other GS context too (the second layer of a two-layer material), when its FRAME, SCISSOR and XYOFFSET are known to be the target's (`geo.same`). Gaia 1 on c25: 57 of 62
-  `state_full` calls an update were this change. Estimate -0.3 ms there. `pvrtest_run.c` now writes both contexts, the same or different values, and turns CTXT.
-- Both patches: `run_eq.sh` against hw-c26 66051e518 on corpus_nc, sk, skb, tue3: 48 frames and 1,813 lines equal. Thin spots: the short way for the other context was taken 11 times only, no run had a culling of its own and no two-layer skinned mesh (`skin_two`) was drawn; one-layer skinned runs: 2,540.
+- hw-stopen, second patch (1ebdde84a, `build_state`'s short way for the other GS context, `geo.same`): taken out of hw-c26 again. `run_eq.sh` 41cdcc5f9 against 3f10c51b5 with two-layer meshes and culling: 5 of 48 frames differ; cause open.
 ## hw-dgn (2026-12-28): Egg Dragoon (0x57) split. NOT run in the game yet, gain estimated
 - c23b, two windows, cache model x 1.14: 68.5 / 71.3 ms without the checks. Against five other bosses of the same disc its own part was the effect models through the VU1 kernels (~3.5), the pointer bound
   (~2.5: `ta_opb_words`, `ta_opb_est`), single particle quads (~0.9), key frame poses (0.7). All but the last are changed since (hw-nep, `opb_near`, `dc_quads_draw`). No window of c24 or later exists yet.
