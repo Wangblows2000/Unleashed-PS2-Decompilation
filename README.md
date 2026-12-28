@@ -6,8 +6,7 @@ turns back into the original machine code, byte for byte.
 
 ## Dreamcast port (this branch)
 
-`ports/dreamcast/` holds a native Sega Dreamcast port for a stock 16 MiB console. Release `26a47a108` (28 December 2026) is tested in the
-emulator only; state, open faults and speed are in `ports/dreamcast/HANDOFF.md`. The disc is built from your own copy of the game (`ports/dreamcast/easybuild/`).
+`ports/dreamcast/` holds a native Sega Dreamcast port for a stock 16 MiB console. The disc is built from your own copy of the game (`ports/dreamcast/easybuild/`).
 
 ## Progress
 
