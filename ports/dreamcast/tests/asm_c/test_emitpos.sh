@@ -43,8 +43,10 @@ func_00516E00 0 1 0 -
 func_00516E20 0 1 0 -
 func_0067B4B8 0 2 0 -
 func_00680488 0 0 0 -
+func_00518920 1 0 0 - k
+func_005189C0 1 0 0 - k
 M
-for a in $L; do
+for a in $L 00518920 005189C0; do
   $PY tools/bin2asm.py $a > $T/a.cpp; MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $T/a.cpp $T/m_$a.cpp
   sed -i -e "s/func_\($(echo $L | sed 's/ /\\|/g')\)/orig_\1/g" -e 's/dummy; u8 frame/dummy; static u8 frame/' $T/m_$a.cpp
   $CXX -c -o $T/m_$a.o $T/m_$a.cpp

@@ -5,7 +5,7 @@
  * separate matrix is a local one. The random numbers are taken in the original's order. Test: tests/asm_c/test_emitpos.sh.
  * The stack has room for the three pushes of the original (the effects never fill it), so its "full" case is not kept. */
 #include "vec3.h"
-#include "ic.h"
+#include "trig16.h"
 typedef int32_t s32;
 #define W(a) (*(u32 *)(uintptr_t)(a))
 #define F(a) (*(f32 *)(uintptr_t)(a))
@@ -23,10 +23,6 @@ static NOI u32 rnd(void) {   /* 0x680488 & 0x7FFF */
 }
 static NOI f32 unit(void) { return 0x1p-15f * (f32)(s32)rnd(); }
 static NOI s32 deg(u32 a) { return (s32)ee_div(65536.0f * I(a), 360.0f); }
-typedef f32 (*trig_t)(u32);
-static NOI f32 trig(u32 slot, u32 a) { static dc_ic_t ic[2]; return ((trig_t)mips_ic(&ic[slot == 0x00870A20u], W(slot)))(a); }
-#define COS(a) trig(0x00870A1Cu, a)
-#define SIN(a) trig(0x00870A20u, a)
 static NOI s32 angle(f32 y, f32 x) { return (s32)(F(0x008700B4u) * func_0067B4B8(y, x)); }
 static NOI u32 around(u32 a) { return ((a << 1) * (rnd() >> 4) - (a << 11)) >> 11; }   /* a random angle up to a, both ways */
 static NOI s32 within(u32 a) { const u32 d = (u32)deg(a); return (s32)(((d * (rnd() >> 4)) >> 10) - d); }
