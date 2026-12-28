@@ -1627,3 +1627,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 ## hw-pal128 (2026-12-28): prompts take half a palette bank. NOT run in the game yet
 - 0x57 alone, idle: `cp_ev_aa_ps202` (128x64, beside `cp_ev_aa_ps201`) was not drawn in 101 pictures in a row on c26, 100 on c25: about 37 palettes of 16 colours + 2 of 256 need 69 of the 64 units. No two palettes of 16 have the same colours, all are in use.
 - The 37 T8 prompts: 128 colours are 42 to 61 dB and at most 7 of 255 off; ARGB4444 would be 33 to 45 dB and 22 off. Host model with this load: 300 of 300 draws lost -> 0.
+## hw-quadrun (2026-12-28): effect quads in larger packets, a shorter loop. ESTIMATE, not run in the emulator or on a console
+- Counted (c26/c27 traces, an update): 0x4E 47 nodes of 12 emitters, 44 packets for 89 quads, dc_quads_draw 0.81 ms, all effects about 2.4 ms; Moray 36 nodes of 5, 0.51 ms; late 0x18 25 of 3. Beetle, Keeper, Lancer, Gaia 2 not counted.
+- One DC_QUADS packet an emitter instead of one a node (dc_particle.c pt_from / pt_to): the game sends nothing between two nodes of an emitter. About 900 cycles a packet saved: 0.15 ms in 0x4E and Moray.
+- dc_quads_draw: corners by FTRV, constants and u v once a group, the window's test only if the first corner is beyond it, entries by MOVCA.L. 3,666 -> 3,004 instructions a quad drawn on tests/sh4/quad_many.sh's quads (-18 %).
+- Together 0.3 to 0.4 ms in 0x4E, 0.2 to 0.3 in Moray, about 0.1 to 0.2 elsewhere. A larger group is more often refused for its depth range (then a quad at a time): not counted.
