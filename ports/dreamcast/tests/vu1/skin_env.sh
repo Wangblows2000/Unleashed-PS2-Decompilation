@@ -8,7 +8,7 @@ S=${1:-src/platform/dc_strip.c}; K=${2:-src/platform/dc_skin_sh4.c}; T=$(mktemp 
 python3 - "$K" > $T/asm.h <<'P'
 import re, sys
 t = open(sys.argv[1]).read(); print('static const char *const ASM[] = {')
-for f in 'dc_skin_n1 dc_skin_na dc_skin_nb dc_skin_nl dc_skin_v1 dc_skin_v2 dc_skin_e dc_skin_e2 dc_skin_e12'.split():
+for f in 'dc_skin_nl dc_skin_v1 dc_skin_v2 dc_skin_e dc_skin_e2 dc_skin_e12'.split():
     b = t[t.index('"_%s:\\n"' % f):]; b = b[:b.index('END(' + f + ')')]
     print('"!%s",' % f); [print('"%s",' % x.replace('\\t', ' ')) for x in re.findall(r'"\s*([^"]*?)\\n"', b)[1:] if x.strip() and '.align' not in x]
 print('0 };')
@@ -99,9 +99,13 @@ static void go(const char *f, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
 }
 #define P_(x) ((uint32_t)(uintptr_t)(x))
 static void dc_strip_xm(const float *m) { memcpy(XM, m, 64); }
-static void dc_skin_n1(const int16_t *r, float *l, uint32_t n) { go("dc_skin_n1", P_(r), P_(l), n, 0); }
-static void dc_skin_na(const int16_t *r, float *l, uint32_t n) { go("dc_skin_na", P_(r), P_(l), n, 0); }
-static void dc_skin_nb(const int16_t *r, float *l, uint32_t n, const float *w) { go("dc_skin_nb", P_(r), P_(l), n, P_(w)); }
+/* (the loops over runs: tests/sh4/skin_runs.sh proves them; here their sums) */
+static void xf(const float *m, const int16_t *n, float w, float *o) { for (int j = 0; j < 3; j++) o[j] = m[j] * n[0] + m[4 + j] * n[1] + m[8 + j] * n[2] + m[12 + j] * w; }
+static void dc_skin_n1(const int16_t *r, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m) {
+    for (; nr--; q++) for (int i = 0; i < q->n; i++, r += 10, l += 3) { xf(m + 16 * q->a, r, 1, l); for (int j = 0; j < 3; j++) l[j] += fabsf(l[j]); } }
+static void dc_skin_n2(const int16_t *r, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m, const float *w1) {
+    for (; nr--; q++) for (int i = 0; i < q->n; i++, r += 10, l += 3) { float a[3], b[3]; xf(m + 16 * q->a, r, 0, a); xf(m + 16 * q->b, r, 0, b); const float w = (uint16_t)r[3] * *w1;
+        for (int j = 0; j < 3; j++) l[j] = a[j] + (b[j] - a[j]) * w; const float s = 1.0f / sqrtf(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]); for (int j = 0; j < 3; j++) l[j] *= s; } }
 static void dc_skin_nl(float *l, uint32_t n) { go("dc_skin_nl", P_(l), n, 0, 0); }
 static void dc_skin_v1(const int16_t *r, uint32_t *w, uint32_t n, const float *ab) { go("dc_skin_v1", P_(r), P_(w), n, P_(ab)); }
 static void dc_skin_v2(const float *l, uint32_t *w, uint32_t n, const float *ab) { go("dc_skin_v2", P_(l), P_(w), n, P_(ab)); }
@@ -112,7 +116,7 @@ static uint32_t U_[8 + UW * (DC_NM1_UMAX + 2)] __attribute__((aligned(32))), U2[
 #define U (U_ + 8)
 static const dc_nm1_part_t *part;
 C
-sed -n '/^AI void fresh(/,/^}/p; /^AI const float \*u_next(/p; /^AI void u_xm(/p; /^NI void u_env(/,/^}/p' $S
+sed -n '/^AI void fresh(/,/^}/p; /^AI uint32_t u_ones(/,/^}/p; /^NI void u_env(/,/^}/p' $S
 cat <<'C'
 static double rnd(double a, double b) { return a + (b - a) * (rand() / (double)RAND_MAX); }
 static void rot(float *m) { double q[4], s = 0; for (int i = 0; i < 4; i++) { q[i] = rnd(-1, 1); s += q[i] * q[i]; } s = 1 / sqrt(s + 1e-9); for (int i = 0; i < 4; i++) q[i] *= s;
@@ -166,13 +170,13 @@ C
 sed -i 's/const float ab\[4\] = {\(.*\)};\(.*\)/static float ab[4]; { const float t_[4] = {\1}; memcpy(ab, t_, 16); }/' $T/t.cpp   # (the machine's addresses have 32 bits: not the host's stack)
 case "$BREAK" in
   "") ;;
-  blend) sed -i 's/if (!one) { u_xm(rb + 16 \* q->b, y); dc_skin_nb(r->n, l, n, &w1); }/if (!one) ;/' $T/t.cpp;;
+  blend) sed -i 's/(b\[j\] - a\[j\]) \* w; const/0; const/' $T/t.cpp;;
   lift) sed -i 's/k->vb - SE.up\[1\] \* k->va/k->vb/' $T/t.cpp;;
   fog) python3 - $T/asm.h <<'P'
 import sys; p = sys.argv[1]; t = open(p).read(); i = t.index('"!dc_skin_e12"'); j = t.index('mov.l\tr9,@r8', i); t = t[:j] + 'nop' + t[j + 12:]; open(p, 'w').write(t)
 P
   ;;
-  step) sed -i 's/w += UW \* n;/w += 3 * n;/' $T/t.cpp;;
+  step) sed -i 's/w += UW \* q\[i\].n/w += 3 * q[i].n/' $T/t.cpp;;
   *) echo "BREAK=$BREAK?"; exit 2;;
 esac
 g++ -O1 -w -fpermissive -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off -I$T -o $T/t $T/t.cpp

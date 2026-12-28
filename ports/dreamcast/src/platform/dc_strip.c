@@ -1558,12 +1558,10 @@ void dc_strip_go(const dc_tp_t *const q) {
 typedef struct {                        /* dc_skin_sh4.c: this order */
     float fa, fb, qm, qc, r2, w1; uint32_t fogmask, x80;
 } dc_skin_k_t;
-uint32_t dc_skin_p1(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, uint32_t n);
-void dc_skin_h(const dc_nm1_sk_t *r, uint32_t *u, uint32_t n);
-uint32_t dc_skin_p2(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, uint32_t n);
-void dc_skin_n1(const int16_t *nrm, float *l, uint32_t n);
-void dc_skin_na(const int16_t *nrm, float *l, uint32_t n);
-void dc_skin_nb(const int16_t *nrm, float *l, uint32_t n, const float *w1);
+uint32_t dc_skin_p1(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, const dc_nm1_run_t *q, uint32_t nr, const float *m);
+uint32_t dc_skin_p2(const dc_skin_k_t *k, const dc_nm1_sk_t *r, uint32_t *u, const dc_nm1_run_t *q, uint32_t nr, const float *m);
+void dc_skin_n1(const int16_t *nrm, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m);
+void dc_skin_n2(const int16_t *nrm, float *l, const dc_nm1_run_t *q, uint32_t nr, const float *m, const float *w1);
 void dc_skin_nl(float *l, uint32_t n);
 void dc_skin_e(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
 void dc_skin_e1(const dc_nm1_ev_t *e, const uint32_t *u, uint32_t *d, uint32_t n, const float *uv);
@@ -1742,23 +1740,24 @@ AI void u_depth(void) {
     const uint32_t b = a + w;
     memcpy(&ur2[0], &a, 4); memcpy(&ur2[1], &b, 4);
 }
-/* the matrix the run q's second or the next run's first step takes, fetched a line on each side of this step's dc_strip_xm: a second pref waits for the first one's line */
-AI const float *u_next(const float *const m, const dc_nm1_run_t *const q, const dc_nm1_run_t *const e) { return m + 16 * (q + 1 < e ? q[1].a : q->a); }
-AI void u_xm(const float *const m, const float *const next) { __builtin_prefetch(next); dc_strip_xm(m); __builtin_prefetch(next + 8); }
+/* the part's runs of one bone (the converter puts them first) and their vertices */
+AI uint32_t u_ones(uint32_t *const nv) {
+    const dc_nm1_run_t *const q = dc_nm1_runs(part);
+    uint32_t k = 0, n = 0;
+    while (k < part->nr && q[k].a == q[k].b) n += q[k++].n;
+    *nv = n;
+    return k;
+}
 /* positions, and the command words; ubad: how many may be outside the window of K or the GS range.  The depth range at once, while they are in the cache, if u_look will want it */
 NI void u_pos(const dc_skin_k_t *const K, const dc_nm1_sk_t *r, const uint32_t known) {
-    uint32_t *u = U, good = 0;
-    const dc_nm1_run_t *q = dc_nm1_runs(part), *const e = q + part->nr;
+    const dc_nm1_run_t *const q = dc_nm1_runs(part);
+    uint32_t good = 0, n;
+    const uint32_t k = u_ones(&n);
     for (uint32_t *d = U, *const o = d + UW * part->nu; d < o; d += 4 * UW) {   /* four vertices are three lines; as fresh() */
         ta_movca(d, 0xE0000000u); d[UW] = 0xE0000000u; ta_movca(d + 8, 0xE0000000u); d[2 * UW] = 0xE0000000u; ta_movca(d + 16, 0xE0000000u); d[3 * UW] = 0xE0000000u;
     }
-    for (; q < e; q++) {
-        const uint32_t n = q->n;
-        const float *const x = u_next(mb, q, e);
-        if (q->a == q->b) { u_xm(mb + 16 * q->a, x); good += dc_skin_p1(K, r, u, n); }
-        else { u_xm(mb + 16 * q->a, mb + 16 * q->b); dc_skin_h(r, u, n); u_xm(mb + 16 * q->b, x); good += dc_skin_p2(K, r, u, n); }
-        r += n; u += UW * n;
-    }
+    if (k) good = dc_skin_p1(K, r, U, q, k, mb);
+    if (k < part->nr) good += dc_skin_p2(K, r + n, U + UW * n, q + k, part->nr - k, mb);
     ubad = part->nu - good; ur2k = ubad | (known ^ 1);
     if (ubad) uout = u_range(); else if (!known) u_depth();
 }
@@ -1777,25 +1776,17 @@ AI uint32_t u_off(const float *const w, const dc_vu1_ta_t *const k, const float 
     } while (u < e);
     return ubad == 0 || (!uout && ur2[0] * S.zi > ql && ur2[1] * S.zi < qh);   /* (0: u_pos has found all of them inside u_window's range) */
 }
-/* nl = 2 max(L (N, 1), 0) of the unit normals N: one matrix m of a bone does it all; two bones (or m == NULL: a bone that scales unevenly): blended by the bones rb, made a unit vector, then L */
+/* nl = 2 max(L (N, 1), 0) of the unit normals N: one matrix m of a bone does it all; two bones (or m == NULL: a bone that scales unevenly, blended with itself): blended by the bones rb, made a unit vector, then L */
 NI void u_nrm(const dc_nm1_sk_t *r, const float *const m, const float *const rb, const float *const L) {
     static const float w1 = 1.0f / 65535.0f;
-    float *l = nl, *from = NULL;
-    const dc_nm1_run_t *q = dc_nm1_runs(part), *const e = q + part->nr;
+    const dc_nm1_run_t *const q = dc_nm1_runs(part);
+    uint32_t n = 0;
+    const uint32_t k = m ? u_ones(&n) : 0;
     fresh(nl, 12 * part->nu);
-    for (; q < e; q++) {
-        const uint32_t n = q->n, one = q->a == q->b;
-        const float *const y = u_next(m && q + 1 < e && q[1].a == q[1].b ? m : rb, q, e);
-        if (one && m) { u_xm(m + 16 * q->a, y); dc_skin_n1(r->n, l, n); }
-        else {
-            if (!from) from = l;
-            u_xm(rb + 16 * q->a, one ? y : rb + 16 * q->b); dc_skin_na(r->n, l, n);
-            if (!one) { u_xm(rb + 16 * q->b, y); dc_skin_nb(r->n, l, n, &w1); }
-            else for (float *x = l; x < l + 3 * n; x += 3) { const float s = iroot(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); x[0] *= s; x[1] *= s; x[2] *= s; }
-        }
-        r += n; l += 3 * n;
-    }
-    if (from) { dc_strip_xm(L); dc_skin_nl(from, (uint32_t)(l - from) / 3u); }
+    if (k) dc_skin_n1(r->n, nl, q, k, m);
+    if (k == part->nr) return;
+    dc_skin_n2(r[n].n, nl + 3 * n, q + k, part->nr - k, rb, &w1);
+    dc_strip_xm(L); dc_skin_nl(nl + 3 * n, part->nu - n);
 }
 /* Light colours of parts that are far and small on the screen, worked out in every second picture and kept for the one between (hw-skin2); positions are always this picture's.
  * An entry is a part drawn again: the n-th time in a picture is the n-th entry of it.  Kept colours are taken only one picture old, with the same materials and lights, and while the
@@ -1861,30 +1852,25 @@ NI void u_env(const dc_nm1_sk_t *r, const float *const me, const float *const m,
     static const float w1 = 1.0f / 65535.0f;
     const float ab[4] = { k->ua, k->ub - SE.up[0] * k->ua, k->va, k->vb - SE.up[1] * k->va };   /* (SE's rows are lifted by up) */
     const uint32_t nu = part->nu;
-    const dc_nm1_run_t *q = dc_nm1_runs(part), *const e = q + part->nr;
-    float *l = nl;
+    const dc_nm1_run_t *const q = dc_nm1_runs(part);
+    uint32_t n = 0;
+    const uint32_t ones = me && m ? u_ones(&n) : 0;
     uint32_t *w = U2 + 2;
     fresh(nl, 12 * nu);
     fresh(U2, 24 * nu);
-    if (me && m) for (; q < e && q->a == q->b; q++) {
-        const uint32_t n = q->n;
-        u_xm(me + 16 * q->a, m + 16 * q->a); dc_skin_v1(r->n, w, n, ab);
-        u_xm(m + 16 * q->a, u_next(q + 1 < e && q[1].a == q[1].b ? me : rb, q, e)); dc_skin_n1(r->n, l, n);
-        r += n; l += 3 * n; w += UW * n;
+    if (ones) {
+        const dc_nm1_sk_t *x = r;
+        for (uint32_t i = 0; i < ones; x += q[i].n, w += UW * q[i].n, i++) {
+            __builtin_prefetch(me + 16 * q[i + 1 < ones ? i + 1 : i].a);
+            dc_strip_xm(me + 16 * q[i].a); dc_skin_v1(x->n, w, q[i].n, ab);
+        }
+        dc_skin_n1(r->n, nl, q, ones, m);
     }
-    if (q == e) return;
-    float *const from = l;
-    for (; q < e; q++) {
-        const uint32_t n = q->n, one = q->a == q->b;
-        const float *const y = u_next(rb, q, e);
-        u_xm(rb + 16 * q->a, one ? y : rb + 16 * q->b); dc_skin_na(r->n, l, n);
-        if (!one) { u_xm(rb + 16 * q->b, y); dc_skin_nb(r->n, l, n, &w1); }
-        else for (float *x = l; x < l + 3 * n; x += 3) { const float s = iroot(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); x[0] *= s; x[1] *= s; x[2] *= s; }
-        r += n; l += 3 * n;
-    }
-    const uint32_t n = (uint32_t)(l - from) / 3u;
-    dc_strip_xm(SE.L); dc_skin_v2(from, w, n, ab);
-    dc_strip_xm(L); dc_skin_nl(from, n);
+    if (n == nu) return;
+    float *const from = nl + 3 * n;
+    dc_skin_n2(r[n].n, from, q + ones, part->nr - ones, rb, &w1);
+    dc_strip_xm(SE.L); dc_skin_v2(from, w, nu - n, ab);
+    dc_strip_xm(L); dc_skin_nl(from, nu - n);
 }
 #define U_ENV(r, u, d, n) dc_skin_e2(r, u, d, n, (int32_t)((const char *)U2 - (const char *)U))
 #define U_ENV2(r, u, d1, d2, n, uv) dc_skin_e12(r, u, d1, n, d2, (int32_t)((const char *)U2 - (const char *)U), uv)   /* and the first layer's */
