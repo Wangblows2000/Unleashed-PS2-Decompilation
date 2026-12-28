@@ -33,15 +33,21 @@ static uint8_t hc_mem[HC_ARENA] __attribute__((aligned(32)));
 static hc_e hc_tab[HC_N];
 static uint32_t hc_pos, hc_next;
 uint32_t dc_hkachunk_live;     /* entries that may be valid: the free hook looks no further at 0 */
+static uint32_t hc_lo, hc_hi;  /* the lowest and highest data address of the entries that may be valid */
 extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
 
-void dc_hkachunk_freed(uint32_t lo, uint32_t hi) {
-    uint32_t n = 0;
+static void hc_span(uint32_t data) {
+    if (!dc_hkachunk_live) { hc_lo = hc_hi = data; dc_hkachunk_live = 1; return; }
+    if (data < hc_lo) hc_lo = data;
+    if (data > hc_hi) hc_hi = data;
+}
+void dc_hkachunk_freed(uint32_t lo, uint32_t hi) {   /* every game heap free: nearly all lie outside the span (each entry is lines of its own) */
+    if (!dc_hkachunk_live || hi <= hc_lo || lo > hc_hi) return;
+    dc_hkachunk_live = 0;
     for (hc_e *e = hc_tab; e < hc_tab + HC_N; e++) {
         if (e->size && e->data >= lo && e->data < hi) e->size = 0;
-        n += e->size != 0;
+        if (e->size) hc_span(e->data);
     }
-    dc_hkachunk_live = n;
 }
 /* the words of the animation the decoder reads: +0x24 block size, +0x28 / +0x29 (one word), +0x30, +0x34, +0x38, +0x44,
  * +0x4C, +0x54; and the track count */
@@ -249,7 +255,7 @@ static __attribute__((noinline)) uint32_t hc_block(uint32_t a0, uint32_t a1, uin
     e->data = data; e->block = block;
     hc_key(e->key, a0, a2); hc_src(e->src, src);
     memcpy(e->vf[0], dc_vu0_vf[7], 5 * 16); memcpy(e->vf[5], dc_vu0_acc, 16);
-    e->size = size; dc_hkachunk_live = 1;
+    e->size = size; hc_span(data);
     return buf;
 }
 uint32_t __wrap_func_0053FE40(HC_ARGS) {
