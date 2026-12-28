@@ -273,11 +273,13 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
  * pointer); func_00286560 is the decomp's. Trees outside the heap block
  * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
 #define CSDM_PW 4u
+#define CSDM_LIT  0x00700000u   /* the game's own data, where its constant names lie */
+#define CSDM_LITN 0x00180000u
 typedef uint32_t __attribute__((may_alias)) pk_w;
 /* nw: whole words in front of the word with the name's NUL, last: that word's bytes up to the NUL */
 typedef struct { uint32_t tree, cnt, lb, ub, use, last; uint8_t valid, nw, pad[2]; char key[CSDM_ML]; } pk_ent;
 static pk_ent *pk;
-static uint32_t *pk_tag;      /* the entries' name pointers, a set's four in one cache line (behind pk) */
+static uint32_t *pk_tag;      /* the entries' name pointers (or the sum of a name's text, pk_look), a set's four in one cache line (behind pk) */
 static int pk_state;           /* 0 not yet, 1 on, -1 off */
 static uint32_t pk_clock;
 static struct { uint32_t calls, hits, miss, skip, inval, chk, mism; } ps;
@@ -305,12 +307,16 @@ static uint32_t pk_look(uint32_t m, uint32_t key, uint32_t *ref) {
         if (!pk) return 0;
     }
     const char *k = (const char *)(uintptr_t)key;
-    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * CSDM_PW;
+    /* a name of the program's data stands for its text; one put together in a string object or on the stack ("ef_boost_cell0" + number) has
+     * another pointer, or other bytes behind the same pointer, at every question: it goes by its text */
+    uint32_t tag = key;
+    if (key - CSDM_LIT >= CSDM_LITN) for (uint32_t i = 0; i < CSDM_ML && k[i]; i++) tag = (i ? tag * 31u : 0x80000000u) + (uint8_t)k[i];
+    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (tag * 0x85EBCA77u)) >> 27) * CSDM_PW;
     uint32_t lb, ub;
     pk_ent *e = 0;
     for (uint32_t w = 0; w < CSDM_PW && !e; w++) {
         pk_ent *x = &pk[set + w];
-        if (pk_tag[set + w] != key) continue;
+        if (pk_tag[set + w] != tag) continue;
         if (x->valid && x->tree == tree && x->cnt == cnt) {
             uint32_t i = 0;
             if (!(key & 3u)) {   /* the name's bytes up to its NUL, by words */
@@ -350,7 +356,7 @@ static uint32_t pk_look(uint32_t m, uint32_t key, uint32_t *ref) {
             e = &pk[set];   /* a free way, else the one used longest ago */
             for (uint32_t w = 1; w < CSDM_PW && e->valid; w++)
                 if (!pk[set + w].valid || pk[set + w].use < e->use) e = &pk[set + w];
-            pk_tag[e - pk] = key;
+            pk_tag[e - pk] = tag;
             e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             e->nw = (uint8_t)(len >> 2); e->last = 0xFFFFFFFFu >> (24u - 8u * (len & 3u));
