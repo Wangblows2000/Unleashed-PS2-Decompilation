@@ -102,7 +102,11 @@ def play_gap(t, tr, ser, end):
         if t.get('pause', none) <= y and x < t.get('again', none): continue
         i, j = bisect.bisect_right(sf, x) - 1, bisect.bisect_right(sf, y) - 1
         if i >= 0 and all(v == 8 for _, v in st[i:j + 1]): best = (y - x, x)
-    return best + ('; '.join(s[:60] for f, s in ser if best[0] and best[1] <= f <= best[1] + best[0] + 20 and CAUSE.match(s))[:170],)   # (the log comes a little late)
+    if not best[0]: return best + ('',)
+    x, y = best[1], best[1] + best[0]; pg = [(f, [int(v, 16) for v in s.split()[6:8]]) for f, s in ser if re.match(r'pg( [0-9a-f]+){8}', s)]   # (tools/prof/pgline.py)
+    p, q = next((v for f, v in reversed(pg) if f <= x), None), next((v for f, v in pg if f >= y), None)
+    back = ['%d file pages read back in %d ms' % (q[0] - p[0], (q[1] - p[1]) // 1000)] if p and q and q[0] > p[0] else []        # between the two pg lines around the gap
+    return best + ('; '.join(back + [s[:60] for f, s in ser if x <= f <= y + 20 and CAUSE.match(s)])[:200],)      # (the log comes a little late)
 
 
 def judge(runs, elf):
@@ -134,7 +138,7 @@ def judge(runs, elf):
             if 'loaded' not in t: bad.append('NOT LOADED')
             elif 'run_end' not in t: bad.append('STOPPED at field %d' % last)
             gap = play_gap(t, tr, ser, e)
-            if gap[0] > 30: bad.append('%d fields without an update in play at field %d (%s)' % gap)
+            if gap[0] > 30: bad.append('%d fields without an update in play at field %d (the log nearby: %s)' % gap)
             if wait > 300: bad.append('stood still %d fields' % wait)
             bad += sorted({s[:110] for s in lines if RED.search(s) and 'no FATAL' not in s})[:3]
             bad += ['%s %d' % (w, grown(n)) for n, w in (('held', 'scenes not sent (K)'), ('lost', 'draws without their texture (N)'), ('rtmo', 'render timeouts (T)'), ('holly', 'TA errors (E)')) if grown(n)]
