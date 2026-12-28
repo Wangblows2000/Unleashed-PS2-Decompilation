@@ -1592,7 +1592,6 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern void dc_cold_file_missed(uint32_t sa, uint32_t eo) __attribute__((weak));   /* src/mem/dc_cold.c, stats builds: the "fp:" line */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
-extern int dc_cold_l2_take(uint32_t a) __attribute__((weak));   /* a raw slot's VRAM block becomes a code slot: 1 = taken */
 extern int dc_cold_l2_spare(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_file_far(void) __attribute__((weak));
 extern int dc_cold_file_keep(uint32_t sa, uint32_t eo, uint32_t far) __attribute__((weak));   /* dropped now it would come back from the disc */
@@ -2177,7 +2176,6 @@ static int rt_add(void *p) {                            /* a block of VRAM becom
     return q < RT_MAX;
 }
 extern uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_cold.c: a code slot that costs little */
-static uint32_t vraw_out(uint32_t bytes, int code);
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     static uint32_t rs0;                                 /* pages that came back (restored, read again) until the last call */
     const uint32_t rs = zs.restored + fs.rereads;
@@ -2186,11 +2184,9 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     use_update();
     lk_step();
     const int spare = dc_cold_l2_spare && play_raw() ? dc_cold_l2_spare(vram_free) : 0x7FFF;   /* slots the code can do without */
-    /* The play has asked for more pages since: one back a flip, an empty one first, and straight to the code cache.  Through the free VRAM it did not get
-     * there (the cache leaves l2_keep free), so nothing was given back: 0x24 section 1, 8 slots here, 22 there for 33 pages, 13 of them read again and again */
-    if (spare < 0 && nrt) {
+    if (spare < 0 && nrt) {                              /* the play has asked for more pages since: one back a flip, an empty one first */
         const uint32_t ms = rt_rel_ms, u = rt_rel_u;
-        const int ok = vraw_out(DC_VM_FRAME, dc_cold_l2_take != NULL) != 0;
+        const int ok = dc_vm_vraw_release(DC_VM_FRAME) != 0;
         rt_rel_ms = ms; rt_rel_u = u;                    /* (no texture pressure) */
         rts.back += (uint32_t)ok;
         return (unsigned)ok;
@@ -2229,7 +2225,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     }
     return n;
 }
-static uint32_t vraw_out(uint32_t bytes, int code) {   /* code: the blocks go to the code cache as they are, no VRAM is freed */
+uint32_t dc_vm_vraw_release(uint32_t bytes) {
     uint32_t got = 0;
     for (int kind = 0; kind < 2 && got < bytes; kind++)
         while (got < bytes) {
@@ -2246,12 +2242,11 @@ static uint32_t vraw_out(uint32_t bytes, int code) {   /* code: the blocks go to
             void *p = rt_take(s);
             rt_rel_ms = now_ms() | 1u; rt_rel_u = upd_n;
             irq_restore(o);
-            if (!code || !dc_cold_l2_take((uint32_t)(uintptr_t)p)) pvr_mem_free(p);
+            pvr_mem_free(p);
             got += DC_VM_FRAME;
         }
     return got;
 }
-uint32_t dc_vm_vraw_release(uint32_t bytes) { return vraw_out(bytes, 0); }
 /* VRAM zframe of the compressed store back to VRAM (i25, carve; src/mem/dc_zvram.c dc_zvram_release, texture backend,
  * after the raw tier and before L2 code slots): its blocks move to free blocks of the other zframes; a pool frame is
  * added (anon_frame_opt: may store the coldest page) while they lack room. Returns the zframe's VRAM address once it

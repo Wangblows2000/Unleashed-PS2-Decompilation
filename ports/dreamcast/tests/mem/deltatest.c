@@ -87,8 +87,6 @@ static void top_last(void) { for (unsigned q = 0; q < RT_MAX; q++) if (!rta[q]) 
 static void *ad_thread(void *a) { (void)a; ad_pass(); return NULL; }
 uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static int c_give;
-static int c_take; static unsigned c_taken; static uint32_t c_tat[64];   /* c_take: 1 = the code cache takes the raw slots' blocks, 0 = its table is full */
-int dc_cold_l2_take(uint32_t a) { if (!c_take || c_taken == 64) return 0; c_tat[c_taken++] = a; return 1; }
 uint32_t dc_cold_l2_give(uint32_t lo, uint32_t hi) { (void)lo; (void)hi; return c_give ? (c_give--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
@@ -1467,15 +1465,8 @@ play:;
                 o = irq_disable(); fforget(&reg[qid], 0); const int st = rt_store(i0); irq_restore(o);
                 const unsigned n1 = nrt; const uint32_t bk = rts.back;
                 c_spare = 0; dc_vm_vraw_grow(8u << 20); const unsigned n2 = nrt;
-                c_spare = -1; c_take = 1; c_taken = 0;
-                uint32_t was[RT_MAX]; unsigned nw = 0; for (unsigned q = 0; q < RT_MAX; q++) if (rta[q]) was[nw++] = (uint32_t)rta[q];
-                const uint32_t fr0 = (uint32_t)pvr_mem_available();
-                dc_vm_vraw_grow(0); const unsigned one = c_taken;           /* one a flip, also with no VRAM free */
-                for (int q = 0; q < 40; q++) dc_vm_vraw_grow(0);
-                c_spare = 0x7FFF; c_take = 0;
-                unsigned own = 0; for (unsigned q = 0; q < c_taken; q++) for (unsigned w = 0; w < nw; w++) own += c_tat[q] == was[w];
-                CHECK("play_raw_take", one == 1 && c_taken == n1 && own == n1 && (uint32_t)pvr_mem_available() == fr0, "first flip %u, taken %u of %u, %u of them raw slots, VRAM free %lu -> %lu", one, c_taken, n1, own, (unsigned long)fr0, (unsigned long)pvr_mem_available());
-                for (unsigned q = 0; q < c_taken; q++) pvr_mem_free((void *)(uintptr_t)c_tat[q]);
+                c_spare = -1; for (int q = 0; q < 40; q++) dc_vm_vraw_grow(8u << 20);
+                c_spare = 0x7FFF;
                 const int back = nrt == 0 && !rts.held && rts.back == bk + n1, frame = reg[qid].apt[0] != 0;
                 CHECK("play_raw_back", st && n2 == n1 && back && frame && FCHECK(0u), "stored %d slots %u -> %u -> %u in a frame %d", st, n1, n2, nrt, frame);
             }
