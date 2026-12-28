@@ -11257,6 +11257,9 @@ _func_0045E2D0
 _func_004655E0
 _CEventCollision_MakeSharedPtr_2
 __ZN15CEventCollisionC1EPvS0_iii
+_func_003F02F0
+_func_0041FB60
+_func_003F0440
 #tier warm
 _func_005D7A40
 _func_001F9500
@@ -19759,7 +19762,6 @@ _func_002B9990
 _func_002B9950
 _func_003CEF00
 _func_004A9560
-_func_003F0440
 _func_002CB260
 _IChangeScreen_Destruct2
 _func_003F06E0
@@ -23726,7 +23728,6 @@ _func_00363560
 _func_003636C0
 _func_003F0540
 _func_00693680
-_func_003F02F0
 _func_003EE4A0
 _func_003EE480
 _func_003F03C0
@@ -24020,7 +24021,6 @@ __ZN13CD_CVector_54D1Ev
 _func_0024F100
 _func_0024F0D0
 _func_003D3BC0
-_func_0041FB60
 _func_004E3820
 _func_002F8A00
 _func_0024F110
