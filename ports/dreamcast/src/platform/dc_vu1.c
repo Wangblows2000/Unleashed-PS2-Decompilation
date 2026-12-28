@@ -1811,7 +1811,7 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     const uint32_t fmt = h->fmt, nb = h->nb, s = dc_vu1_glue.ls, rn = dc_vu1_glue.lr, kind = dc_vu1_glue.lk - 2u, fp = sd_fpscr();
     dc_vq_t *const q = &dc_vu1.mem[504];
     const uint32_t fam = (fmt & DC_NM1_LIT) ? (fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT) : 0;
-    if ((uint32_t)(((0u - pm[0].a) & 0x7FF) >= pm[0].n) | (pm[0].idx ^ s) | (dc_vu1_glue.rs ^ s) | (uint32_t)(s >= DC_VU1_MAXPROG) | (uint32_t)(kind > 3) | (uint32_t)(rn == 0) | ((rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) ^ fam)
+    if ((uint32_t)(((0u - pm[0].a) & 0x7FF) >= pm[0].n) | (pm[0].idx ^ s) | (dc_vu1_glue.rs ^ s) | (uint32_t)(s >= DC_VU1_MAXPROG) | (uint32_t)(kind > 4) | (uint32_t)(rn == 0) | ((rn & (DC_STRIP_LIT | DC_STRIP_ITOF)) ^ fam)
         | (fmt & DC_NM1_SKIN) | (uint32_t)((fmt & (DC_NM1_TA | DC_NM1_LIT)) == 0) | (uint32_t)(dc_vu1_tail != 0) | (uint32_t)(dc_vu1_native_on == 0) | vif.mode | vif.mask
         | ((q[0].u[0] ^ 0x8001u) & 0xFFFFu) | ((q[0].u[1] ^ 0x10000000u) & 0xFC004000u) | (q[0].u[2] ^ 0xEu) | ((q[1].u[2] ^ 0x1Bu) & 0xFFu) | (uint32_t)(fp != (fp | 1u | (1u << 18)))) return 0;
     if (!gs_pvr_prmode(q[1].u[0])) return 0;
@@ -1820,6 +1820,7 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     vif.base = 0; vif.offset = 0x200;
     dc_vu1_cur_prog = (uint16_t)s;
     if (kind != 3) dc_vu1.mem[221].u[0] = kind != 2;
+    if (kind == 4) memcpy(dc_vu1.vf[28], &dc_vu1.mem[218], 32);   /* (as note_init) */
     dc_vu1.tops = 0; dc_vu1.itop = it; dc_vu1.tpc = note_pc[kind];
     if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
@@ -1832,6 +1833,7 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     uint32_t c = 0;
     if (rec) c = dc_strip_rec(&dc_vu1, rn, h, &p, tb);
     else if ((rn == DC_STRIP_CLIP) | (rn == DC_STRIP_NC)) c = dc_strip_plain(&dc_vu1, rn, h, &p, tb);
+    else if ((rn & (DC_STRIP_LIT | DC_STRIP_TWO | DC_STRIP_LAYER2)) == DC_STRIP_LIT) c = dc_strip_lit(&dc_vu1, rn, h, tb);
     if ((c < nb) & (uint32_t)((rec == 0) | (fam == 0))) c += dc_strip_run(&dc_vu1, rn, h, t + c, nb - c, &p, &tb[c & 1]);
     if (c | rec) {
         dc_vu1.itop = it;

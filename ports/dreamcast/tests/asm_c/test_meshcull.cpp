@@ -81,7 +81,7 @@ void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, f
 void dc_mips_cache_line(u32) {}
 void *mips_resolve(u32 a) { printf("indirect call %08x\n", a); abort(); }
 static u32 env_fn(u32 a0, u32 a1);
-void *mips_resolve_w(u32 a, u32, u32, u32) { if (a != 0x00123450u) { printf("indirect call %08x\n", a); abort(); } return (void *)env_fn; }
+void *mips_resolve_w(u32 a, u32, u32, u32) { if (a != 0x00123450u && a != 0x0051E560u) { printf("indirect call %08x\n", a); abort(); } return (void *)env_fn; }
 u32 func_00523640(FA); u32 __real_func_00523640(FA);
 u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
 u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
@@ -328,10 +328,11 @@ static u32 skin_mode, mseq, hide[256], nhide, f_elig, f_state[32];   /* f_state:
 static u32 rot_light, not_next; static long d_next;   /* rot_light: the light matrix counts by its rotation (what 0x523300 reads); not_next: anything but the matrix product was sent since the last draw */
 static u32 mrot(u32 a) { u32 h = 2166136261u; for (u32 k = 0; k < 11; k++) if (k % 4 != 3) h = (h ^ M32(a + 4 * k)) * 16777619u; return h; }
 static u32 vu_mvp, vu_light;   /* what the matrices in VU memory were made from: compared at every draw, not at the uploads */
+static u32 vu_env[4], env_quiet; static long d_env;   /* what the environment matrices in VU memory were made from, by kind; env_quiet: compared at the draws, not at the calls */
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
     static const u32 env[8] = { 0, 2, 8, 0, 3, 0x10, 1, 0x12 };
-    M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3 ? h & 3 : (h >> 16) & 7];
+    M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | (env_quiet && (h >> 20 & 1) ? 0x10u : env[h & 3 ? h & 3 : (h >> 16) & 7]);   /* (instances: half of them the rings' kind) */
     if (h >> 4 & 1) { M32(0x0089C698u) = 1; vu_light = h; }   /* -0x3968: light matrix reload: its place holds something else now */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
     const u32 v = (h >> 8) % 6 != 0;
@@ -357,11 +358,17 @@ u32 func_00522D50(FA) { not_next = 1; return material(1); }
 u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
 u32 func_005246B0(u32 a0) { not_next = 1; if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(1) + 0 * a0; }
 u32 func_0052AF30(u32 a0) { if (M32(0x00873D08u)) { printf("material callback bypassed\n"); abort(); } return material(2) + 0 * a0; }
-static u32 env_fn(u32 a0, u32 a1) { not_next = 1; logc(28, mh(a0), a1); return 0; }
+static u32 menv(u32 a) { u32 h = 2166136261u; for (u32 k = 0; k < 11; k++) if (k % 4 < 2) h = (h ^ M32(a + 4 * k)) * 16777619u; return h; }   /* what 0x51E560 reads */
+static u32 env_fn(u32 a0, u32 a1) {
+    not_next = 1;
+    vu_env[a1 & 3] = M32(0x00872884u) == 0x0051E560u ? menv(a0) : mh(a0) * 7;
+    if (!env_quiet) logc(28, mh(a0), a1);
+    return 0;
+}
 u32 func_00523300(u32 a0) { not_next = 1; vu_light = (rot_light ? mrot(a0) : mh(a0)) * 3; M32(0x0089C698u) = 0; if (skin_mode) logc(3, mh(a0)); return 0; }
 u32 func_0052BAA0(u32 a0) { vu_light = mh(a0) * 5; M32(0x0089C698u) = 0; if (skin_mode) logc(4, mh(a0)); return 0; }
 u32 func_00536A60(u32 a0, u32 a1) { if (a0 == 1) vu_mvp = mh(a1); if (skin_mode || a0 != 1) logc(5, a0, mh(a1)); return 0; }
-u32 func_0051E640(u32 a0, u32 a1) { not_next = 1; logc(6, mh(a0), a1); return 0; }
+u32 func_0051E640(u32 a0, u32 a1) { not_next = 1; vu_env[a1 & 3] = mh(a0) * 11; if (!env_quiet) logc(6, mh(a0), a1); return 0; }
 u32 dc_gp_mvp(u32 a, u32 b) { static u32 t[16] __attribute__((aligned(16))); func_005184C0((u32)(uintptr_t)t, a, b); return func_00536A60(1, (u32)(uintptr_t)t); }
 u32 dc_gp_reg0(u32 a0) { logc(13, a0, 0); return 0; }
 static u32 next_ve;
@@ -369,7 +376,7 @@ static u32 draw(u32 id, u32 a0, u32 a1) {
     const u32 i = M32(D_MSIDX), h = hsh(id);
     not_next = 0;
     next_ve = id == 7 ? a0 : 0;
-    logc(id, a0, a1, M32(D_NODE)); logc(30, vu_mvp, vu_light, M32(0x0089C914u));
+    logc(id, a0, a1, M32(D_NODE)); logc(30, vu_mvp, vu_light, M32(0x0089C914u)); if (env_quiet) logc(29, vu_env[2], vu_env[3], M32(0x0089C938u) & 0x1F);
     if ((h & 7) == 0 && i < 16 && !rep_done[i]) { rep_done[i] = 1; M32(D_REPEAT) = 1; }   /* draw this one again */
     else M32(D_REPEAT) = 0;
     if ((h >> 3) % 5 == 0) {   /* a foreign reset call inside the loop: another object's draw state */
@@ -383,7 +390,7 @@ static u32 draw(u32 id, u32 a0, u32 a1) {
 u32 func_00523060(u32 a0) { return draw(7, a0, 0); }
 u32 dc_gp_kick_next(u32 a0, u32 mark) {   /* as 0x523060, for a mesh like the one before but for its matrix */
     if (mark != 4 || not_next || a0 != next_ve) FAIL("marked as the mesh before it, but is not (mark %u, sent %u)", mark, not_next);
-    d_next++; return draw(7, a0, 0);
+    d_next++; d_env += (M32(0x0089C938u) & 0x1F) != 0; return draw(7, a0, 0);
 }
 u32 func_0052F940(u32 a0, u32 a1) { return draw(8, a0, a1); }
 u32 func_0052CF60(u32 a0) { return draw(9, a0, 0); }
@@ -659,7 +666,7 @@ static void object_tests(void) {
 #define PTRS  (HEAP + 0x0F00u)
 static long d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist;
 static void inst_tests(void) {
-    rot_light = 1;
+    rot_light = env_quiet = 1;
     for (u32 it = 0; it < 40000; it++) {
         seed_case = it + 2000000;
         Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
@@ -668,6 +675,7 @@ static void inst_tests(void) {
         M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
         M32(D_REPEAT) = 0;
         const u32 nset = 1 + rnd() % 6, ninst = 1 + rnd() % 5, mode = rnd() % 2, nolist = it % 8 == 0;
+        M32(0x00872884u) = it % 3 ? 0x0051E560u : 0x00123450u;   /* the game's environment function, or one that reads all of the matrix */
         const u32 sub = SUBS + 0x14 * (rnd() % 4), subidx = (sub - SUBS) / 0x14;
         for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
         M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
@@ -720,7 +728,7 @@ static void inst_tests(void) {
         snap(snap0);
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] : 0;
-        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = vu_env[2] = vu_env[3] = 0;
         const u32 rw = func_00533680(OBJ, sub, a2, nolist ? 0 : LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         const u32 fw = foreign_ret;
         const struct dc_meshcull_stats s1 = dc_meshcull_st;
@@ -728,7 +736,7 @@ static void inst_tests(void) {
         put(snap0);
         for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] | (pred[k][i] ? 1u : 0u) : 0;
         for (u32 i = 0; i < nset; i++) rep_done[i] = 0;
-        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0; vu_mvp = vu_light = vu_env[2] = vu_env[3] = 0;
         const u32 rr = __real_func_00533680(OBJ, sub, a2, LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         d_cases++;
         const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
@@ -746,9 +754,9 @@ static void inst_tests(void) {
         }
     }
     printf("meshcull instanced: %ld cases, %ld (mesh set, instance) pairs: %ld culled, %ld hidden by status, %ld instances "
-           "without a matrix, %ld cases without status lists, %ld meshes like the one before\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist, d_next);
-    rot_light = 0;
-    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000 || d_next < 1500) FAIL("instanced coverage too thin");
+           "without a matrix, %ld cases without status lists, %ld meshes like the one before, %ld of them with an environment map\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist, d_next, d_env);
+    rot_light = env_quiet = 0; M32(0x00872884u) = 0x00123450u;
+    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000 || d_next < 1500 || d_env < 300) FAIL("instanced coverage too thin");
 }
 
 /* ---------------------------------------------------------------- E: skinned cull math */

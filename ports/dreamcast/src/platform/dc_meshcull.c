@@ -693,7 +693,8 @@ static __attribute__((noinline)) uint32_t mc_loop(uint32_t obj, uint32_t sub, ui
 }
 /* 0x533680 (obj, sub-object, matrices, node status lists, count, mode): every mesh set once per instance.  Mode 0: the matrices through a list of pointers (0: that
  * instance is left out), else 64 bytes apart.  Instances whose matrix differs in the position only (all rings of a kind turn as one): the light matrix is of the
- * rotation alone (dc_gp_light3), so it is in VU1 already, and the mesh goes as one like the mesh before it but for its matrix (GP_CALL_NEXTM). */
+ * rotation alone (dc_gp_light3), so it is in VU1 already, and the mesh goes as one like the mesh before it but for its matrix (GP_CALL_NEXTM).  So is the matrix of the rings' environment map: 0x51E560 (kind 2, 0x3F0-0x3F3) reads the
+ * first two rows of the rotation and the kept matrix at *0x873C90 (0x51E640 multiplies by all of m; kind 3 lies at 0x3F4-0x3F7, where programs keep a stack). */
 static int mc_moved(uint32_t a, uint32_t b) {   /* two affine matrices with the same rotation, bit for bit */
     const uint32_t *const p = (const uint32_t *)(uintptr_t)a, *const q = (const uint32_t *)(uintptr_t)b;
     return !((p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[8] ^ q[8]) | (p[9] ^ q[9]) | (p[10] ^ q[10])
@@ -741,7 +742,7 @@ static __attribute__((noinline)) void mc_inst(uint32_t obj, uint32_t sub, uint32
             }
             if (prim) { func_0052F940(ve, MC_W(obj + 0x24) + (MC_W(ms + 0x20) << 3)); continue; }
             func_00523060(ve);
-            last = dc_gp_kick_next && !env ? m : 0;   /* (an environment map has a matrix of its own) */
+            last = dc_gp_kick_next && (!env || (env == 0x10u && MC_W(D_ENVFN) == 0x0051E560u)) ? m : 0;   /* (that map's matrix is of the rotation alone; the others' is not) */
         }
     }
 }
