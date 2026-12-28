@@ -2357,7 +2357,7 @@ NI uint32_t uv_set_two(dc_vu1_t *const v, const float *const M2, const uint32_t 
     const float *const m = dc_skin_uvmax;
     return uv_set(m[0] + m[1] > 0.0f ? 2.0f * uv_abs(M2[0]) * m[0] + uv_abs(M2[4]) * m[1] + uv_abs(M2[1]) : 3.0e38f, 2.0f * uv_abs(M2[2]) * m[1] + uv_abs(M2[5]) * m[0] + uv_abs(M2[3]));
 }
-AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
+AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32_t nb, const uint32_t set, const dc_nm1_ev_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     static const uint8_t sknc[4] = { 146, 124, 136, 115 };        /* the no-clip programs' resume addresses */
@@ -2385,7 +2385,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const uint32_t uvs = uvw && (env ? uv_set_env(&v->mem[1008], nc ? 8.0f : 1.01f) : uv_set_own());
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     float ql = 3.0e38f, qh = -3.0e38f;
-    float w[6] __attribute__((aligned(8)));
+    float w[6] __attribute__((aligned(8))) = { -3.0e38f, 3.0e38f, -3.0e38f, 3.0e38f };   /* (not known: nothing lies outside, u_off) */
     if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
     if (st && !dc_vu1n_run_open(ro, st)) { if (gs_pvr_vu_low(ROOM)) ST(dc_strip_stats.r_room++); else ST(dc_strip_stats.r_state++); return 0; }
     if ((S.tgen != dc_vu1n_fb_gen) | (uint32_t)(S.zf != k->zf)) consts(k);
@@ -2394,29 +2394,37 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     const float lo = 1.0f / S.r->hi, hi = 1.0f / S.r->lo;
     const float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;              /* (u_window: a vertex nearer has every batch, or the part's range, looked at: S.nq) */
     const uint32_t co = col ? 0 : k->rgbor | (uint32_t)k->alut[SL.a] << 24;   /* (col: S.k.co; SL is another mesh's, or refused lights) */
+    kept = 0;
+    uint32_t lc = 0;                                              /* col: the last vertex's colour */
+    uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
+    uint32_t i = 0, ne = 0, nt = 0, ask = 1, am = 256;                    /* am: the smallest alpha accepted */
+    /* the mesh's next parts too: the same state, constants, bones and lights, and nothing of the game comes between two parts.  done: the batches of the parts before this one */
+    for (uint32_t done = 0, more = dc_skin_more;;) {
     const dc_nm1_sk_t *const ur = dc_nm1_verts(part, col);
     const uint16_t *const az = (const uint16_t *)(dc_nm1_runs(part) + part->nr) + (ns - (const uint32_t *)(part + 1));   /* col: the batches' alpha */
-    kept = 0;
     const uint32_t known = qh > 0.0f;
     const uint32_t old = dc_skin_mesh & 1;                        /* the part before was this mesh's: its bones */
     dc_skin_mesh = 0;
     {
-        ukey_t y;
+        uint32_t same = 0;
         u_window(&K, ql > lo ? ql : lo, qh < far ? qh : far, known, far);
-        for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
-        y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = env; y.co = co;
-        if (!u_same(&y)) {
+        if (!done) {                                              /* (only a run's first part can be there already) */
+            ukey_t y;
+            for (int i = 0; i < 16; i++) y.M[i] = S.M[i];
+            y.k = S.k; y.qm = K.qm; y.qc = K.qc; y.two = env; y.co = co;
+            same = u_same(&y);
+        }
+        if (!same) {
             uint32_t d = old ^ 1;
-            for (int i = 0; i < 16; i++) d |= fu(mbM[i]) ^ fu(S.M[i]);
+            if (!done) for (int i = 0; i < 16; i++) d |= fu(mbM[i]) ^ fu(S.M[i]);
             if (d) { bones(S.M, rb, mb, set, 0); memcpy(mbM, S.M, sizeof mbM); }
             u_pos(&K, ur, known);
-            if (__builtin_expect(known && u_off(w, k, ql > lo ? ql : lo, qh < hi ? qh : hi), 0)) {   /* no lights, no entries: as the end of a run of which nothing is in sight */
+            if (__builtin_expect(known && u_off(w, k, ql > lo ? ql : lo, qh < hi ? qh : hi), 0)) {   /* no lights, no entries */
                 uset = 0; dc_skin_mesh = 1;
                 if (!old) lbf = ~0u;                              /* (lb is not made) */
-                if (st) gs_pvr_vu_cancel();
-                v->tpc = cont;
                 ST(dc_skin_stats.skoff++; dc_skin_stats.skoffv += part->nu);
-                return nb;
+                i = nb;
+                goto next;
             }
             if (col) for (uint32_t i = 0, cm = S.k.cm, cc = S.k.co; i < part->nu; i++) U[UW * i + 4] = (dc_nm1_sk_col(ur + i) & cm) | cc;
             else {
@@ -2443,9 +2451,6 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     }
     uint32_t all;
     const uint32_t chk = u_look(known, lo, hi, &all);             /* 0: no batch is looked at */
-    uint32_t lc = 0;                                              /* col: the last vertex's colour */
-    uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t i = 0, ne = 0, nt = 0, ask = 1, am = 256;                    /* am: the smallest alpha accepted */
     for (; i < nb; i++) {
         const uint32_t n = ns[i] >> 26, cross = d + 8 * n > dend, z = col ? az[i] : SL.a;
         uint32_t *const o = cross ? aside : d;
@@ -2531,7 +2536,24 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (j == nb) break;
         }
     }
+next:
+    if (more && i == nb && ne && fr < ROOM) {                     /* (the batches in one row used it up: a next part's first one may need a chunk) */
+        k->d = d; dc_vu1_ta_sopen = 1;
+        fr = (int32_t)dc_vu1n_run_room(rt);
+        d = k->d; dend = k->dend;
+        if (fr < ROOM) more = 0;                                  /* nm_skin asks for the next part */
+    }
+    if (more && i == nb) {
+        done += nb; more--; i = 0; uset = 0;                      /* (uset: U is the part's before) */
+        part = (const dc_nm1_part_t *)((const uint32_t *)part + part->words);
+        ns = (const uint32_t *)(part + 1); nb = part->nb; r = (const dc_nm1_ev_t *)(dc_nm1_verts(part, col) + part->nu);
+        continue;
+    }
 full:
+    if (done && again && i < nb) dc_skin_mesh |= 4;               /* (no room in the midst of a next part: nm_skin asks for the rest) */
+    i += done;
+    break;
+    }
     if (!i) { if (st) gs_pvr_vu_cancel(); return 0; }
     if (!ne) { if (st) gs_pvr_vu_cancel(); }                      /* (nothing of it in sight: the open batch as it was) */
     else {
@@ -2547,7 +2569,7 @@ full:
     }
     v->tpc = cont;
     ST(dc_skin_stats.skruns++; dc_skin_stats.skbatches += i; dc_skin_stats.skverts += ne);
-    return i;
+    return i;                                                     /* (more than nb: the next parts' too) */
 }
 /* skin_two: a mesh's next parts under the same two states, bones and lights: as many of the `more` behind *next as WIDE entries and the pool's room take without a list going to the TA for
  * them.  Asked once this part's own room is made: a list that goes for it leaves room for the others */
@@ -2662,7 +2684,7 @@ NI uint32_t skin_two(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, uint32
     const uint32_t c1 = k1.rgbor | (uint32_t)k1.alut[SL.a] << 24, c2 = k->rgbor | (uint32_t)k->alut[a2] << 24;
     float ql = 3.0e38f, qh = -3.0e38f;
     const float far = hi < TA_FAR_Q ? hi : TA_FAR_Q;              /* (as skin_run's) */
-    float w[6] __attribute__((aligned(8)));
+    float w[6] __attribute__((aligned(8))) = { -3.0e38f, 3.0e38f, -3.0e38f, 3.0e38f };   /* (as skin_run's) */
     if (gs_pvr_vu_window(rt, w)) { ql = w[4]; qh = w[5]; }
     uint32_t i = 0, ne = 0, nt = 0, ask = 1;
     for (;;) {                                                    /* a part */
@@ -2807,7 +2829,7 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             gs_pvr_vu_cull(PVR_CULLING_SMALL);
             if (uv_on) { gs_pvr_vu_uv16(3.0e38f, 0.0f); uv_on = 0; }
         }
-        for (uint32_t i = 0; i < n && c + i < nb; i++) rec += ns[c + i] >> 26;   /* (n may count the next parts': skin_two) */
+        for (uint32_t i = 0; i < n && c + i < nb; i++) rec += ns[c + i] >> 26;   /* (n may count the next parts') */
         c += n;
         if (!n) break;                                                /* (refused: the program draws the next one) */
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
