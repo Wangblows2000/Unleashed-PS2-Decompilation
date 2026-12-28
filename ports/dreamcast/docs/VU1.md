@@ -2285,6 +2285,9 @@ A batch beyond an edge that is also near the eye is left out in `scan` (it went 
 near the eye in `dc_near_k` (dc_strip_sh4.c; `tests/sh4/near_k.sh`): the nearest and the farthest depth, and the vertices of the batches that may be cut.
 Why batches come to `near_batch` and show nothing (late 0x06, c21b's image, without the meshes that their box drops): 181 of 293, 158 of them with every vertex beyond one edge. The bounds in the packet
 do not tell: the least sphere a batch can have rejects 13 of 206, sphere and mesh box together 4 of 181; a box a batch would reject 113 (another converter format).
+In an open run of a program that cuts, `scan` looks at such a batch itself (`near_look`, with `dc_near_m`): one that shows nothing is left out, one wholly in front and inside the drawn area joins the chain,
+only the others go to `plain_rare` and `near_batch`, which takes the masks from there (`NQ.o`, `NQ.r`). Egg Keeper (c23): 781 batches an update came to `near_batch`, 335 of them showed nothing.
+`tests/vu1/far_eq.c` compares by the triangles that can be seen: the entries differ where `near_batch` trims a strip.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
