@@ -265,6 +265,7 @@ def main():
     ap.add_argument('--keep', action='store_true', help='ELF was linked with the order file: rearrange the same items, so that the unlisted functions stay where the traces saw them')
     ap.add_argument('--sections', default=os.path.join(PORT, 'build/native_secs.txt'), help='tools/place.py secs of the ELF\'s build')
     ap.add_argument('--scratch', action='store_true', help='the windows are temporary: each .dtr is deleted once read, no check at the end (half the space)')
+    ap.add_argument('--start', help='an earlier batch\'s result: the search starts from its order and only repairs it (new items behind the list), so a tenth of the time does')
     ap.add_argument('--data', action='store_true', help='search the .data / .rodata objects only: everything else stays where the ELF has it, only the "data:" lines are written')
     a = ap.parse_args()
     tw = tempfile.mkdtemp(prefix="order_text"); atexit.register(shutil.rmtree, tw, True); spec = a.win
@@ -336,6 +337,12 @@ def main():
                        for nm in [next((k for k in (p + (st + '.o:' if st else '') + n for _, n, st in v for p in (('bss:',) if isb(s) else ('',))) if k in off), None)] if nm)
         units = [u for u in units if u[2] not in small] + [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]; units.sort(key=lambda u: (u[3], off[u[2]]))
     else: units += [(o, sum_(p), n, 2) for n, (p, o, _) in small.items()]
+    if a.start and not (a.check or a.keep):
+        old = {}
+        for l in open(a.start):
+            if l[0] not in '#+' and ' @' in l and not l.startswith('data:'): old[l.split()[0]] = int(l.split('@')[1], 16)
+        fresh = [u[2] for u in units if u[2] not in old]; units.sort(key=lambda u: (u[3], old.get(u[2], 1 << 40)))      # stable: the new ones stay in order of use
+        print('order_text: start from %s: %d of %d items, new: %s' % (a.start, len(units) - len(fresh), len(units), ' '.join(fresh[:20])))
     if a.data: units = []
     r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
     for i, (s, sz, n, k) in enumerate(units):
@@ -353,7 +360,7 @@ def main():
     tr = [w + e for w in a.win for e in ('.trc', '.dtr')]
     if a.check: sys.exit(subprocess.run([tool, uf, '0', '1'] + tr, stdout=subprocess.DEVNULL).returncode)
     was = [l.strip()[1:] for l in open(a.o) if l[0] == '+'] if a.keep else None      # --keep: the same small functions in the gaps too
-    env = dict(os.environ, ILAYOUT_SAMPLE=str(a.sample))
+    env = dict(os.environ, ILAYOUT_SAMPLE=str(a.sample), **({'ILAYOUT_WARM': '1'} if a.start else {}))
     ps = [subprocess.Popen(['nice', '-n', '10', tool, uf, str(a.seconds), str(k + 1)] + tr, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env) for k in range(a.seeds)]
     best = None
     for p in ps:

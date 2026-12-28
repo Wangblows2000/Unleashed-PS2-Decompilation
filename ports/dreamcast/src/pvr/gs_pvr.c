@@ -3036,9 +3036,12 @@ static void emit_sprite(const pv_t *a, const pv_t *b) {
     int piece = !cur.ztest && !cur.textured && !cur.fge && yl <= 0.5f && yh >= T->ph - 0.5f && xh > xl;
     int clear = piece && xl <= 0.5f && xh >= wext - 0.5f;
     /* a clear that writes Z (ZTST ALWAYS) as the first draw after a flush: the masks carried over hide nothing any more;
-     * without them it goes to the OP list, a clear as any other (no background copy, later opaque geometry shows) */
+     * without them it goes to the OP list, a clear as any other (no background copy, later opaque geometry shows). The same for a clear
+     * in columns, by its first one, once the picture has been read: the game's present copies it to the display and clears it for the
+     * next picture before the DISPFB write. (In a picture that had been cut the masks made that clear a scene of its own, rendered into a
+     * second 600 KiB capture: late 0x18, raw pages, zframes and code slots left VRAM for it, updates of 757 and 1,133 ms.) */
     const int c = cur.ctx;
-    if (clear && cur.promoted == 2 && T->open < 0 && (gs.c[c].test >> 16 & 7) == 3 && !(gs.c[c].zbuf >> 32 & 1)) {
+    if ((clear || (piece && xl <= 0.5f && T->sampled)) && cur.promoted == 2 && T->open < 0 && (gs.c[c].test >> 16 & 7) == 3 && !(gs.c[c].zbuf >> 32 & 1)) {
         if (T->latest >= 0) ta_zdrop(*tgt_bufp(T, T->latest));
         DC_STAT(S.promoted--); dirty = 1; build_state();
     }
