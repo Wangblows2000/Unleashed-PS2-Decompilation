@@ -124,6 +124,7 @@ def judge(runs, elf):
         pf = [t['pause'] for t in m.values() if 'pause' in t]; up = [f for f, _ in tr.get('updates', [])]
         if pf: note.append('%s: opening the pause: fields without an update %s; code pages from the disc %s' % (os.path.basename(d), ' '.join(str(max([y - x for x, y in zip(up, up[1:]) if p <= x < p + 60] or [0])) for p in pf),
                                                                                                              ' '.join(str(sum(s.startswith('cold: pi ') and p <= f < p + 75 for f, s in ser)) for p in pf)))
+        taken = {q[2]: int(q[1]) for q in re.finditer(r'field (\d+): wrote \S*/(\S+[.]png)', open(d + '/stderr.txt', errors='replace').read())}
         got = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
         for i, u in enumerate(got):
             t = m['u%02X' % u]; b = t['poke']; e = m['u%02X' % got[i + 1]]['poke'] if i + 1 < len(got) else last; no, area, night, typ = stage(u); bad = []
@@ -151,8 +152,9 @@ def judge(runs, elf):
                 from PIL import Image
                 try: c = max(Image.open(d + '/' + p).convert('RGB').resize((160, 120), 0).getcolors(20000))[0] / 192
                 except OSError: bad.append(p + ' unreadable'); continue
-                if c > 90: flat.append('%s: %d %% one colour' % (p, c))
-            if len(flat) > (len(P) > 2): bad += flat            # (a single one of three: the fade after a fall)
+                at = next((v for f, v in reversed(tr.get('ms_state', [])) if f <= taken.get(p, last)), 8)     # not 8: a fall's or a game over's fade
+                if c > 90 and at == 8: flat.append('%s: %d %% one colour' % (p, c))
+            bad += flat
             red += bool(bad)
             rows.append('%-3s 0x%02X %-10s %5s %5.0f %6d %6.2f %4d %6d %5.0f  %-5s %-8s %s' % ('RED' if bad else 'ok', u, BOSS.get(u) or '%s %d %s' % (AREAS[area], typ + 1, 'night' if night else 'day'), '%.0f' % ((t['loaded'] - b) / 60) if 'loaded' in t else '-',
                         (r1 - r0) / 60 if r0 else 0, len(up), (r1 - r0) / max(1, len(up)) if r0 else 0, gap[0], wait, way, 'yes' if paused else 'NO' if 'pause' in t else '-', died if 'death' in t else '-', '; '.join(bad)))
