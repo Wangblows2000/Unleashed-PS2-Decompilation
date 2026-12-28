@@ -25,6 +25,8 @@
  * varying depth) is read only while invisible runs wait (tv.n: nothing else of tv_run asks for it; an ALWAYS run that writes depth has zk_on 2), and none is left out where the kept depth takes every strip; their alphas are above 0, all tv_run asks for; one that has a single depth by chance does not count as 2D (TZ_HOLD).
  * In an OP / PT list a header with nothing but one range behind it is passed over as well, once the written depth is at the ranges' bound: neither its
  * test nor its Z write can change anything (a 3D scene's lists are made of such pairs, about 100 an update).
+ * In the TR list such a pair is passed over while no invisible run waits, unless its strips wait themselves (blend ZERO,ONE) or are kept over a flush (ALWAYS with
+ * Z write): their alphas are above 0 and no other run asks for them; only the written depth goes up to the bound. (Stage 0x4E: 127 pairs an update, about 700 cycles each before.)
  * Nearer ones are in the ranges too, with one bound for a list's (ta_farz): written depth counts up to it from the first range on. It may be too large, never
  * too small: a 2D run between the true depth and the bound keeps its test. */
 #ifndef TZ_SMALL
@@ -192,6 +194,22 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                     DC_STAT((tz_far_chk(l, s + 1, t), tz_sk += t - s - 1));
                     s = t; fr++;
                 } while (fr < fe && (*fr)[0] == s + 1);
+            }
+            if (l == TA_TR && fr < fe && (*fr)[0] == s + 1 && first) {   /* the same in the TR list */
+                const uint32_t *p = ta_entry(l, s);
+                if (p[0] >> 29 == 4) {
+                    tz_run(h, q, ties); h = NULL; q = 0; ties = 0;           /* (as the header would do) */
+                    if (th) { tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
+                    if (!tv.n) do {
+                        const uint32_t t = (*fr)[1], nw = p[1] >> 26 & 1;
+                        if (p[2] >> 26 == (PVR_BLEND_ZERO << 3 | PVR_BLEND_ONE) || (!nw && p[1] >> 29 == PVR_DEPTHCMP_ALWAYS) || t >= e) break;
+                        const uint32_t *const u = ta_entry(l, t);
+                        if (u[0] >> 29 != 4) break;
+                        DC_STAT((tz_far_chk(l, s + 1, t), tz_sk += t - s - 1));
+                        if (!nw && max < fm) max = fm;
+                        s = t; p = u; fr++;
+                    } while (fr < fe && (*fr)[0] == s + 1);
+                }
             }
             if (fr < fe) {
                 in = (*fr)[0] <= s;

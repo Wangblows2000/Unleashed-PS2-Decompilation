@@ -54,7 +54,7 @@ static void tz_both(int l, const ta_seg_t *seg, int nseg, int keep) {
     memcpy(b0, base, z);
     struct { int32_t max; uint8_t hold, done, w[TA_NLISTS], inv, on, hd, nw; uint32_t e[ZK_MAX][8], n, h[8], c[8]; char tv[sizeof tv]; } a, b, c;
 #define SAVE(x) (memset(&x, 0, sizeof x), x.max = tz_max, x.hold = tz_hold, x.done = tz_done, memcpy(x.w, tz_w, sizeof x.w), x.inv = tv_inv, x.on = zk_on, x.hd = zk_hd, x.nw = zk_new, \
-                 memcpy(x.e, zk_e, sizeof x.e), x.n = zk_n, memcpy(x.h, zk_h, 32), memcpy(x.c, zk_c, 32), memcpy(x.tv, &tv, sizeof tv))
+                 memcpy(x.e, zk_e, sizeof x.e), x.n = zk_n, zk_on ? memcpy(x.h, zk_h, 32) : NULL, memcpy(x.c, zk_c, 32), memcpy(x.tv, &tv, sizeof tv))
     SAVE(a); const uint32_t s0 = tz_sk, r0 = tz_rd;
     ta_farn[l] = 0; tz_pass(l, seg, nseg, keep); SAVE(b); memcpy(b1, base, z);
     memcpy(base, b0, z); tz_max = a.max; tz_hold = a.hold; tz_done = a.done; memcpy(tz_w, a.w, sizeof tz_w); tv_inv = a.inv; zk_on = a.on; zk_hd = a.hd; zk_new = a.nw;
