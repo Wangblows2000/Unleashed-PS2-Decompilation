@@ -80,9 +80,16 @@ static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow, st_lzl, st_lzu, st_lzr;
  * lz.p numbers each, so applying n pairs advances back_seq by (n - 1) * lz.p and makes the last pair's assignments --
  * the same counter and the same sequence numbers as n eager pairs. g57 (before integration11): the CRI ADXPS2 lock /
  * unlock pair was 4.6 ms/f in Dragon Road, 12.9 ms/f at night (ms per rendered frame of slow windows). */
+/* The mask as a barrier for this file's statics. GCC keeps KOS's arch_irq_disable as a function of its own and knows that it writes none
+ * of them (ipa-reference; the "memory" of the asm inside it does not count): a value read before the call was used again after it. So LZ()
+ * lost its second test: thread 4 saw lz.on = 2, the INTC thread applied the record, and thread 4 applied it once more, as a held lock
+ * (0x4E: it slept at priority 1 and thread 2, which loops until it is suspended, kept main out for good). */
+#define irq_disable() ({ int m_ = irq_disable(); __asm__ volatile("" : : : "memory"); m_; })
+#define irq_restore(o) do { int r_ = (o); __asm__ volatile("" : : : "memory"); irq_restore(r_); __asm__ volatile("" : : : "memory"); } while (0)
 static struct { int on, me, srv, np, op, sst, svp, chg, p; uint32_t pairs; } lz;
 static void lz_apply(void);
 static inline int ee_lock(void) { int o = irq_disable(); if (__builtin_expect(lz.on, 0)) lz_apply(); return o; }
+#define ee_lock() ({ int l_ = ee_lock(); __asm__ volatile("" : : : "memory"); l_; })   /* its callers: the same */
 #define LZ() do { if (__builtin_expect(lz.on, 0)) { int o_ = irq_disable(); if (lz.on) lz_apply(); irq_restore(o_); } } while (0)
 #define LZ_REPEAT 1   /* integration15: repeated pure pairs (host test reports them) */
 #include <errno.h>
@@ -414,6 +421,7 @@ static void make_ready(int i) { thr[i].status = TH_READY; thr[i].seq = ++back_se
 /* irqs disabled: the recorded lock's changes, exactly as its fast paths make them (fc_prio, then fc_resume) */
 static void lz_apply(void) {
     int me = lz.me, on = lz.on;
+    if (!on) return;   /* applied already */
     lz.on = 0;
     if (on == 2) {   /* pure pairs: the earlier ones' numbers, then the last one's assignments in eager order */
         int run = thr[me].status == TH_RUN || thr[me].status == TH_READY;

@@ -28,7 +28,15 @@ static inline int sem_destroy(semaphore_t *s) { (void)s; return 0; }
 static inline int sem_signal(semaphore_t *s) { s->count++; return 0; }
 static inline int sem_wait(semaphore_t *s) { if (s->count > 0) s->count--; return 0; }
 typedef int irq_mask_t;
+#ifdef PS2KT_IRQ_HOOK   /* test_ps2k_lzirq.c: a function of its own, as GCC keeps KOS's; the interrupt that comes just before the mask, unseen by the compiler */
+static __attribute__((noinline)) int irq_disable(void) {
+    __asm__ volatile("push %%rbp\n\tmov %%rsp, %%rbp\n\tsub $256, %%rsp\n\tand $-16, %%rsp\n\tcall ps2kt_irq\n\tmov %%rbp, %%rsp\n\tpop %%rbp"
+        : : : "memory", "cc", "rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9", "r10", "r11");
+    return 0;
+}
+#else
 static inline int irq_disable(void) { return 0; }
+#endif
 static inline void irq_restore(int o) { (void)o; }
 static inline int irq_inside_int(void) { return sg_in_int; }
 static inline void thd_schedule(bool f) { (void)f; }
