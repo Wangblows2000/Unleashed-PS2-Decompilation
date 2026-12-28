@@ -1714,7 +1714,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
     x = addr + n - 1;
 #define HIT(lo, hi) ((uint32_t)(x - (lo) < n + ((hi) - (lo))))
     const uint32_t g = HIT(218, 221) | HIT(496, 503) | HIT(506, 511) | HIT(730, 731) | HIT(1008, 1023);
-    const uint32_t m508 = HIT(508, 511);
+    const uint32_t m508 = HIT(508, 511), step = (uint32_t)(addr >= 508) & (uint32_t)(x <= 511) ? DC_KGEN_MAT : g;   /* (g is 1 there) */
     dc_vq_t *o = NULL;
     if ((dc_vu1_noted != 0) & g) {
         if (dc_vu1_glue.undo_n + n > NOTE_UNDO) note_run();
@@ -1745,7 +1745,7 @@ static __attribute__((noinline)) void put_const(const uint32_t addr, const uint3
 #endif
     }
     if (m508) mvp_check(&dc_vu1.mem[508]);
-    dc_vu1_kgen += g; dc_vu1_cnew |= g;
+    dc_vu1_kgen += step; dc_vu1_cnew |= g;
 }
 #if DC_VU1_NATIVE
 static const uint8_t note_pc[6] = { 24, 34, 33, 47, 34, 36 };  /* the kinds' batch entries (TPC after the init) */
@@ -1772,7 +1772,7 @@ static uint32_t note_init(void) {
     if ((kind != 3) & (kind != 5)) m[221].u[0] = kind != 2;
     if (kind == 4) memcpy(dc_vu1.vf[28], &m[218], 32);            /* at once: other programs read VF28 / VF29 from before their init (note_eq.c live) */
     dc_vu1.tpc = note_pc[kind];          /* what is read of it without its registers */
-    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
     return 1;
 }
@@ -1819,7 +1819,7 @@ uint32_t dc_nnmesh_call(const uint32_t *w, const uint32_t nwords, unsigned *vifc
     dc_vu1_cur_prog = (uint16_t)s;
     if (kind != 3) dc_vu1.mem[221].u[0] = kind != 2;
     dc_vu1.tops = 0; dc_vu1.itop = it; dc_vu1.tpc = note_pc[kind];
-    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = ++dc_vu1_kgen; ng.kind = kind; }
+    if ((ng.gen ^ dc_vu1_kgen) | (ng.kind ^ kind)) { ng.gen = dc_vu1_kgen += DC_KGEN_MAT; ng.kind = kind; }
     dc_vu1_noted = kind + 1; dc_vu1_cnew = 0; dc_vu1_glue.undo_n = 0;
     vif.dbf = 1; vif.tops_cur = 0x200;
     DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.xgkick++; dc_vu1_prog_calls[s]++; dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);

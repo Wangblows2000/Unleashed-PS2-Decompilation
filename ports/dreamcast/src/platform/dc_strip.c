@@ -66,11 +66,16 @@ AI float iroot(const float x) { return 1.0f / root(x); }
 /* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
  * N, V: a rigid mesh's (dc_lit_c, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
 static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__((aligned(32)));
+/* SL.L, SL.C, SL.N, SL.a and S.E are rows_more's for the program with these records (key; 0: nobody's), from the constants of this generation but for the matrix at 508 (DC_KGEN_LIT), in this picture
+ * (so that the 16 bits cannot come round): the next ring, or a mesh's next part under a new matrix, takes them as they are */
+static struct { uint32_t key, gen, pic; } LS;
+extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
 NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second layer's factors and caps */
     const dc_vq_t *const m = v->mem;
     const float *const L = m[1016].f, *const c0 = m[1020].f, *const fc = m[two ? 500 : 496].f, *const fa = m[two ? 501 : 497].f;
     const float cap = m[two ? 503 : 499].f[1], capa = m[two ? 503 : 499].f[2];
     const u32a *const Lu = (const u32a *)L;
+    LS.key = 0;
     uint32_t bad = (uint32_t)!(cap >= 128.0f) | (Lu[15] ^ 0x3F800000u), neg = 0;   /* (a byte over 127 is 255 on the PVR) */
 #ifdef __sh__
     { register uint32_t z __asm__("r0") = 0; __asm__("movca.l %2,@%3\n\tmovca.l %2,@%4\n\tmovca.l %2,@%5\n\tmovca.l %2,@%6" : "=m"(SL.L), "=m"(SL.C) : "z"(z), "r"(SL.L), "r"(SL.L + 8), "r"(SL.C), "r"(SL.C + 8)); }
@@ -133,7 +138,8 @@ NI int rows_more(const dc_vu1_t *const v, dc_rows_t *const r, const uint32_t key
         const float *const e = m[1012].f;
         r->uv[0] = e[0] * us; r->uv[1] = e[8] + e[12]; r->uv[2] = e[5] * us; r->uv[3] = e[9] + e[13]; r->xu = e[4] * (skin ? 2.0f * us : us); r->xv = e[1] * (skin ? 2.0f * us : us);   /* (turn: the records' units) */
     }
-    if (lit) {
+    const uint32_t pic = lit && gs_pvr_frame_no ? gs_pvr_frame_no() : 0;
+    if (lit && ((LS.key ^ key) | ((LS.gen ^ dc_vu1_kgen) & DC_KGEN_LIT) | (LS.pic ^ pic) | (uint32_t)(gs_pvr_frame_no == NULL))) {
         if (!lights(v, fam & DC_STRIP_LAYER2)) return 0;
         const float ns = fam & DC_STRIP_ITOF ? 1.0f / 4096.0f : 1.0f / 32767.0f;
         for (int i = 0; i < 16; i++) SL.N[i] = i < 12 ? SL.L[i] * ns : SL.L[i];
@@ -142,6 +148,7 @@ NI int rows_more(const dc_vu1_t *const v, dc_rows_t *const r, const uint32_t key
             if (((E[2] | E[6] | E[10]) << 1) | (E[14] ^ 0x3F800000u)) { ST(dc_strip_stats.r_env++); return 0; }
             for (int j = 0; j < 4; j++) { const float x = j < 3 ? ns : 1.0f; S.E[0][j] = e[4 * j] * x; S.E[1][j] = e[4 * j + 1] * x; }
         }
+        LS.key = key; LS.gen = dc_vu1_kgen; LS.pic = pic;
     }
     if (r->orth) {
         if ((r->R[3][3] != 1.0f) | !(r->hi > 1.0f) | !(r->lo < 1.0f) | skin) return 0;
@@ -216,7 +223,6 @@ NI void range(void) {                   /* planes 4, 5: from the depth range kno
  * be loaded over another between two).  on: this mesh has the constants of the lit mesh before it, so its results are kept, or there: ok, a bit a
  * vertex, by the record's place from base on (a mesh's records lie one behind the other; another mesh with these constants moves base). */
 #define LK_N 128u
-extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
 static struct { uint32_t key[38], on, ok[LK_N / 32]; const uint32_t *base; uint32_t v[LK_N][3]; } LK __attribute__((aligned(32)));
 NI void lk_key(void) {
     uint32_t x = LK.key[36] ^ S.k.co, f = gs_pvr_frame_no ? gs_pvr_frame_no() : 0;

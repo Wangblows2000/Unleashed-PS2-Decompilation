@@ -29,6 +29,11 @@ static void dc_lit_c(const float *C, const uint32_t *nrm, uint32_t *d, uint32_t 
     float l[3 * 66]; dc_lit_l(nrm, l, n); dc_skin_c(C, l, d, n, co);
 }
 static void turn(const uint32_t *r, uint32_t sw, uint32_t *d, uint32_t n) { for (; n; n--, r += sw, d += 8) { d[4] ^= mix(*r, fu(S.yu)); d[5] ^= mix(*r, fu(S.yv)); } }
+#define ST(x) ((void)0)
+/* (light()'s way out for colours without a light is not this test's: never taken) */
+static uint32_t flat(const float *c) { return 0; }
+static uint32_t flat_word(const float *c, uint32_t co) { return co; }
+static void fill(uint32_t *d, uint32_t n, uint32_t sw, uint32_t w) { do { *d = w; d += sw; } while (--n); }
 #include "cut.h"
 static uint32_t rnd(void) { static uint64_t x = 88172645463325252ull; x ^= x << 13; x ^= x >> 7; x ^= x << 17; return (uint32_t)(x >> 16); }
 static uint32_t mem[6 * 700];
