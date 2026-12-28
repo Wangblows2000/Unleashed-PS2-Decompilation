@@ -255,6 +255,22 @@ static inline void ta_movca(uint32_t *d, uint32_t w0) {
     d[0] = w0;
 #endif
 }
+/* list l's entries e + up .. t - 1 to e ..: a stretch inside two chunks at a time, forwards (they may overlap) */
+static inline void ta_up(int l, uint32_t e, const uint32_t up, const uint32_t t) {
+    while (e + up < t) {
+        uint32_t n = t - e - up, a = TA_CHUNK - (e & (TA_CHUNK - 1)), b = TA_CHUNK - ((e + up) & (TA_CHUNK - 1));
+        uint32_t *d = ta_entry(l, e); const uint32_t *s = ta_entry(l, e + up);
+        if (a < n) n = a;
+        if (b < n) n = b;
+        e += n;
+        do {
+            __builtin_prefetch(s + 8);
+            const uint32_t w0 = s[0], w1 = s[1], w2 = s[2], w3 = s[3], w4 = s[4], w5 = s[5], w6 = s[6], w7 = s[7];
+            ta_movca(d, w0); d[1] = w1; d[2] = w2; d[3] = w3; d[4] = w4; d[5] = w5; d[6] = w6; d[7] = w7;
+            d += 8; s += 8;
+        } while (--n);
+    }
+}
 /* Copy one 32-byte parameter (header/vertex) into list l. Returns 0 on overflow. */
 static inline int ta_put32(int l, const uint32_t *src) {
     uint32_t *d = ta_alloc(l);

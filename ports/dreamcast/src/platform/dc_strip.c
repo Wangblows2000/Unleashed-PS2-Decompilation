@@ -1899,7 +1899,7 @@ COLD uint32_t skin_keep(uint32_t *const o, uint32_t dr, const uint32_t starts, u
         do { c++; g >>= 1; } while (g & 1);
         dr &= ~(((1u << (c - 2)) - 1u) << i);
         s |= 1u << m;
-        for (uint32_t j = 0; j < c + t; j++, m++) if (m != i + j - (j ? t : 0)) memcpy(o + 8 * m, o + 8 * (i + j - (j ? t : 0)), 32);
+        for (uint32_t j = 0; j < c + t; j++, m++) if (m != i + j - (j ? t : 0)) put(o + 8 * m, o + 8 * (i + j - (j ? t : 0)));
         for (uint32_t j = m - c - t; j < m; j++) o[8 * j] = 0xE0000000u;
         o[8 * (m - 1)] = EOL;
     } while (dr);

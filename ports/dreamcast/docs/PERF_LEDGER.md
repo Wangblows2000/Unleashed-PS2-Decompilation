@@ -1619,3 +1619,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - strm_reg: before a further pass, strm_known or a cut, TA_ITP_CURRENT (as in scene_over) takes the count's place; the rest of the scene and the next two are read, and strm_rest keeps more, as after a cut. In Flycast nothing changes: the cuts stay there.
 - ta_pack.sh with the modelled register: sudden large frames cut 3 -> 1 of 3 (several passes), 3 -> 0 (one pass, the game's way); equal frames of 81 sizes, cuts in their first ten: 457 -> 437. PASS in both forms.
 - Why a cut takes a second capture buffer is open: statistics discs now print "one more capture buffer" with the reason (8 lines at most).
+## hw-phoq (2026-12-28): two small costs of 0x46's late fight. NOT run in the game yet, gains are estimates
+- Phoenix, c25p, second trace window: `quad_cut` 22 calls an update (0.37 ms), 3 of which gave a polygon. A quad whose four corners are all beyond the same edge of the clipper's window is now dropped in `quad_one`, one wholly outside a plane at the start of
+  `quad_cut`. How many of the 19 are of this kind was not counted: at most -0.3 ms. quad_eq.sh: same entries as before, two new controls (it did not link on this base; its stand-ins follow `ta_hot` and dc_strip.c again).
+- Two-layer skinned parts whose run ends early (`gs_pvr_vu_two_end`): about 800 entries an update went up one by one (two `ta_entry` and a memcpy each, about 0.6 ms). `ta_up` (pvr_ta.h) moves them by stretches inside a chunk: about -0.4 ms. `skin_keep` copies
+  its about 440 entries inline. tests/pvr/ta_up_host.sh: 4,000 random lists over scattered chunks, same as one by one. Neither occurs in the first window.
