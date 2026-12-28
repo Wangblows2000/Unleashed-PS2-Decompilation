@@ -127,7 +127,7 @@ extern uint8_t ta_pool[];
 extern uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 /* what every writer of entries reads and writes, in two cache lines */
 typedef struct {
-    uint32_t *wp[TA_NLISTS]; uint32_t cnt[TA_NLISTS], nfree, used;
+    uint32_t *wp[TA_NLISTS]; uint32_t cnt[TA_NLISTS], free, used;
     uint32_t *we[TA_NLISTS]; uint32_t less[TA_NLISTS], lim, pass;
 } ta_hot_t;
 extern ta_hot_t ta_hot;
@@ -135,8 +135,11 @@ extern ta_hot_t ta_hot;
 #define ta_we ta_hot.we                                  /* end of the list's current chunk */
 #define ta_cnt ta_hot.cnt                                /* entries of each list this frame */
 #define ta_less ta_hot.less
-#define ta_nfree ta_hot.nfree                            /* released chunks (ta_release) available for reuse */
-#define ta_used ta_hot.used                              /* chunks handed out this frame */
+#define ta_free ta_hot.free                              /* a bit a chunk: not in use. The lowest is handed out next (long runs for the DMA) */
+#define TA_FREE_ALL (~0u >> (32u - TA_NCHUNKS))
+_Static_assert(TA_NCHUNKS <= 32, "ta_free");
+#define ta_used ta_hot.used                              /* chunks in use */
+#define ta_nfree 0u                                      /* (the readers' ta_used - ta_nfree: branches under way still write it) */
 #define ta_lim ta_hot.lim                                /* chunks that may be in use: TA_NCHUNKS, or less while a streamed
                                                           * scene's vertex-buffer budget bounds the pool (gs_pvr.c strm_lim) */
 #define ta_pass ta_hot.pass                              /* pass of the open scene, 0 first */
