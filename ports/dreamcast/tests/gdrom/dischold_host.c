@@ -1,12 +1,14 @@
 /* Host test of the drive's queue (dc_disc.c q_take, dc_disc_submit, dc_disc_hold): tests/gdrom/dischold_host.sh.  TEST ONLY.
  * Random submits, holds and turns of the reader (one semaphore count each), against a model of the queue: the request that runs is the
- * first one that may; a read-ahead never runs while the drive is held; every other read runs then as ever; when all counts are used up
+ * first one that may; a read-ahead or a piece of music never runs while the drive is held; every other read runs then as ever; when all counts are used up
  * and nothing is held, no request is left behind. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 #define DC_DISC_REQ_QUEUED 1
+#define DC_DISC_TRY 2
+#define HELD(r) ((r)->ahead || (r)->opt >= 2)            /* the model's own rule */
 typedef struct dc_disc_req dc_disc_req;
 struct dc_disc_req { uint32_t lba, nsct; void *buf; int32_t state; dc_disc_req *next; uint8_t opt, ahead; };
 typedef struct { int n; } semaphore_t; typedef int mutex_t;
@@ -25,7 +27,7 @@ static int bad(const char *t, int s) { printf("dischold_host: seed %d: %s: FAIL\
 static const char *turn(void) {                          /* reader() */
     g_qsem.n--;
     mutex_lock(&g_q); dc_disc_req *r = q_take(); mutex_unlock(&g_q);
-    int k = 0; while (k < mn && hold && m[k]->ahead) k++;
+    int k = 0; while (k < mn && hold && HELD(m[k])) k++;
     if (r != (k < mn ? m[k] : NULL)) return "not the first request that may run";
     if (!r) { g_run = 0; return NULL; }
     if (k) passed++;
@@ -40,7 +42,7 @@ int main(void) {
             case 0: case 1: {
                 dc_disc_req *r = &q[rand() % N]; if (r->state) break;
                 const int f = rand() % 3 - 1;
-                r->ahead = (uint8_t)rand();               /* what stood there before does not count */
+                r->opt = (uint8_t)(rand() % 5); r->ahead = (uint8_t)rand();               /* what stood there before does not count */
                 if (dc_disc_submit(r, f) || r->ahead != (f < 0)) return bad("submit", s);
                 if (f > 0) { memmove(m + 1, m, (size_t)mn * sizeof *m); m[0] = r; } else m[mn] = r;
                 mn++; break; }
@@ -48,11 +50,11 @@ int main(void) {
             default: if (g_qsem.n && (e = turn())) return bad(e, s);
         }
         while (g_qsem.n) if ((e = turn())) return bad(e, s);
-        for (int k = 0; k < mn; k++) if (!hold || !m[k]->ahead) return bad("a request is left behind", s);
+        for (int k = 0; k < mn; k++) if (!hold || !HELD(m[k])) return bad("a request is left behind", s);
         while (hold) { hold--; dc_disc_hold(0); }
         while (g_qsem.n) if ((e = turn())) return bad(e, s);
         if (mn || g_head || g_tail) return bad("a read-ahead is left behind after the hold", s);
     }
-    printf("dischold_host: %u reads, %u of them past a read-ahead that was held back: %s\n", ran, passed, passed ? "all pass" : "FAIL");
+    printf("dischold_host: %u reads, %u of them past one that was held back: %s\n", ran, passed, passed ? "all pass" : "FAIL");
     return !passed;
 }
