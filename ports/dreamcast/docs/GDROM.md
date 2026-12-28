@@ -526,7 +526,7 @@ What changed (same files, same order of requests, same data: `afs_equiv` 4,783 i
   Model per 5 s window with 8 or more pages (45 windows, 9.6 pages): one by one 995 ms, sorted by sector 769, also reading over gaps where
   that beats the seek 694, all pages neighbours about 370.
 - SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
-- `BIN/*.SH4` (DCO3): header and tables first, then the code: one command instead of one per table.
+- `BIN/*.SH4` (DCO4): header and tables first, then the code: one command instead of one per table. The code pages are packed as those of COLD.BIN (each on its own sectors, decoded in place; tests/mem/ovlpage_host.sh); their sectors may stay packed in VRAM (src/mem/dc_coldpk.h).
 - File table and read-ahead: see Design.
 
 Tried, not kept: the drive waits up to 25 ms after a code page for the next one before it goes to another file. Four loads 0.5-1.5 s

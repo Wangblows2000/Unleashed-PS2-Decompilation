@@ -54,6 +54,8 @@ static struct { uint32_t va, n; } flog[1024];
 #endif
 /* page pg into the frame: its CLZ1 sectors (or the plain image's) at the front of the dc_disc queue, decoded in place
  * (src/mem/dc_lzp.c); sectors read or -1 */
+extern uint32_t dc_overlay_packed(uint32_t key) __attribute__((weak));   /* src/platform/dc_overlay.c */
+extern int dc_overlay_unpack(uint32_t key, void *dst) __attribute__((weak));
 extern volatile uint32_t dc_vm_ahead_stop;               /* src/mem/dc_vmem.c */
 static volatile uint32_t play_on;                        /* below */
 static int cold_read(uint32_t pg, void *buf) {
@@ -378,6 +380,7 @@ static uint32_t vram_move(void *dst, const void *src) {   /* slot -> slot, throu
     return s;
 }
 #include "dc_coldpk.h"
+void dc_cold_packed_bad(uint32_t key) { pk_lose(key); }   /* its bytes came damaged from the disc */
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 #define FT_PART 0x8000u                       /* ftag: the frame holds only parts of its page (dc_vm_whole fills it up) */
 static int l2_partly(uint32_t s) {            /* slot s has what a frame still lacks of its page */
@@ -699,7 +702,8 @@ int dc_cold_frame_get(void *dst, uint32_t key, uint32_t foff) {   /* foff: the b
     l2_victim(dst);
     if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of) return -1;
     l2_note(key); play_count(key);
-    const int rc = l2_page_in(key, foff, dst);
+    int rc = l2_page_in(key, foff, dst);
+    if (rc < 0 && pk_get(key, dst) == 0) { dc_cold_frame_put(dst, key); rc = 0; }   /* packed in VRAM */
     if (rc >= 0) pl_add(key, key_va(key) + foff);
     return rc;
 }

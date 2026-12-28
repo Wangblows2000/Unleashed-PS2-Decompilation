@@ -9,7 +9,7 @@
  * [DC_OVL_VA, +DC_OVL_VSIZE) (tools/overlays.py: the window, the function table, every code-pointer value and the page
  * checksums are fixed at build time). A page is read on its first touch, in the faulting thread (dc_vmem THREAD fill,
  * frames shared with .cold): from the VRAM L2 if it holds the page (dc_cold.c, keys DC_OVL_L2KEY + window page), else
- * one disc command of up to 32 sectors straight into the frame, queued at the front, checked against the page sum. Pages
+ * one disc command into the frame's end, queued at the front, decoded in place (dc_lzp.c), checked against the page sum. Pages
  * of a detached overlay stay valid (its window is its own, the image never changes) and age out of the frames.
  * Code that may run with interrupts masked or in an emulated interrupt handler cannot take such a fault:
  * tests/mem/pinned.py (overlay contexts) proves at image build time that no overlay function is reached there
@@ -25,6 +25,7 @@
 #include "dc_disc.h"
 #include "dc_hwwatch.h"          /* dc_perf_gd */
 #include "../mem/dc_vmem.h"   /* PAGED region (the images), dc_vm_anon_carve (tables), dc_vm_anon_release (MIPS text) */
+#include "../mem/dc_lzp.h"    /* pages are packed as those of COLD.BIN */
 #include "../mem/dc_cold.h"   /* dc_cold_frame_get / put: the PAGED frame pool and the VRAM L2 are shared with .cold */
 
 extern int32_t func_0065D770(const char *path, int32_t mode);           /* sceOpen */
@@ -163,32 +164,69 @@ static void report(void) {
            (unsigned)((res[0].thi - res[0].tlo + res[1].thi - res[1].tlo) / DC_VM_FRAME));
     rep_t = now; rep_n = 0; rep_l2 = 0; rep_ns = 0;
 }
+/* page pg of h on the disc: its sectors behind code_off (*sct) and their number; *plain: stored as it is. 0 = the header makes no sense */
+static uint32_t pg_sct(const dc_ovl_hdr *h, uint32_t pg, uint32_t *sct, int *plain) {
+    uint32_t s = 0;
+    for (uint32_t k = 0; k < pg; k++) s += ((h->pk[k] & ~DC_LZP_RAW) + 2047) / 2048;
+    const uint32_t n = h->pk[pg] & ~DC_LZP_RAW;
+    *sct = s; *plain = (h->pk[pg] & DC_LZP_RAW) != 0;
+    return n <= DC_VM_FRAME ? (n + 2047) / 2048 : 0;
+}
+static uint8_t *pg_dst(void *dst, uint32_t nsct, int plain) { return plain ? dst : (uint8_t *)dst + DC_VM_FRAME - nsct * 2048; }
+/* the page's sectors are where pg_dst says: decoded in place, the rest of the frame cleared, checked. 0 = right */
+static int pg_unpack(const dc_ovl_hdr *h, uint32_t pg, void *dst) {
+    uint32_t sct, s = 0; int plain;
+    const uint32_t left = h->code - pg * DC_VM_FRAME, len = left < DC_VM_FRAME ? left : DC_VM_FRAME, in = h->pk[pg] & ~DC_LZP_RAW;
+    if (!pg_sct(h, pg, &sct, &plain) || (plain && in != len)) return -1;
+    if (!plain) {
+        uint8_t side[DC_LZP_SIDE] __attribute__((aligned(4)));
+        if (dc_lzp_decode(dst, len, (const uint8_t *)dst + DC_VM_FRAME - in, in, side)) return -1;
+    }
+    if (len < DC_VM_FRAME) memset((uint8_t *)dst + len, 0, DC_VM_FRAME - len);
+    for (const uint32_t *w = dst, *e = w + len / 4; w < e; w++) s = ((s << 5 | s >> 27) ^ *w) * 0x9E3779B1u;   /* tools/overlays.py page_sum */
+    return s == h->sum[pg] ? 0 : -1;
+}
+/* the resident overlay whose window holds the page of this key; NULL = none */
+static const dc_ovl_hdr *key_hdr(uint32_t key, uint32_t *pg) {
+    for (int r = 0; r < 2; r++) if (res[r].on && (*pg = key - DC_OVL_L2KEY - (res[r].h.va - DC_OVL_VA) / DC_VM_FRAME) < res[r].h.npages) return &res[r].h;
+    return NULL;
+}
+uint32_t dc_overlay_packed(uint32_t key) {
+    uint32_t pg, sct, n; int plain;
+    const dc_ovl_hdr *h = key_hdr(key, &pg);
+    return h && (n = pg_sct(h, pg, &sct, &plain)) && !plain ? n : 0;
+}
+int dc_overlay_unpack(uint32_t key, void *dst) {
+    uint32_t pg;
+    const dc_ovl_hdr *h = key_hdr(key, &pg);
+    return h ? pg_unpack(h, pg, dst) : -1;
+}
 static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
     for (int r = 0; r < 2; r++) {
         const dc_ovl_hdr *h = &res[r].h;
         if (!res[r].on || va - h->va >= h->npages * DC_VM_FRAME) continue;
-        uint32_t pg = (va - h->va) / DC_VM_FRAME, off = pg * DC_VM_FRAME, key = DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME;
-        int rc;
-        if (len == DC_VM_FRAME && (rc = dc_cold_frame_get(dst, key, dc_vm_fault_va - va)) >= 0) { l2ins++; rep_l2++; report(); return rc; }
-        uint32_t n = h->code - off < len ? h->code - off : len, nsct = (n + 2047) / 2048, s = 0;
+        const uint32_t pg = (va - h->va) / DC_VM_FRAME, key = DC_OVL_L2KEY + (va - DC_OVL_VA) / DC_VM_FRAME;
+        uint32_t sct; int rc, plain, tries = 0;
+        if (len != DC_VM_FRAME) return -1;
+        if ((rc = dc_cold_frame_get(dst, key, dc_vm_fault_va - va)) >= 0) { l2ins++; rep_l2++; report(); return rc; }
+        const uint32_t nsct = pg_sct(h, pg, &sct, &plain);
         uint64_t t0 = timer_ns_gettime64();
-        int tries = 0;
 again:
-        if (disc_read(res[r].f.lba + (h->code_off + off) / 2048, nsct, dst)) {
+        if (!nsct || disc_read(res[r].f.lba + h->code_off / 2048 + sct, nsct, pg_dst(dst, nsct, plain))) {
             fill_err++; printf("OVL: %s page %lu: read error\n", h->name, (unsigned long)pg); return -1;
         }
         uint64_t d = timer_ns_gettime64() - t0;
-        if (nsct * 2048 < len) memset((uint8_t *)dst + nsct * 2048, 0, len - nsct * 2048);
-        for (const uint32_t *w = dst, *e = w + n / 4; w < e; w++) s += *w;
-        if (s != h->sum[pg]) {
+        if (!plain && dc_lzp_got) dc_lzp_got(key, pg_dst(dst, nsct, plain), nsct * 2048);
+        if (pg_unpack(h, pg, dst)) {
             fill_err++;
             dc_perf_gd[2]++;
-            printf("OVL: %s page %lu: checksum %08lx != %08lx, read %d\n", h->name, (unsigned long)pg, (unsigned long)s, (unsigned long)h->sum[pg], tries + 1);
-            if (++tries < 6) { s = 0; goto again; }
+            if (dc_lzp_got) dc_cold_packed_bad(key);
+            printf("OVL: %s page %lu: does not decode or wrong checksum, read %d\n", h->name, (unsigned long)pg, tries + 1);
+            if (++tries < 6) goto again;
             return -1;
         }
-        if (len == DC_VM_FRAME) dc_cold_frame_put(dst, key);
+        dc_cold_frame_put(dst, key);
         pageins++; fill_ns += d; rep_n++; rep_ns += d;
         /* names the code that pages from the disc, as "cold: pi" does (tools/overlays.py hot reads it) */
         printf("OVL: pi %lu %08lx disc\n", (unsigned long)(key - DC_OVL_L2KEY), (unsigned long)dc_vm_fault_va);
@@ -204,29 +242,20 @@ unsigned dc_overlay_pages(uint32_t *key) {
     *key = DC_OVL_L2KEY + (res[0].h.va - DC_OVL_VA) / DC_VM_FRAME;
     return res[0].h.npages;
 }
-static uint32_t ahead_len(uint32_t key, uint32_t *pg) {   /* bytes of code on the page, 0 = not of the resident enemy overlay */
-    uint32_t k0 = 0;
-    const unsigned n = dc_overlay_pages(&k0);
-    *pg = key - k0;
-    if (*pg >= n) return 0;
-    const uint32_t left = res[0].h.code - *pg * DC_VM_FRAME;
-    return left < DC_VM_FRAME ? left : DC_VM_FRAME;
-}
 int dc_overlay_page_submit(uint32_t key, void *dst, dc_disc_req *q) {
-    uint32_t pg;
-    const uint32_t len = ahead_len(key, &pg);
-    if (!len) return -1;
+    uint32_t pg, sct, n; int plain;
+    const dc_ovl_hdr *h = key_hdr(key, &pg);
+    if (h != &res[0].h || !(n = pg_sct(h, pg, &sct, &plain))) return -1;
     memset(q, 0, sizeof *q);
-    q->lba = res[0].f.lba + (res[0].h.code_off + pg * DC_VM_FRAME) / 2048; q->nsct = (len + 2047) / 2048; q->buf = dst; q->opt = 1;   /* (a read-ahead) */
+    q->lba = res[0].f.lba + h->code_off / 2048 + sct; q->nsct = n; q->buf = pg_dst(dst, n, plain); q->opt = 1;   /* (a read-ahead) */
     return dc_disc_submit(q, 0);
 }
 int dc_overlay_page_ok(uint32_t key, void *dst) {
-    uint32_t pg, s = 0;
-    const uint32_t len = ahead_len(key, &pg), end = (len + 2047) / 2048 * 2048;
-    if (!len) return 0;
-    if (end < DC_VM_FRAME) memset((uint8_t *)dst + end, 0, DC_VM_FRAME - end);
-    for (const uint32_t *w = dst, *e = w + len / 4; w < e; w++) s += *w;
-    return s == res[0].h.sum[pg];
+    uint32_t pg, sct, n; int plain;
+    const dc_ovl_hdr *h = key_hdr(key, &pg);
+    if (h != &res[0].h || !(n = pg_sct(h, pg, &sct, &plain))) return 0;
+    if (!plain && dc_lzp_got) dc_lzp_got(key, pg_dst(dst, n, plain), n * 2048);
+    return !pg_unpack(h, pg, dst);                        /* (the caller takes a wrong page's packed copy back) */
 }
 /* registered before main (no TLB miss can see a half-written region entry); frames come from dc_cold_init's pool */
 __attribute__((constructor)) static void ovl_region(void) {
@@ -289,8 +318,10 @@ static int load_image(const char *mwo3, uint32_t id, uint32_t load, int r) {
     if (dc_disc_open(path, &f)) { printf("OVL: %s not on the disc\n", path); return -1; }
     if (dc_disc_read_bytes(&f, 0, sizeof *h, h) || h->magic != DC_OVL_MAGIC || h->id != id || h->load != load
         || h->va < DC_OVL_VA || h->va + h->npages * DC_VM_FRAME > DC_OVL_VA + DC_OVL_VSIZE || h->npages > DC_OVL_MAXPG
-        || h->code > h->npages * DC_VM_FRAME || h->nfn * sizeof(dc_ovl_fn) > cap || h->code_off % 2048 || h->code_off + h->code > f.size
+        || !h->npages || h->code > h->npages * DC_VM_FRAME || h->nfn * sizeof(dc_ovl_fn) > cap || h->code_off % 2048 || h->code_off > f.size
         || h->main_off + h->nmain * sizeof(dc_ovl_main) > f.size) { printf("OVL: %s: bad header\n", path); return -1; }
+    uint32_t last, before; int plain;
+    if ((last = pg_sct(h, h->npages - 1, &before, &plain)) == 0 || h->code_off + (before + last) * 2048 > f.size) { printf("OVL: %s: bad page sizes\n", path); return -1; }
     if (h->main_sig != (uint32_t)(uintptr_t)dc_ovl_missing || h->main_nfn != game_funcs_count) {
         printf("OVL: %s is linked against another main ELF (dc_ovl_missing %08lx, %lu functions; this ELF %08lx, %u)\n", path,
                (unsigned long)h->main_sig, (unsigned long)h->main_nfn, (unsigned long)(uintptr_t)dc_ovl_missing, game_funcs_count);
