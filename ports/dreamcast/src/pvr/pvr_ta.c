@@ -382,6 +382,11 @@ uint32_t ta_opb_sent(void) {
     if (pos > PVR_GET(PVR_TA_OPB_END)) return 2u * TA_OPB_CAP;      /* full: nothing more fits (the scene will not be rendered: scene_over) */
     return pos > init ? (pos - init) >> 2 : 0;
 }
+uint32_t ta_vb_sent(void) {
+    if (opb_sh < 0) return 0;
+    ta_sync();
+    return PVR_GET(PVR_TA_VERTBUF_POS) - PVR_GET(PVR_TA_VERTBUF_START);   /* (Flycast: never advances) */
+}
 int ta_opb_quiet(uint32_t sent, uint32_t wait) {
     if ((opb_sh < 0) | (ta_tight != 0) | (opb_last > TA_OPB_QUIET)) return 0;
     if (!sent) return 1;

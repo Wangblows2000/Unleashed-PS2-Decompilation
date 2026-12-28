@@ -2079,6 +2079,15 @@ static int scn_dst(int si) {
             for (int i = 0; i < TGT_MAX; i++) if (tg[i].screen) { if (tg[i].latest == k) tg[i].latest = -1; if (tk[i].latest == k) tk[i].latest = -1; }
         }
         if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
+#ifndef DC_NOSTATS
+        static int said; int had = 0;
+        for (int j = 0; j < SCR_N; j++) had |= scr_buf[j] != NULL;
+        if (k >= 0 && !scr_buf[k] && had && said < 8) {
+            said++;
+            printf("GS-PVR: one more capture buffer (%d, %u wide) for target %x: goes on from %d (sampled too %d), read %x, needed %x, open or shown %x, idle %x, narrow %x, scene %d of %d, streaming %d\n",
+                   k, (unsigned)w, (unsigned)T->fbp, s->src, (int)s->self, (unsigned)s->reads, (unsigned)need, (unsigned)open, (unsigned)old, (unsigned)small, si, nscn, strm);
+        }
+#endif
         if (k >= 0 && !tgt_buf(T, k, w)) k = -1;
         if (k < 0) {
             const uint32_t m[4] = { ~open & s->reads & ~small, ~open & ~small, ~open & s->reads, ~open };
@@ -5376,6 +5385,7 @@ static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over V
  * large even when read, always. Another stage sets it back, or STRM_SMALL scenes in a row of half the buffer by the bound (not one: a frame may stream a large scene and
  * a small one).  Nor more than the bound says of what is to come, if it is as in those two scenes: with exact counts from the writers (ta_less) and 16-bit texture
  * coordinates that is often less, and the entries need not be read. A cut all the same raises what is added to it (strm_bk), as strm_pk. */
+static int strm_rg;                      /* the register has taken the count's place in this scene (strm_reg): the rest of it is read */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m == ~0u) return VB_ROOM;
@@ -5417,7 +5427,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     }
     if (strm < 0) strm_ended |= 1u << l;
     strm_in += n; strm_bd += b;
-    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
+    if (strm_vram + (strm < 0 ? a : b + (strm_rg ? VB_ROOM : strm_rest())) <= VB_NOW) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
         uv_want = gs_pvr_uv_next || strm_vram > VB_ROOM / 4 * 3;
         pk_fill = 1;
@@ -5483,7 +5493,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), scn_w(s), T->ph, scn_pitch(s), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
+        strm = si; strm_rg = 0; strm_bytes = strm_vram = strm_in = strm_bd = strm_draw = 0; strm_done = strm_ended = strm_wc = strm_wb = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -5631,10 +5641,11 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
     strm_done = strm_ended = strm_wc = strm_wb = 0; rs_n = 0; rs_z = 1.0f;
-    if (strm_cut || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = strm_cut ? ~0u : strm_bd; }
+    const int full = strm_cut | strm_rg;                    /* (saved by the register: as near to a cut, the next two are read as after one) */
+    if (full || strm_in > TA_POOL_ENTRIES) { strm_last[1] = strm_last[0]; strm_last[0] = full ? ~0u : strm_in; strm_bdl[1] = strm_bdl[0]; strm_bdl[0] = full ? ~0u : strm_bd; }
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     strm_small = !strm_cut && strm_in <= VB_ROOM / TA_ENTRY_VRAM / 2 ? strm_small + 1 : 0;
-    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !strm_cut; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
+    if (stg != strm_stg || strm_small >= STRM_SMALL) { strm_pk = strm_bk = 0; for (int i = 0; i < 2 && !full; i++) if (strm_last[i] == ~0u) strm_last[i] = 0; }   /* (a cut long ago) */
     {
         const uint32_t was = gs_pvr_uv_next;
         gs_pvr_uv_next = (strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1]) > VB_ROOM / 8 * 7 / (VB_PACKED + strm_pk);   /* (uv16) */
@@ -5652,6 +5663,13 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 }
 /* Room for `need` entries of the current state's list, or in unused chunks alone (all). */
 static int pool_has(uint32_t need, int all) { return all ? ta_free_chunks() * TA_CHUNK >= need : ta_avail(cur.list, need); }
+static void strm_more_rest(void) {   /* strm_rest was too little */
+    const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
+    p = r > p ? r : p + 1;
+    if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
+    if (p > VB_PACKED) strm_pk = p - VB_PACKED;
+    if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
+}
 /* None of it helped: the scene is cut. opb_short: for its object pointers. */
 static void strm_flush(void) {
     if (opb_short) {
@@ -5661,13 +5679,7 @@ static void strm_flush(void) {
 #endif
     }
     strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_NOW;
-    if (strm_cut) {
-        const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
-        p = r > p ? r : p + 1;
-        if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
-        if (p > VB_PACKED) strm_pk = p - VB_PACKED;
-        if (strm_bdl[0] != ~0u && strm_bdl[1] != ~0u && strm_bk < 15) strm_bk++;
-    }
+    if (strm_cut && !strm_rg) strm_more_rest();
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
     opb_short = 0;
@@ -5713,6 +5725,18 @@ static int strm_known(void) {
     strm_lim();
     return strm_wc != 0;
 }
+/* The vertex buffer's end by the count: entries sent unread are in it at the bound, up to all that strm_rest left over, and a picture a little larger than the last
+ * two was cut with room to spare. The TA's register says what is stored: it takes the count's place. 1: room was gained. (VB_REG: strips on their way through the TA.) */
+#define VB_REG 1024u
+static int strm_reg(void) {
+    if (strm < 0) return 0;
+    const uint32_t v = ta_vb_sent();
+    if (!v || v + 2u * VB_REG > strm_vram) return 0;
+    if (!strm_rg) strm_more_rest();
+    strm_vram = v + VB_REG; strm_rg = 1;
+    strm_lim();
+    return 1;
+}
 /* The pool has not: stream a list if that makes room (cur.list may change: strm_next), else go on with new lists, else flush the batch. */
 static void pool_short(uint32_t need, int all) {
     opb_short = 0;
@@ -5730,6 +5754,7 @@ static void pool_short(uint32_t need, int all) {
         if (pool_has(need, all)) return;
     }
     while (!opb_short && strm_next()) if (pool_has(need, all)) return;
+    if (!opb_short && strm_reg() && pool_has(need, all)) return;
     if (!opb_short && pass_next() && pool_has(need, all)) return;
     if (!opb_short && strm_known() && pool_has(need, all)) return;
     strm_flush();

@@ -203,6 +203,8 @@ extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILE
 uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
+/* Parameter bytes the TA has stored for the open scene, all its passes (TA_ITP_CURRENT), once what was sent has arrived; 0 when the registers are not modelled (Flycast). */
+uint32_t ta_vb_sent(void);
 /* The pointer room needs no look at the entries: the TA's register can be read, the last picture took less than TA_OPB_QUIET words, and so does this one so far:
  * by the register, once all that was sent has arrived (sent entries; 0: no list is open), and for the entries that wait twice their share of that.  A scene that
  * needs more all of a sudden is noticed on its way, at the latest by scene_over, which holds it back. */

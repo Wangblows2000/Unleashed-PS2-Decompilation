@@ -1611,3 +1611,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Now 1 in 31 for both, and the stream check's time is left out of the update's (dc_perf_clock), as ta_itp.h's was. Statistics builds only: NOSTATS and bench discs are the same program as before.
 - Taken off, 0x18 in play is about 52 ms an update, not 63.9 (estimate: each third update set to the mean of its neighbours). Figures of whole runs of statistics discs up to c25 contain the check; a disc after it looks better by that alone.
 - The guards (PVR-GUARD, peaks of PVR-PEAK) see a tenth of the scenes they saw.
+## hw-vbreg (2026-12-28): the vertex buffer's real fill before a scene is cut. NOT run in the game, register NOT read on a console yet
+- Late 0x18 on c24 (r18s): two cuts in 9,439 fields, both for the vertex buffer by the count (entries sent unread count 40 bytes, up to all the room strm_rest leaves); 983 of 1,027 KiB counted, 1,155 and 1,379 entries came after the cut. How much of that is really stored is not known: Flycast's register does not advance.
+- strm_reg: before a further pass, strm_known or a cut, TA_ITP_CURRENT (as in scene_over) takes the count's place; the rest of the scene and the next two are read, and strm_rest keeps more, as after a cut. In Flycast nothing changes: the cuts stay there.
+- ta_pack.sh with the modelled register: sudden large frames cut 3 -> 1 of 3 (several passes), 3 -> 0 (one pass, the game's way); equal frames of 81 sizes, cuts in their first ten: 457 -> 437. PASS in both forms.
+- Why a cut takes a second capture buffer is open: statistics discs now print "one more capture buffer" with the reason (8 lines at most).

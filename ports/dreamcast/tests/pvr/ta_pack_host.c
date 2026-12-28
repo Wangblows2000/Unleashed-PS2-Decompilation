@@ -67,7 +67,7 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
 /* a list's words by counting its pointers, not by ta_opb_words' reciprocals */
 static uint32_t opb_tile_words(uint32_t q, uint32_t B) { const uint32_t n = (q + 3) / 4; return n < B ? 0 : (n - 1) / (B - 1) * B; }
-uint32_t ta_opb_sent(void);
+uint32_t ta_opb_sent(void), ta_vb_sent(void);
 static void batch_flush(int why);
 static int seg_ensure(int ti, int clear);
 static uint32_t stage; uint32_t dc_game_stage(void) { return stage; }
@@ -209,6 +209,15 @@ uint32_t ta_opb_sent(void) {                                    /* the register:
     }
     return reg_words;
 }
+static uint32_t sto, n_reg; static int vreg_on;                 /* sto: of the passes that have ended */
+uint32_t ta_vb_sent(void) {                                     /* the register: bytes stored of what was sent */
+    static img_t g;
+    if (!vreg_on) return 0;
+    uint32_t v = sto;
+    for (int l = 0; l < TA_NLISTS; l++) { g = (img_t){ .vs = 28 }; const int r = raster; raster = 0; img(&g, got[l], ngot[l]); raster = r; v += g.sto; }
+    n_reg++;
+    return v;
+}
 static uint32_t q_last = ~0u, n_quiet, n_loud;                          /* words of the last scene */
 int ta_opb_quiet(uint32_t sent, uint32_t wait) {                        /* pvr_ta.c's, on the model's register */
     if (!reg_on || q_last > TA_OPB_QUIET) return 0;
@@ -238,7 +247,7 @@ static void clips(const char *what, const uint32_t *e, uint32_t n, int l) {   /*
     if (drawn && lm == 2 && !endc[l]) DIE("%s: ends with a clipped strip", what);
     if (drawn && endc[l] && (lm != 2 || cr != endc[l])) DIE("%s: end strip %x behind a drawn one of %x", what, endc[l], lm == 2 ? cr : 0);
 }
-static uint32_t sto, words, sent;                               /* of the scene, all passes */
+static uint32_t words, sent;                                    /* of the scene, all passes */
 static void pass_end(void) {                                    /* what was recorded for this pass, no more and no less, and its lists have ended */
     static img_t a, b;
     for (int l = 0; l < TA_NLISTS; l++) {
@@ -488,6 +497,9 @@ static void case6(void) {
     }
     printf("equal frames, 81 sizes: %u never cut, %u always, %u now and then (first ten frames: %u cut)\n", nev, alw, mix, first);
     if (mix || !nev || !alw) DIE("equal frames are not treated alike, or the sizes miss the limit");
+    static uint32_t first0;                                     /* a picture larger than those before it: fewer cut with the TA's register (strm_reg) */
+    if (vreg_on ? first >= first0 || !n_reg : 0) DIE("the TA's register saves no cut: %u, without it %u", first, first0);
+    first0 = first;
 }
 static void case10(void) {
     /* boss arenas: 25,000 to 45,000 words of middling strips, and walls close by that come and go, a few strips more from picture to picture, in
@@ -512,7 +524,7 @@ static void case10(void) {
     reg_on = 0;
 }
 int main(int argc, char **argv) {
-    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') case6(); else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else { masks(); case7(); } return 0; }
+    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); if (*argv[1] == '6') { case6(); vreg_on = 1; case6(); } else if (*argv[1] == '9') case9(); else if (*argv[1] == '1') case10(); else { masks(); case7(); } return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     masks();
     uint64_t tin = 0, tout = 0, nfar = 0, nfill = 0;
@@ -636,7 +648,7 @@ int main(int argc, char **argv) {
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
         if (reg_on) { printf("  the register shows room: %u times no look, %u times it did no longer; asked beyond that %u times\n", n_quiet, n_loud, n_mid2); if (!n_quiet || !n_loud) DIE("not exercised"); }
     }
-    case5(16, 0); case5(7, 60); case6(); case7(); case8(); case9(); case10();
+    case5(16, 0); case5(7, 60); case6(); vreg_on = 1; case5(16, 0); case5(7, 60); case6(); vreg_on = 0; case7(); case8(); case9(); case10();
     printf("clips: %u rectangles sent, %u strips before a change, %u at the end of a list\n", n_chg, S.clip_n, n_endc);
     if (n_chg < 1000) DIE("few clip changes");
     puts("PASS");
