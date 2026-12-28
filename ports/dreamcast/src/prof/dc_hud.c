@@ -1,6 +1,6 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
  *   U33.4/61 29.9/s F4.1/8 P120 D15 A3 C40
- * What has nothing to say is not drawn: D, A, C at 0, R (system bus revision) at 11, X when the boot self-test passed and there was no
+ * What has nothing to say is not drawn: D, A, C, M at 0, R (system bus revision) at 11, X when the boot self-test passed and there was no
  * fault, H on discs with NOSTATS=1.
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
@@ -11,6 +11,8 @@
  *   D  ms per second the GD-ROM drive was busy (dc_disc_stats.busy_us; includes the reads of code page-ins)
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
+ *   M  ms per second in the pager besides C: game memory packed and unpacked, file pages read again (dc_vmem.c dc_vm_slow_us). Late in a stage it was
+ *      the largest cost (88 of 141 ms an update, 0x18), and nothing on the line said so
  *   T  PVR render timeouts since boot, once there was one (pvr_wait_ready gave up; the 20th paints the hang report)
  *   K  n/m: scenes not rendered because the TA ran out of room / why, all of them (src/pvr/pvr_ta.c scene_over: 8 pointers, 4 vertices, 1 2 by the registers)
  *   L  TA list continuations since boot / longest wait for the TA before one in us (pvr_ta.c ta_pass_begin), once there was one
@@ -48,6 +50,7 @@ static char shown[NCH];                          /* the characters in the textur
 static volatile uint16_t *tex;
 static uint32_t t0_ms, n0, s0, p0[DCP_N], bw;    /* bw: the line's width in px, 0: no text yet */
 static uint64_t busy0;
+extern void dc_vm_slow_us(uint32_t v[3]) __attribute__((weak));   /* src/mem/dc_vmem.c, us in all: ANON codec, file re-reads with their lock wait, AD pass */
 static uint32_t pics;                       /* F: pictures, this window */
 static uint32_t self_us, self_n;            /* this file's own time and the pictures it was asked for, this window */
 
@@ -105,6 +108,12 @@ static void build(uint32_t now) {
     for (int k = 0; k < DCV_N; k++) vf |= dc_perf_vf[k];
     if (ams && !vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, ams); }
     if (cms) { *p++ = ' '; *p++ = 'C'; p = put_u(p, cms); }
+    static uint32_t m0;
+    uint32_t m[3] = { 0, 0, 0 };
+    if (dc_vm_slow_us) dc_vm_slow_us(m);
+    m[0] += m[1] + m[2];
+    const uint32_t mms = (m[0] - m0) / dt; m0 = m[0];
+    if (mms) { *p++ = ' '; *p++ = 'M'; p = put_u(p, mms); }
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
     if (dc_perf_held) { *p++ = ' '; *p++ = 'K'; p = put_u(p, dc_perf_held); *p++ = '/'; p = put_u(p, dc_perf_held_why); }
     if (&dc_holly_recs && dc_holly_recs) {      /* the last new error: bits, stage and section, hexadecimal */
@@ -156,7 +165,6 @@ uint32_t dc_hud_line(void **t) {
 /* "slow: ..." serial line for every game update of SLOW_US or more, with what the wait counters took meanwhile (all
  * threads; page-ins, re-reads and the drive overlap): so a stall in a log names its cause. Called once per update. */
 #define SLOW_US 200000u
-extern void dc_vm_slow_us(uint32_t v[3]) __attribute__((weak));   /* src/mem/dc_vmem.c: ANON codec, file re-reads with their lock wait, AD pass */
 extern uint32_t dc_overlay_us(void) __attribute__((weak));       /* src/platform/dc_overlay.c: disc page-ins of the enemy / boss code */
 void dc_perf_slow(uint64_t t) {
     static uint64_t lt, lbusy;
