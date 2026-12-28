@@ -285,6 +285,7 @@ ___wrap_func_001FA1B0 5 1435ab8e c
 ___wrap_func_001FA2C0 3 661f7274 4
 ___wrap_func_001FA490 3 661f7274 4
 ___wrap_func_001FA500 3 661f7274 4
+___wrap_func_001FBDD0 28 63a08321 fffdb1c 4200
 ___wrap_func_001FF1D0 7 f8acb992 7c
 ___wrap_func_001FF820 15 e0388f53 3fc
 ___wrap_func_002173B0 10 a0e78363 3bc
@@ -325,7 +326,7 @@ ___wrap_func_003B5FA0 35 c725ebd0 6ffffbffc 8001830
 ___wrap_func_003D2BD0 110 5f9cf24d 100000000000000000000004
 ___wrap_func_003D32F0 101 4a728c4d 18000000000000180c
 ___wrap_func_003F96B0 49 c8e47ca9 2000000004
-___wrap_func_0041C2F0 40 9e9d931b ffffffbffc 20000000
+___wrap_func_0041C2F0 51 0f9eb852 7fffffffffffc
 ___wrap_func_0041D8B0 12 8b5ac1ff ffc
 ___wrap_func_004E4930 5 61cbf2ae 1c
 ___wrap_func_004E5E40 5 1435ab8e 1c
@@ -369,17 +370,17 @@ ___wrap_func_00523060 3 661f7274 4
 ___wrap_func_00523300 3 661f7274 4
 ___wrap_func_005233A0 3 661f7274 4
 ___wrap_func_005239A0 3 661f7274 4
-___wrap_func_00523B80 3 661f7274 4
+___wrap_func_00523B80 8 047c85ca fc
 ___wrap_func_005242A0 3 661f7274 4
-___wrap_func_005246B0 54 c0dcd0a5 3fffffffbffffc 29100000000000
+___wrap_func_005246B0 56 3e9ffe3e ffffffffbffffc 89100000000000
 ___wrap_func_00525760 18 f3535c8a 3ffdc
 ___wrap_func_00525A30 29 62655afa 1ffdff7c 1c7c00
 ___wrap_func_00527500 44 968236fd 81fffffe0fc
-___wrap_func_00528A10 43 d6c1a392 43fe3428fcc
+___wrap_func_00528A10 43 d6c1a392 43fe3628fcc
 ___wrap_func_00528C40 17 26c0ff2a 1fffc e00
 ___wrap_func_005290F0 5 2bd05544 c
 ___wrap_func_0052AAC0 3 661f7274 4
-___wrap_func_0052AF30 78 e5459355 13ffffffffbffff7ffc 100000000000020200
+___wrap_func_0052AF30 80 4558282b 4fffffffffbffff7ffc 400000000000020200
 ___wrap_func_0052BAA0 3 661f7274 4
 ___wrap_func_0052CA90 3 661f7274 4
 ___wrap_func_0052CF60 5 1435ab8e c
@@ -388,8 +389,8 @@ ___wrap_func_00532A40 3 661f7274 4
 ___wrap_func_00532F30 3 661f7274 4
 ___wrap_func_00533220 23 fdcc2738 6d7ffc 440000
 ___wrap_func_00533680 3 661f7274 4
-___wrap_func_005339B0 30 59040a22 3bbfff7c
-___wrap_func_00536110 28 819f3d1c ffffffc f0f0200
+___wrap_func_005339B0 30 59040a22 3bfffffc
+___wrap_func_00536110 34 e5639da6 3fffffffc 3c3c00200
 ___wrap_func_00536390 3 661f7274 4
 ___wrap_func_005363C0 3 661f7274 4
 ___wrap_func_005363D0 3 661f7274 4
@@ -409,7 +410,7 @@ ___wrap_func_00537B60 28 d3cb841b fffcdfc
 ___wrap_func_00537D40 3 661f7274 4
 ___wrap_func_005380D0 15 d04d55af 607c
 ___wrap_func_005381A0 5 1435ab8e c
-___wrap_func_00538210 15 49eaa91a 398c 180
+___wrap_func_00538210 15 49eaa91a 39fc 180
 ___wrap_func_0053FA20 71 a8407611 2e30c0e001cc1bfff4
 ___wrap_func_0053FE40 5 61cbf2ae 14
 ___wrap_func_00540010 66 70db4840 3fffffffffffffffc 1c000000000000
@@ -440,8 +441,8 @@ ___wrap_func_0059AF10 17 caeacbce 1fffc
 ___wrap_func_0059E4D0 9 bf80a3cc 17c
 ___wrap_func_0059E640 7 e4cbabd8 7c
 ___wrap_func_005CABB0 118 3babf832 200000000000000000240037c
-___wrap_func_005D1490 40 96303af2 2b06ef837c 40040
-___wrap_func_005D1680 32 79853a3e fffbfffc 400100
+___wrap_func_005D1490 40 96303af2 2b06ef836c 40040
+___wrap_func_005D1680 32 811776fe fffbfffc 100
 ___wrap_func_005D46C0 124 09612088 7f900c25fffe0607f703fff607fdfe4 7f80000000000000000000000000000
 ___wrap_func_005D97D0 21 3d1fa8bb 5f7fc 43600
 ___wrap_func_005DA130 116 9ac98a8e 7ff85ffffffffefe3fffd7ffff7fc 185fc062600a0e3830000020600
@@ -522,6 +523,7 @@ _aica_sd_set_param 42 c7566f36 3c77bfff86c 347712e0000
 _aica_sd_set_switch 78 92c3a676 2589b0ffffb77ff82ffc 2189b0fffbb77ff82000
 _aica_sd_sounding 7 b433e158 74 40
 _anon_back 68 6b256c7f ffe630006f9fe9ffc 8000000000000000
+_anon_evict 224 e88e6c5d 2010000000000000001ffd00000001fc7e440000000000000000000
 _anon_frame 93 a65e8bd1 1c
 _anon_frame_opt 29 939f3a76 110000fc
 _anon_frame_raw 11 e666a3e8 7fc 400
@@ -663,7 +665,6 @@ _dc_dma_ta_busy 6 033e8b14 1c
 _dc_dma_wait 18 53247df9 3f7bc 3d7a0
 _dc_dma_wait.part.0 19 1b107932 237bc
 _dc_dma_wback 13 09a70512 1ffc 20
-_dc_face_m 0 0 0
 _dc_fault_hook 70 64d95116 10007c007faff7fc 17a0
 _dc_fskip_flip 38 2ff6df76 1c17efdfec
 _dc_fskip_sync 9 d226d956 c
@@ -671,16 +672,18 @@ _dc_game_section 3 661f7274 4
 _dc_game_stage 3 661f7274 4
 _dc_gamecut_report 5 61cbf2ae 1c
 _dc_gif_stream 3 661f7274 4
-_dc_gp_begin 14 c5ea62e1 3f4 100
+_dc_gp_begin 14 c5ea62e1 13fc 100
 _dc_gp_flush 5 1435ab8e 1c 10
 _dc_gp_flush_now 25 5c56389e 1fffffc
 _dc_gp_gs_off 3 661f7274 4
 _dc_gp_kick_next 3 661f7274 4
 _dc_gp_light3 10 453faf59 39c 8
 _dc_gp_lit 5 8c6b7baa 1c
-_dc_gp_mvp 9 5d77ca32 ec
+_dc_gp_mvp 9 5d77ca32 fc
 _dc_gp_new 15 f034080b 7efc 3c18
 _dc_gp_reg0 3 661f7274 4
+_dc_gp_rings 14 46d529f5 3ffc
+_dc_gp_state 8 e6765d33 fc
 _dc_gs_gif_stream 7 10c65292 7c
 _dc_gs_gif_stream.part.0 33 2b571f92 1ffdfdffc 185fc000
 _dc_gs_pvr_chain_end 31 18654213 7fffff7c 7e270000
@@ -700,8 +703,6 @@ _dc_ic_miss 0 0 0
 _dc_ic_miss_w 0 0 0
 _dc_lit_c 0 0 0
 _dc_lit_e 0 0 0
-_dc_lit_f 0 0 0
-_dc_lit_n 0 0 0
 _dc_lz_compress 15 d87577a2 6afc
 _dc_lz_compress_n 3 661f7274 4
 _dc_lz_decompress 3 661f7274 4
@@ -717,16 +718,16 @@ _dc_memfast_set 11 5869e0b3 7fc 400
 _dc_meshcull_report 11 de8a658c 7fc
 _dc_meshcull_skin_test 27 15440f50 7abbfec 7010000
 _dc_meshcull_test 24 ecdadb4b fdf7fc 30a000
-_dc_near_k 0 0 0
 _dc_near_m 0 0 0
 _dc_near_p 0 0 0
 _dc_nm1_runs 3 661f7274 4
 _dc_nm1_verts 5 2bd05544 1c
-_dc_nm_alike 10 232f0227 3fc 300
-_dc_nm_texture 11 95fdb4b9 7fc
+_dc_nm_alike 17 fffd082d 1fffc 12800
+_dc_nm_texture 27 91a8eb3c 77ffffc
 _dc_nncull_part 8 77ef4b99 fc
 _dc_nnmesh_call 30 b4edc4b9 3ffffffc
 _dc_nnmesh_is 6 51e751bb 3c
+_dc_nnmesh_many 22 270b2e76 3ffffc
 _dc_nnmesh_next 13 2e5cde77 1ffc
 _dc_nnmesh_report 3 661f7274 4
 _dc_nnmesh_run 33 65a27ad0 1fefffffc 46000018
@@ -774,7 +775,7 @@ _dc_px_flush 12 53b243d6 bfc
 _dc_px_moved 13 61d4a68a 1ffc
 _dc_px_ray 14 a8618c8d 2bfc
 _dc_px_see 7 a72fc038 3c
-_dc_px_tie 8 bbfa2707 fc 80
+_dc_px_tie 8 bbfa2707 7c
 _dc_quad_draw 5 2bd05544 1c
 _dc_quad_report 3 661f7274 4
 _dc_quads_draw 119 e8f1db78 3f801fffffffffbffffe7fffff3ffc 30000004008000000000000480008
@@ -808,15 +809,12 @@ _dc_skin_v1 0 0 0
 _dc_sndf_rpc 5 de3a0e24 1c
 _dc_sndf_setdma 61 5ebaa1fe 428108c1f80e39c 8c0000e300
 _dc_sprintf_report 3 661f7274 4
-_dc_strip_f 0 0 0
-_dc_strip_go 10 16f26284 3fc
-_dc_strip_h 0 0 0
-_dc_strip_lit 46 212a2ba6 3ffffffffffc
-_dc_strip_n 0 0 0
+_dc_strip_go 12 0aef29ac ffc
+_dc_strip_lit 49 f02191fc 1fffffffffffc 4000000000
 _dc_strip_plain 30 8f26ffda 3dfffffc 31400
-_dc_strip_rec 47 d017aeb9 7ffffffffffc
 _dc_strip_regs 7 d59f472e 7c
 _dc_strip_report 5 61cbf2ae 1c
+_dc_strip_rings 14 6c42537a 3ffc
 _dc_strip_run 17 8b7cf881 1fffc 8
 _dc_vblank_count 3 661f7274 4
 _dc_vm_ahead_on 3 661f7274 4
@@ -852,10 +850,11 @@ _dc_vu1_caller_fp 7 ea45b2a0 7c
 _dc_vu1_const 7 d59f472e 7c
 _dc_vu1_fp_same 3 661f7274 4
 _dc_vu1_iv_gif 3 661f7274 4
-_dc_vu1_packet 33 edaefb89 3ffc 20
+_dc_vu1_packet 37 bc4ca587 3fffc 20
 _dc_vu1_prog 17 8784adee 1fffc e30
 _dc_vu1_run 36 02969f99 f9ffffefc f00880000
-_dc_vu1_ta_close 3 661f7274 4 4
+_dc_vu1_ta_close 3 661f7274 4
+_dc_vu1_ta_close 5 61cbf2ae 1c 10
 _dc_vu1_tag_unpack 9 3ab9298a fc
 _dc_vu1_vif1_run 144 d8479000 ffffff7ff790f211dfffe9ffffffdffffffc 8007c8000000000000000003803ec0000
 _dc_vu1_xgkick 18 da1ba44b fdec
@@ -2320,21 +2319,22 @@ _gp_call.isra.0 8 43d8fb5d fc 80
 _gp_const 7 10c65292 3c
 _gp_fog_make 22 f803f835 3eaffc
 _gp_in 18 d3aacbd8 3fffc
-_gp_kick.isra.0 22 e167d721 2ffffc
+_gp_kick.isra.0 38 6e9b8a32 3f7ffffffc
 _gp_light 8 37ffb57e fc 60
-_gp_material.isra.0 11 bca6b81a 7d4
-_gp_regs 39 5db9b6d7 26087ff1fc 2008000008
+_gp_material.isra.0 11 bca6b81a 7dc
+_gp_mesh_add.isra.0 14 bec17a49 3ffc
+_gp_regs 39 5db9b6d7 66087ff1fc
 _gp_same 10 4f0bdb57 3fc
 _gp_scissor 3 661f7274 4
 _gp_shut 10 02f4c5b4 1fc 100
-_gp_unpack 58 6ed0f6f9 3ffffffefffdffc abe49203b482c0
+_gp_unpack 58 6ed0f6f9 3ffffffefffdffc 23c000033000c0
 _grow_wait 3 661f7274 4
 _gs_prim 8 3751d5e7 fc
 _gs_pvr_frame_no 3 661f7274 4
 _gs_pvr_prmode 13 a248d989 1ffc 7e0
 _gs_pvr_reg 3 661f7274 4
 _gs_pvr_regs 15 ae919ba5 7fec
-_gs_pvr_tp_flush 33 7aa987f8 1dffff7f4 1c6003200
+_gs_pvr_tp_flush 35 ebcb80a6 7efffdffc 3000800
 _gs_pvr_tp_new 44 96e2d091 ffffffffffc 87fe0000000
 _gs_pvr_upl_forget 31 afd31c09 7e7ffbfc
 _gs_pvr_upl_run 53 0836bb25 1ffdfffffffffc 210028400e000
@@ -2350,11 +2350,12 @@ _gs_pvr_vu_fuse_done 5 61cbf2ae 1c
 _gs_pvr_vu_grow 6 e1d77b73 3c
 _gs_pvr_vu_low 5 2bd05544 1c
 _gs_pvr_vu_mark 5 2bd05544 1c
+_gs_pvr_vu_more 5 de3a0e24 1c
 _gs_pvr_vu_next 11 897a3f58 7fc
 _gs_pvr_vu_open 23 8ff3be20 7ffffc
 _gs_pvr_vu_room 9 89d221c2 1fc
 _gs_pvr_vu_run 22 14a46a12 3fe3fc 20048
-_gs_pvr_vu_run_open 91 d03af752 7e3ffc7ffff8fffff0007fc 80000000001000000000
+_gs_pvr_vu_run_open 92 96330bef fc7ffafffffc7fffe001ffc 100000000000000000000
 _gs_pvr_vu_state 13 941c788e 1b74
 _gs_pvr_vu_steps 6 e1d77b73 3c
 _gs_pvr_vu_two 30 9d58529e 3ffffffc
@@ -2427,7 +2428,9 @@ _ix_tree 11 3e8d6416 78c
 _kc_build 54 443f8c99 3fffcfffffedbc 400000000000
 _kc_quat 18 e11d80ee 3dfec
 _kc_words 5 8c6b7baa 1c
-_keep 31 fdd260a5 7ffffffc 4040000
+_keep 3 661f7274 4
+_keep_at 12 1ecabba6 ffc
+_keep_geo 25 ac3daf56 1fffff4 108000
 _kept_frame 23 9492aeca 1c
 _kept_light.constprop.0 52 1e00dad3 ffffffffffffc 1e027c00e0c00
 _kept_oldest 24 68213769 3f3ffc
@@ -2438,7 +2441,7 @@ _ki_left_look 23 c1f455da 9f0fc
 _ki_of 3 661f7274 4
 _ki_put 7 ea45b2a0 44
 _ki_unlock 7 a2a05f8b 7c 30
-_kick 6 e1d77b73 3c
+_kick 11 8ca98011 6fc 280
 _kick_ta 9 70bd29a5 1fc
 _kos_sample 7 5e78858d 7c 20
 _kos_wait 26 cb872874 3dffdfc 800000
@@ -2481,8 +2484,10 @@ _list_front 19 f59973c5 59ffc 7a0
 _list_ok 15 7e3e3281 7ffc
 _list_ready 32 d05e328f 7ffffffc 78288000
 _list_spill 32 a7b6cd66 dffffff4 40787e00
-_lit_go.isra.0 12 ac616ae0 ffc
+_lit_go.isra.0 17 966b38f0 1fffc
+_lit_in 67 2d58f6f6 7fffffffffffff80c
 _lit_k 16 974b2f6e fffc
+_lit_row 55 f3343495 7fffffffffc07c
 _lk_key 14 3f2c1b50 3ffc
 _lk_may 20 802738ea ffffc
 _look_ok 6 6693adfa 34
@@ -2496,7 +2501,7 @@ _maple_addr 0 0 0
 _maple_dma_irq_hnd 0 0 0
 _maple_frame_init 0 0 0
 _maple_queue_flush 0 0 0
-_mc_again 15 4df56856 7ffc 8
+_mc_again 17 6dad56ae 1fffc 8
 _mc_box 14 9b170a18 3ffc
 _mc_cam_build 52 da8dfb8e fe01ffffffffc
 _mc_cam_get 7 7a9e2338 7c
@@ -2556,7 +2561,8 @@ _nc_tail_run 32 c987004c 300817e4
 _nc_test 33 ab450954 1ffffff7c ff9f0160
 _near_batch.constprop.0 25 e4bc6328 1fffffc 18080
 _near_edges 19 a3834b7d 3fffc 23ff8
-_near_look 30 255fb738 3ffffffc 22000000
+_near_look 32 69390cd4 fffffffc 11000000
+_near_put 10 00c1e40f 3fc 10
 _near_rest.constprop.0 51 55c508c2 7fffffffffffc 1002070000200
 _near_win.constprop.0 3 661f7274 4
 _next_keep 54 3ab31e36 3ffeffffffffbc 1020800190000
@@ -2568,7 +2574,7 @@ _nk_key 5 61cbf2ae 14
 _nm_codes 18 0dff968c 3ffbc
 _nm_colw 6 e1d77b73 3c
 _nm_gs 3 661f7274 4
-_nm_mode 22 b92b2b93 3ffffc
+_nm_mode 24 86f02ea9 fffffc
 _nm_pair.isra.0 12 22f2f355 ffc
 _nm_rest 82 bf1b795f 7bfffbfffee7cffffec 100000080008
 _nm_send_to.constprop.0 5 2bd05544 1c
@@ -2629,10 +2635,10 @@ _pl_add 16 77d19233 f0fc 80
 _pl_flush 16 ec19ee26 1c
 _plain.constprop.0 13 3e406612 1f7c 1200
 _plain_end.isra.0 21 d5c7c255 1ffffc
-_plain_go 29 d05418be 1fffffc4
+_plain_go 31 f1f79c03 7fffffc4
 _plain_open 3 661f7274 4
-_plain_rare 65 4b61a1f2 1fffffffffffffffc 1ffd08a003e800000
-_plain_rest 45 faf27fea 1ffffffffffc
+_plain_rare 60 8eacc323 ffffffffffffffc ffe0a003e800800
+_plain_rest 72 6d4c2564 fffffffffffffffffc
 _planes 22 dbde4caa 3ffffc 700
 _play_count 11 472c2c83 3fc
 _play_edge 9 10c1917c fc
@@ -2641,7 +2647,7 @@ _po_box 18 f1345225 3bffc 3bfe0
 _poll_end 6 aa6e5853 3c
 _pool_has 7 ea45b2a0 7c
 _pool_reset 5 2bd05544 1c
-_pool_short 45 b30dac5f 720c23787fc 340600
+_pool_short 37 9252e49c 23787fc 340600
 _pos_due 14 21a68f0c 3ffc 80
 _post 7 05b0dab2 5c
 _prim_reset 3 661f7274 4
@@ -2721,15 +2727,17 @@ _render_regs 14 8cfd366f 233c
 _report 20 9c97825b f81fc
 _resched 5 61cbf2ae c
 _retired 11 687d6c7e 7fc
+_rings 65 e81b5238 1fffffffffffffffc 4000200000
+_rings_packet.isra.0 20 962eab87 ffffc
 _rl_put 10 53319826 1fc
 _rl_sync 5 1435ab8e 1c 10
 _rmt_of_dest 11 b49544e8 6fc
 _row 24 42c49087 fffffc
 _row_cb 32 4fcd64ed fffffffc
 _row_read 40 5661d648 fffffffffc
-_row_run 59 484fd7ad 7fffffffffefffc 408e00
+_row_run 59 4f2270f5 7fffffffffefffc 40b900
 _rows 37 faea600d ffc97fffc 8
-_rows_more 44 6ddcf156 ffffbfffffc e00320001c0
+_rows_more 46 30d65d1a 3ffff7fffffc 3800640001c0
 _rs_age 30 c8304d10 2ffffffc 3f00000
 _rs_free 27 96991566 3fffffc 10010
 _rs_idle 12 1462a606 41c
@@ -2755,7 +2763,7 @@ _run_new 51 a85d2383 73fe6ff03bffc 2000
 _run_rare 5 2bd05544 1c
 _run_stub 30 23d6225d 3ff9cfec 3c00cf80
 _run_twin 31 96a3ae3d 3beffffc 38000000
-_runs 314 805c6b44 3fffffffffffffffffffffffffffdfeffffffffffffffffffffc06ffffffeffffffffae1ffffffc 120000000000bf060003c07400000003f8078f91e400030400000040003c008203800800000000
+_runs 324 270f2cf7 ffffffffffffffffffffffffffffdfeffffffffffffffffffffc0efffffffff7fffffffd70ffffffc 480000000002fc18000e01d010000003f8078f91e400030400000048000028004101c00000000000
 _sap_axis_0 48 161567de fffffffffffc 1004010040
 _sap_axis_1 48 161567de fffffffffffc e8781e0781e0
 _sap_axis_2 48 161567de fffffffffffc 1806018060
@@ -2774,7 +2782,7 @@ _sap_minup_2.isra.0 9 b90202e1 1fc
 _sap_move 21 66d62dcf 1ffffc 800
 _sap_q 7 caba8b1c 7c
 _sap_sift 23 c78264cd 40fffc 40dfe0
-_scan 44 377f4da5 ffffffffffc 8800800
+_scan 50 0d77e17f 3fffffffffffc c0000880000
 _scene_seal 26 6052f57c 3e27ff4 20000
 _sched_locked 48 e4e109bb fdfeff9fff9c ff000f00
 _sched_locked0 96 2655f834 312fb807ffc000187ffffc
@@ -2825,8 +2833,8 @@ _shz_memcpy32_1_sh4 3 661f7274 4
 _sk_build 16 5f293c17 fffc
 _skin_all 19 d9ee1099 7fffc 40000
 _skin_keep 20 17421bb2 70100
-_skin_run 298 bb2885bd 393fcffbffffffdfffffdf3ff7ff387fbfc7fc01ffffffffffff9fec003ffffffbf7ffffffc 180100000000010000005400200000001003000000000080000181c00020080100002003200
-_skin_two 575 14b63509 7e0c2779fffffdbffffeff7ffffffce77ff23ffdfffe00fffe7fffffffdcff03e7ff77e080000074000001000060101f007fc3ffd81fff860701ff02800600003004fe07fffefffc 2200801ef00000002000020000000000ff000000000000000000080000014000000000000000000000000000000000001fc00000000000000000000106000
+_skin_run 313 a9b73fe4 1e27fff3fefffffff9ffffdf3ff7ff90ff7ffe00ffffffffffffcffff00feffffffff7ffffffffc e0020000000000040000054002000000022000000000008000040600008000200010000400c400
+_skin_two 583 e107de0f 7c0c2779fffffdbffffeff7ffffffce77ff23ffdfffe00fffa7fffffffdcff0007cffeefc10f0d0000000098003003e00ff87ffb03fff8c0dfff9ff0e7e00604003001fe07fffefffc 2200801ef00000002000020000000000ff0000000000000000000010001000000000000000000000000000000000000001fc000000000000000000000106000
 _skip_owner 22 f5b8e6e8 3ffe8c 288
 _slab_reap 13 9347de16 1bfc
 _slice.constprop.0 14 43c6b319 3ffc
@@ -2857,7 +2865,7 @@ _st_keys 5 8c6b7baa 1c
 _start_raw 9 9027ddde 17c
 _state_first 3 661f7274 4
 _state_full 70 f6c2952b 3ffffffffd87fff1bc 4004000000
-_state_key 25 2eecaeaf 1ffffdc c00800
+_state_key 29 7c6a711b 1fffffdc c004000
 _state_make 138 96bd48fd 3f7afff1fffffffbffdfdfc78fffffdffec 400001800e1fc188e0600fff009e00
 _std_exception_Destruct7 34 3ce46f83 7c07f9f4
 _stk_cb 33 4f3d4ebc 7fc
@@ -2897,7 +2905,7 @@ _ta_fan 45 bd16654c 131ff7dfc7dc 200000000
 _ta_far.constprop.0 10 a123b388 3fc 200
 _ta_frame_end 3 661f7274 4
 _ta_free_chunks 5 2bd05544 1c
-_ta_grow 8 55b7225b fc
+_ta_grow 8 d45529d3 fc
 _ta_iv_fn 16 ebba31bf f384 80
 _ta_iv_fuse 71 a48b7497 5ff8fffefffffffffc 1ff8fffef7fc03fb80
 _ta_iv_lin 15 73acb66b 1efc
@@ -2905,6 +2913,7 @@ _ta_iv_run 24 e9689c01 7dfffc 4000
 _ta_iv_seq 10 2e520650 3fc 110
 _ta_iv_slow 6 6693adfa 1c
 _ta_look 5 2bd05544 1c
+_ta_more 10 ae30f262 3fc 80
 _ta_opb_add 7 63856374 7c
 _ta_opb_est 52 46c35b65 ffffffffffffc
 _ta_opb_quiet 9 d9d8fa79 17c
@@ -2924,7 +2933,7 @@ _ta_strm_begin 3 661f7274 4
 _ta_strm_last 23 0c80dbe1 80c
 _ta_vb_sent 9 43768ef8 1fc 80
 _ta_zdrop 6 b8d3f4d9 3c
-_tag1_slow 216 6b6ee876 2e0021730085cc025c02172010b8009801fe8fd0ec0e40003b20e4
+_tag1_slow 227 d86c188c 170010b98042e6012e012b90085c006c00ff47e8fd0ec0e40003b20f4
 _tail_run 3 661f7274 4
 _take 32 abbefb2a 5ffff9fc a03c000
 _target 7 03c23172 3c 8
@@ -2962,12 +2971,13 @@ _tv_find 26 13786843 3fffafc
 _tv_live 12 b678f535 7fc
 _tv_run.part.0 79 8c753f3e 77ffffffdd3fb7fffffc 77ffffffdd3f957ee0c0
 _tvalid 5 2bd05544 1c
+_two_more 11 c1e2f966 7fc
 _two_ok 11 16c9dafe 7fc
 _txi_irq 5 1435ab8e 1c 10
 _tz_pass 347 e07bf0a6 3fffffffedffffdfffffffffdfffffffefffff7ffffffffffffffffffffffffffffffffffffffffffbfe01c 200018040000c4004021000740800042000000c10040301c91020404c000080000004000800000000000
 _u2f 3 661f7274 4
 _u_env.constprop.0 14 bc911ddb 3ffc
-_u_nrm 15 a360ae7e 7ffc
+_u_nrm 10 82e7c2ab 3fc
 _u_nrm.constprop.0 18 5cc463a8 3fffc
 _u_pos 31 f59da3b2 7ff7fffc 7ff40000
 _u_same 5 8c6b7baa 1c
