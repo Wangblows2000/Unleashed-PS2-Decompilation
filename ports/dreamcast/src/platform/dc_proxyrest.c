@@ -9,7 +9,7 @@
  *   Two steps in a row have to end within REST (0.02 mm) before one is left out, and every PERIOD-th runs: at most 7 * REST = 0.14 mm off.
  *   The contact list must still have the anchor's count: a new proxy at the address of an old one (restart) starts with an empty one.
  * One that walks takes every second step as a copy of the one before (place + the anchor's way): only at least FAR from the player, on the ground in both
- *   anchors, at walking speed (ways under STRIDE, less than the 0.1 the capsule keeps from walls, so the next step in full finds every wall), its way,
+ *   anchors, at walking speed (ways under STRIDE: with the change of the velocity less than the 0.1 the capsule keeps from walls, so the next step in full finds every wall), its way,
  *   its velocity and what its own code adds to the place between two steps steady from anchor to anchor, and no body in the list moving but its own.  The change of the velocity since the anchor is added (5 mm at most).
  *   Everything else runs the original: moving, falling, thrown or pushed enemies, a moving platform, the player walking beside one, a proxy with
  *   listeners, more than MAXPAIR bodies; and every caller outside the enemy and boss overlays (player, cameras).
@@ -29,12 +29,11 @@
 #define TURN 1e-2f
 #define STEADY 5e-3f       /* way of one update, m */
 #define STEADYV 0.15f       /* m/s */
-#define STRIDE 0.095f
+#define STRIDE 0.09f
 #define FAR 8.0f
 #ifndef PLAYER
 #define PLAYER 0x00875DE4u  /* the player's object, place at +0x50 */
 #endif
-#define REST 2e-5f
 #define REST 2e-5f
 #define CAPSULE 0x0085F7D0u /* its table; end points at +0x20, +0x30 */
 #ifndef FROM_OVERLAY
