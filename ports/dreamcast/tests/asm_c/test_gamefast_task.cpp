@@ -1293,7 +1293,7 @@ int test_pk(void) {
         *(volatile uint16_t *)(uintptr_t)(ctx + 4) = (uint16_t)idx;
         M32(ctx) = hsh(seed, 3); M32(ctx + 0x10) = hsh(seed, 4) & 3;
         const u32 g = hsh(seed, 5) % 8;
-        M32(c + 0x30) = g == 0 ? (p + 15) & ~15u : g == 1 ? p + 0x100 : ((p & ~15u) - 16 * (1 + hsh(seed, 6) % 40)) | ((hsh(seed, 7) & 1) << 28);
+        M32(c + 0x30) = g == 0 ? (p + 15) & ~15u : g == 1 ? p + 0x100 : ((p & ~15u) - 16 * (1 + hsh(seed, 6) % 40)) | ((hsh(seed, 7) & M32(ctx + 0x10) & 1) << 28);   /* bit 28 only with +0x10 bit 0: else the native reads the tags there (dc_gspacket.c) */
         M32(c + 0x24) = PK_LO + 0x3000 + 16 * (hsh(seed, 8) % 32);   /* tag pointer */
         M32(c + 0x2C) = hsh(seed, 9) & 0xFFF;                          /* byte cursor */
         memcpy(pkS, (void *)(uintptr_t)PK_LO, PK_SZ);

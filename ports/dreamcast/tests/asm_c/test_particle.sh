@@ -7,10 +7,10 @@ set -e
 cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_particle: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
-mkdir -p build; T=$(mktemp -d build/test_particle.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
+mkdir -p build; T=$(mktemp -d ${TEST_TMP:-build}/test_particle.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT
 $PY - $T <<'EOF'
 import re, subprocess, sys
-T = sys.argv[1]; seen = set(); todo = ['00101890', '00101AB0', '00101120', '000FFD20', '000FF6E0']
+T = sys.argv[1]; seen = set(); todo = ['00101890', '00101610', '00101AB0', '00101120', '000FFD20', '000FF6E0']
 stub = {'0051E4E0', '00536840', '00526050', '005265A0', '005267A0', '00527EB0', '00527F50', '00528130', '00525660', '00525EF0', '00537AE0'}   # not reached
 dsrc = {'005188A0': 's171_func_005188A0', '00518850': 's171_func_00518850', '005182E0': 's171_func_005182E0',
         '005184C0': 'Matrix4_Multiply_005184C0', '00518750': 't60_func_00518750'}   # VU0 macro code: bin2asm prints it without masks
@@ -24,7 +24,7 @@ while todo:
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 print('test_particle: originals', ' '.join(sorted(seen)))
 EOF
-printf 'func_00101890 4 0 0 -\nfunc_00101AB0 4 0 0 -\nfunc_000FEDA0 1 0 0 -\nfunc_000FEE50 1 0 0 -\nfunc_000FEE90 1 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
+printf 'func_00101890 4 0 0 -\nfunc_00101AB0 4 0 0 -\nfunc_00101610 4 0 0 -\nfunc_000FEDA0 1 0 0 -\nfunc_000FEE50 1 0 0 -\nfunc_000FEE90 1 0 0 -\nfunc_00101120 8 8 0 -\nfunc_000FFD20 8 8 0 -\nfunc_000FF6E0 4 0 0 -\nfunc_00101590 5 0 0 -\nfunc_00525F00 1 0 0 -\nfunc_00537F00 5 0 0 -\nfunc_00537B60 2 0 0 - k\nfunc_005189D0 3 0 0 - k\nfunc_000FEED0 0 3 0 -\nfunc_000FEC80 1 0 0 -\nfunc_00516E00 0 1 0 - k\n' > $T/masks.txt
 if [ -n "$SH4" ]; then   # SH4=1 (after . ./env.sh): the same comparison on the SH-4 (Flycast) with the real product (dc_mat4.c)
   F="-O2 -w -fno-strict-aliasing -ffp-contract=off -mno-ieee"
   for f in $T/a_*.cpp; do
@@ -75,6 +75,9 @@ neg "zero sign" 's/m\[2\] = (zx \* co + zy \* si) \* s;/m[2] = 0.0f;/'
 neg "turn" 's/m\[4\] = (zy \* co - sx \* si)/m[4] = (zy * co + sx * si)/'
 neg "turn fraction" 's/if (frac)/if (0)/'
 neg "turn quarter" 's/case 0x800: \*s = -sv;/case 0x800: *s = sv;/'
+neg "no turn: size up" 's/m\[5\] = sy \* up; }/m[5] = sy * s; }/'
+neg "no turn: which size" 's/if (!(same \& 1)) s/if (!(same \& 2)) s/'
+neg "no turn: across" 's/m\[0\] = sx \* s; /m[0] = sx; /'
 neg "colour spread" 's/if (fl >> k \& 1) c\[k\] = v;/(void)v;/'
 neg "colour clamp" 's/v < 0.0f ? 0.0f : v; }/v; }/'
 neg "clamped colour written back" 's/F(col + 4 \* i) = c\[i\];/;/'
@@ -82,7 +85,7 @@ neg "texture offset" 's/F(uv + 16 + 4 \* i) + dv/F(uv + 16 + 4 * i)/'
 neg "vertex step" 's/type == 3 ? 0x20 : 0x18/type == 3 ? 0x20 : 0x20/'
 neg "pending packet" 's/W(PENDING) = 0; }/}/'
 neg "buffer side" 's/W(c + 0x44) = 0;//'
-neg "size 0" 's|if (s == 0.0f) { if (!many.n) pt_begin(); continue; }||'
+neg "size 0" 's|if (s == 0.0f && up == 0.0f) { if (!many.n) pt_begin(); continue; }||'
 neg "full stack" 's/W(stk + 4) >= W(stk) ||//'
 neg "eye plane" 's/+ w\[3\] <= 0.0f)) return 0;/+ w[3] <= 100.0f)) return 0;/'
 neg "corner count" 's/for (int i = 0; i < 4; i++, v += step) if/for (int i = 0; i < 3; i++, v += step) if/'

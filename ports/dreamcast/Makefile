@@ -236,8 +236,8 @@ GAME_WRAPS += func_0051D590 func_0051D470 func_00518EE0 func_00517A20 func_00517
 # the game's matrix object wrappers over them: built in place, not in a frame and copied (src/platform/dc_matobj.c, host test th-matobj)
 GAME_WRAPS += func_001FA490 func_001FA500 func_001FA2C0 func_001F9F50 func_001FA1B0 func_001F8A30 func_001F9E80
 GAME_WRAPS += func_000FEE10 func_000FEE50 func_000FEE90 func_000FF060 func_000FF040 func_0051CD10 func_001EF2E0 func_002DADB0 func_000F60E0
-# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890, quads in space 0x101AB0, model draw 0x101120, particle update 0x1054A0
-GAME_WRAPS += func_00101890 func_00101AB0 func_00101120 func_001054A0 func_00101E20
+# effect particles' draw preparation (src/platform/dc_particle.c, host test th-particle): camera facing quads 0x101890 / 0x101610, quads in space 0x101AB0, model draw 0x101120, particle update 0x1054A0
+GAME_WRAPS += func_00101890 func_00101610 func_00101AB0 func_00101120 func_001054A0 func_00101E20
 # the experience orbs: draw 0x3D32F0 (the quads of all orbs in one tag), update 0x3D2BD0 (src/platform/dc_orb.c, host test th-orb)
 GAME_WRAPS += func_003D32F0 func_003D2BD0
 # the ribbon behind something that moves 0x3F96B0 (src/platform/dc_trail.c, host test th-trail)
@@ -732,6 +732,10 @@ th-bvcast: ; sh tests/asm_c/test_bvcast.sh
 test-host: th-bvcast
 th-matanim: ; sh tests/asm_c/test_matanim.sh
 test-host: th-matanim
+th-mstate: ; sh tests/asm_c/test_mstate.sh
+test-host: th-mstate
+th-effectstep: ; sh tests/asm_c/test_effectstep.sh
+test-host: th-effectstep
 th-freeid: ; sh tests/asm_c/test_freeid.sh
 th-hull: ; sh tests/asm_c/test_hull.sh build/game/argmask_eff.txt
 test-host: th-freeid th-hull

@@ -77,7 +77,7 @@ void *mips_resolve_w(u32 t, u32, u32, u32) { return mips_resolve(t); }
 /* dc_particle.c's other functions: not reached */
 #define NO(r, f) r f() { abort(); }
 #define A16 u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32
-NO(u32, func_000FFD20) NO(u32, func_000FF6E0) NO(u32, __real_func_00101890) NO(u32, __real_func_00101120) NO(u32, func_000D6BD0) NO(u32, func_000D6C10) NO(u32, func_00104DB0)
+NO(u32, func_000FFD20) NO(u32, func_000FF6E0) NO(u32, __real_func_00101890) NO(u32, __real_func_00101610) NO(u32, __real_func_00101120) NO(u32, func_000D6BD0) NO(u32, func_000D6C10) NO(u32, func_00104DB0)
 NO(u32, func_001053F0) NO(u32, func_005187D0) NO(u32, __wrap_func_00518850) NO(f32, func_0067B090) NO(u32, func_00104E30) NO(u32, dc_emit_late) NO(void, dc_emit_now) NO(u32, __real_func_00101E20)
 }
 static u64 rs;
