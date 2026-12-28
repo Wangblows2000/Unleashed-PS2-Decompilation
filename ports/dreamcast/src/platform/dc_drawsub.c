@@ -392,6 +392,7 @@ static inline __attribute__((always_inline)) uint32_t nm_other(const uint32_t *k
 }
 uint32_t __real_func_00527500(uint32_t, uint32_t, uint32_t, uint32_t);
 uint32_t __wrap_func_00527500(uint32_t m, uint32_t obj, uint32_t n, uint32_t trs) {   /* argmask: 4 0 0 - */
+    dc_pose_read(trs);   /* hits and attached effects ask for nodes of what is not drawn, too */
     const uint32_t tab = DS_W32(obj + 0x30), d = m & ~15u;
     uint32_t up[16], k = 0, s = d, any = 0;
     for (;;) {

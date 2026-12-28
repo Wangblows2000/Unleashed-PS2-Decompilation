@@ -1986,7 +1986,7 @@ static uint32_t gf_pose_sample(GF_ARGS) {
 }
 
 /* ---- Poses nobody reads.  func_0039C150 moves an enemy's (or object's) motion on by one update and samples the pose at its new frame, drawn
- * or not.  Every reader hands the pose's address to func_0051D960 (the node walk) or func_00529110 (matrices from a pose), and both ask
+ * or not.  Every reader hands the pose's address to func_0051D960 (the node walk), func_00529110 (matrices from a pose) or func_00527500 (one node's matrix: 0x39CCB0, 0x39CCF0, 0x161A90), and all ask
  * dc_pose_read first, as does func_0039C9E0 (a new motion: the blend starts from a copy of the pose).  So: a pose that was not read since its last
  * sample is left for later and made when it is read, at the frame it was asked for: what is drawn is the same as before.  The motion itself (frame, loops, end, the root's own numbers) moves in every update.  Every
  * fourth sample in a row is made all the same, for a reader that takes the numbers straight from the buffer.

@@ -80,6 +80,7 @@ neg "order of the angles 0x100" 's/} else if (o == 0x100) {/} else if (o == 0x20
 neg "node position from the base" 's/f \& 0x2000 ?/f \& 0x2001 \&\& 0 ?/'
 neg "node scale w" 's/M\[7\] = 0.0f;/;/'
 neg "node flags not read again" 's/^            f = DS_W32(nd);$/            ;/'
+neg "one node: a pose left for later" 's/^    dc_pose_read(trs);   .. hits and.*$/    ;/'
 neg "one node: parents from the base matrix" 's/s = DS_W32(NM_BASE) \& ~15u;/s = d;/'
 neg "one node: more than 16 above it" 's/if (k == 16) { __wrap_func_00527500(m, obj, n, trs); break; }/if (k == 16) break;/'
 neg "one node: bent arm or leg" 's/if (f \& 0x1E000u) { __real/if (f \& 0x1C000u) { __real/'
