@@ -1667,3 +1667,11 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Picture (host, 1,418 random rings of 12 to 20 pixels): 87 % of the pixels covered by either are covered by both, area 0.93 of the mesh's, middle 0.18 pixel off, the hole open in every ring seen from the front.
 - Small rings are drawn behind the near ones and without a culling header. No new buffer. pvrtest_run (-DRUN_FLAT=1, the real gs_pvr.c in Flycast): 2,055 rings put on vertices of the mesh before them; 1,856 of the 1,877 looked for lie on one, all with its depth and fog.
   Tests: tests/vu1/ringflat.sh (16 controls), tests/asm_c/test_rings.sh, test_meshcull.sh.
+
+## hw-onerun (2026-12-28): course meshes that differ in their texture alone as one tag and one loop. NOT run in the game yet, gain estimated
+- c27s, 0x4E: 76 (4 s) and 102 (9 s) meshes an update are marked GP_CALL_NEXT, in 19 runs; 119 and 89 us each, of it 37 / 27 us instruction misses: reader, walker, registers, state, mesh test and record evict each other for every mesh.
+- `GP_MESHES_CODE` (dc_gspacket.h): registers and mesh are an entry of one tag while nothing else comes between; `dc_nnmesh_many` / `dc_strip_recs` take it whole: position and box test for up to 8 meshes, then registers and record for each. An answer from
+  another drawn area or depth range is made again. Only rigid prelit packets; the rest of a tag goes one by one as before. Estimate: 17 us a mesh less, 0.8 to 1.3 ms in 0x4E.
+- Checked: `gp_rec.sh` (chains equal, all controls), `test_texrun.sh` (60,000 cases), `tests/pvr/run_eq.sh` with RUN_RUNS=1 against 2: 256 frames, 16,616 lines, 0 differ.
+- The first form failed that last test: whole() asked again for a range that had only grown, and no state for a mesh wholly behind the near plane. Now both as in dc_strip_rec.
+  What still differed were words 5 and 7 of cut vertices under 16-bit UV without offset colour (stack leftovers the TA does not read): pvrtest_run.c leaves unread words out (read_).

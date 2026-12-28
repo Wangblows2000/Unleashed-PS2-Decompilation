@@ -11,6 +11,7 @@
 #include <sys/mman.h>
 #include <unistd.h>
 #include "dc_gspacket.h"
+#include "dc_nnmesh.h"
 #define W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define G 0x008A4260u
 uint32_t __wrap_func_00536390(uint32_t), __wrap_func_005363A0(uint32_t), __wrap_func_00536410(uint32_t), __wrap_func_00536960(uint32_t, uint32_t, uint32_t), dc_gp_mvp(uint32_t, uint32_t), __wrap_func_00538210(uint32_t), __wrap_func_00536B00(uint32_t), __wrap_func_00537220(uint32_t, uint32_t, uint32_t), __wrap_func_00537210(uint32_t), __wrap_func_000DF3A0(uint32_t),
@@ -96,7 +97,7 @@ static int run_all(void) {
     static const uint8_t regs[] = { 0x3F, 0x3D, 0x47, 0x47, 0x4E, 0x4E, 0x1A, 0x1B, 0x42, 0x06, 0x14, 0x40, 0x49, 0x00, 0x50, 0x53, 0x3B, 0x18, 0x4C, 0x08, 0x61, 0x48, 0x4F, 0x4B, 0x16, 0x07, 0x09, 0x15, 0x43, 0x19, 0x41, 0x4D };
     static const uint8_t mat[4][8] = { { 0x42, 0x47, 0x4E, 0x3B, 0x14, 0x06 }, { 0x42, 0x47, 0x4E, 0x3B, 0x08, 0x14, 0x06 }, { 0x42, 0x3B, 0x14, 0x06, 0x08, 0x1B, 0x47, 0x4E }, { 0x4C, 0x4E, 0x18, 0x40 } }, matn[4] = { 6, 7, 8, 4 };   /* the game's */
     static const uint8_t ok[] = { 0x14, 0x15, 0x18, 0x19, 0x1A, 0x1B, 0x3B, 0x3D, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x47, 0x48, 0x4C, 0x4D, 0x4E, 0x4F, 0x06, 0x07, 0x08, 0x09 };   /* what a record may name */
-    uint32_t nt = 0, nr = 0, nc = 0, nk = 0;
+    uint32_t nt = 0, nr = 0, nc = 0, nk = 0, nm = 0, ng = 0;
     for (uint32_t run = 0; run < 3000; run++) {
         rs = run + 77; memset((void *)(uintptr_t)lo, 0, sz); dc_gp_at = 0; mrun = run % 3 == 2;
         memset(sk, 0, sizeof sk); memset(vk, 0, sizeof vk); memset(vs, 0, sizeof vs);
@@ -161,7 +162,22 @@ static int run_all(void) {
                 case 0: dc_gp_reg0(0x1A); break;
                 case 1: __wrap_func_005371F0(); break;
                 case 2: __wrap_func_00523B80(); break;
-                default: W(0x0089C934u) = 0x1C000u; W(s + 4) = s + 0x20; W(s + 0x20) = 0; W(s + 0x24) = 4; W(s + 0x28) = S + 0x4000; __wrap_func_00523060(s); break;   /* a mesh */
+                default: W(0x0089C934u) = 0x1C000u; W(s + 4) = s + 0x20; W(s + 0x20) = 0; W(s + 0x24) = 4; W(s + 0x28) = S + 0x4000; __wrap_func_00523060(s);         /* a mesh */
+                    if (rnd(2)) {          /* and others behind it that differ in registers alone (GP_CALL_NEXT), one behind the other in one tag, or something between them */
+                        extern uint32_t dc_gp_kick_next(uint32_t, uint32_t);
+                        for (uint32_t j = rnd(12); j; j--) {
+                            const uint32_t u = S + 0x6000 + 0x40 * rnd(4), v = s + 0x40;
+                            if (!W(u)) { W(u) = DC_NM1_MAGIC; W(u + 4) = 16; for (uint32_t i = 2; i < 16; i++) W(u + 4 * i) = rnd(9); }
+                            if (rnd(4)) { static const uint8_t R[] = { 0x06, 0x06, 0x14, 0x08, 0x1B }; const uint32_t m = 1 + rnd(3); W(v) = 0x8000 | m; W(v + 4) = 0x10000000u; W(v + 8) = 0xE;
+                                for (uint32_t i = 0; i < m; i++) { const uint32_t r = R[rnd(5)]; W(v + 16 + 16 * i) = r * 77 + rnd(3); W(v + 20 + 16 * i) = r == 6 ? 0x20000000u + rnd(2) : 0; W(v + 24 + 16 * i) = r; }
+                                __wrap_func_00538210(v); }
+                            if (!rnd(9)) __wrap_func_00536390(S + 0x4100);                          /* constants between them */
+                            if (!rnd(12)) __wrap_func_00537220(S + 0x4000, 4, rnd(2));              /* a packet */
+                            if (!rnd(12)) W(c + 0x48) = 0x13000000u;                                /* a code that does something waits */
+                            W(s + 0x20) = 0; W(s + 0x24) = 4; W(s + 0x28) = u; dc_gp_kick_next(s, rnd(9) ? GP_CALL_NEXT : GP_CALL_NEXTM);
+                        }
+                    }
+                    break;
                 } break;
             }
         }
@@ -190,6 +206,21 @@ static int run_all(void) {
                 for (uint32_t k = 0; k <= GP_REGS; k++) if (c1 >> k & 1) { uint32_t r = 0x1B; for (uint32_t x = 0; x < 0x50; x++) if (at[x] == k + 1) r = x;
                     if (!memchr(ok, r, sizeof ok)) return 1; ad(r, (uint64_t)W(v + 4) << 32 | W(v)); v += 8; n++; }
                 if (n < 2 || q != (n + 1) / 2) return 1; t += 16 * q; }
+            else if (c1 >> 24 == GP_MESHES_CODE) {                    /* meshes with registers in front of each: as the registers, a program start and the mesh, each */
+                static const uint8_t at[0x50] = GP_REG_AT; uint32_t v = t + 16, n = c1 & 0xFFFF;
+                if (id != 1 || a || !n || (c0 && c0 != 0x11000000u)) return 1;
+                nr++; nm += n; ng++;
+                for (; n; n--) {
+                    const uint32_t p = W(v), h = W(v + 4), *const nx = gp_mesh_next((const uint32_t *)(uintptr_t)v); v += 8;
+                    if (p >> 22 & 0x1FF || !dc_nnmesh_is((const uint32_t *)(uintptr_t)h, 16)) return 1;
+                    for (uint32_t k = 0; k <= GP_REGS; k++) if (p >> k & 1) { uint32_t r = 0x1B; for (uint32_t x = 0; x < 0x50; x++) if (at[x] == k + 1) r = x;
+                        if (!memchr(ok, r, sizeof ok)) return 1; ad(r, (uint64_t)W(v + 4) << 32 | W(v)); v += 8; }
+                    if (p >> 31) { nc++; if (!kept(W(v + 4), W(v))) { printf("run %u: kept registers differ in a run of meshes\n", run); return 1; } v += 8; }
+                    if ((uint32_t)(uintptr_t)nx != v) return 1;
+                    draw(); puts("ref 1 code 00000000 03000000 02000200 14000000 00000000"); gk[0x1B] = sk[0x1B] = 0; draw();
+                    printf("ref 4 code 00000000"); for (uint32_t i = 0; i < 16; i++) printf(" %08x", W(h + 4 * i)); puts(""); }
+                if (((v + 15) & ~15u) != t + 16 + 16 * q || (v & 8 && (W(v) | W(v + 4)))) return 1;
+                t += 16 * q; }
             else if (c1 >> 24 == 0x51) { if ((c1 & 0xFFFF) != q) return 1; packet(a, q); }
             else if (c1 >> 24 == GP_CONST_CODE) {                     /* constants: as the packet with STCYCL and UNPACK in front */
                 nk++;
@@ -199,7 +230,7 @@ static int run_all(void) {
                 for (uint32_t i = 0; i < 4 * q; i++) printf(" %08x", W(a + 4 * i)); puts(""); }
             else {
                    if (c1 >> 24 == 0x0B) {                               /* a program start or a mask, then the data: as the packet and a tag of the data */
-                       if (id != 3 || c1 & (c1 & 1 ? 0xFFFFF6 : 0xFFFFFE)) return 1;
+                        if (id != 3 || c1 & (c1 & 1 ? 0xFFFFF0 : 0xFFFFF8) || (c1 & 7 & (c1 & 7) - 1)) return 1;
                        if (!(c1 & 1)) draw(); puts(c1 & 1 ? "ref 1 code 00000000 20000000 00000000 00000000 00000000" : "ref 1 code 00000000 03000000 02000200 14000000 00000000"); if (!(c1 & 1)) gk[0x1B] = sk[0x1B] = 0;   /* (the program sends PRMODE) */
                        nr++; if (!q) continue; c1 = 0; }
                    if (mrun && q && W(a) == 0x01000404u && W(a + 12) >> 24 == 0x6C && (W(a + 12) >> 16 & 0xFF) == q - 1) { vu(W(a + 12) & 0x3FF, a + 16, q - 1); continue; }   /* the packet of constants */
@@ -213,6 +244,6 @@ static int run_all(void) {
         code0(W(ch + 0x48)); draw();
         }
     }
-    fprintf(stderr, "%u tags, %u records, %u comparisons, %u constants\n", nt, nr, nc, nk);
+    fprintf(stderr, "%u tags, %u records, %u comparisons, %u constants, %u meshes in %u runs\n", nt, nr, nc, nk, nm, ng);
     return 0;
 }

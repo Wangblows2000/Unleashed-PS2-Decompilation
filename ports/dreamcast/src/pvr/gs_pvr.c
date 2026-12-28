@@ -4644,7 +4644,7 @@ void gs_pvr_regs(const uint32_t lo, const uint32_t rec) {
 /* the same for one register and all 64 bits (TEX0: the commonest change) */
 void gs_pvr_reg(const uint32_t lo, const uint32_t hi, const uint32_t r) { regs_new(lo, hi, r, 1); }
 /* Registers that change together (GP_REGS_CODE): what the records of each of them do, with one look at an open batch and `dirty` once */
-void gs_pvr_regset(uint32_t p, const uint32_t *w0) {
+const uint32_t *gs_pvr_regset(uint32_t p, const uint32_t *w0) {
     static const uint8_t reg[GP_REGS + 1] = { 0x06, 0x08, 0x14, 0x3B, 0x42, 0x47, 0x4E, 0x3D, 0x1A, 0x48, 0x4F, 0x07, 0x09, 0x15, 0x43, 0x18, 0x19, 0x40, 0x41, 0x4C, 0x4D, 0x1B };   /* GP_REG_AT */
     const rec32 *w = (const rec32 *)w0;
     const uint8_t *r = reg;
@@ -4666,6 +4666,7 @@ void gs_pvr_regset(uint32_t p, const uint32_t *w0) {
         }
         q[0] = lo; q[1] = hi;
     }
+    return (const uint32_t *)w;
 }
 #ifndef DC_NOSTATS
 /* Test builds: the registers `which` as dc_gspacket.c believes they are, summed; they are what left-out packets counted on */
@@ -4681,6 +4682,13 @@ void gs_pvr_kept(const uint32_t sum, const uint32_t which) {
     if (x != sum && bad++ < 8) printf("GS-GUARD register left out: kept %06x sum %08x, GS %08x\n", (unsigned)which, (unsigned)sum, (unsigned)x);
 }
 #endif
+const uint32_t *gs_pvr_mesh_regs(const uint32_t *const e) {
+    const uint32_t *w = gs_pvr_regset(e[0] & 0x7FFFFFFF, e + 2);
+#ifndef DC_NOSTATS
+    if (e[0] >> 31) { gs_pvr_kept(w[1], w[0]); w += 2; }
+#endif
+    return w;
+}
 /* p: a tag, none open.  A quad's (quad_run) in the last tag's layout: what gif_stream_full does for it, without its frame.  Returns the qwords
  * taken; 0: nothing is written, and the parser may do it all again (the same PRIM only ends the strip, the state is built). */
 static __attribute__((noinline)) uint32_t quad_tag(const uint64_t *p, uint32_t qwc) {

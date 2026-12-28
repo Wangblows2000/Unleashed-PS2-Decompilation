@@ -337,7 +337,7 @@ typedef struct { uint32_t asr[2], asp, done; } dma_cs_t;
 #define GS_REC_CODE 0x08u          /* second VIFcode of a register record, 0x08-0x0A: dc_gspacket.c gp_regs */
 void gs_pvr_regs(uint32_t lo, uint32_t rec);
 void gs_pvr_reg(uint32_t lo, uint32_t hi, uint32_t r);
-void gs_pvr_regset(uint32_t p, const uint32_t *w);
+const uint32_t *gs_pvr_regset(uint32_t p, const uint32_t *w);
 void gs_pvr_kept(uint32_t sum, uint32_t which);
 static inline __attribute__((always_inline)) void gs_rec(uint32_t t0, uint32_t v, uint32_t c1) {
 #ifndef DC_NOSTATS
@@ -398,6 +398,14 @@ static __attribute__((noinline)) uint32_t tag1_slow(const uint32_t *tag, uint32_
         gs_pvr_regset(tag[3] & 0xFFFFFF, (const uint32_t *)dma_ptr(next));
         return next + qwc * 16;
     }
+    if (tag[3] >> 24 == GP_MESHES_CODE && id == 1) {     /* meshes that differ in their texture alone.  (The builder adds it in the normal state only: nothing is owed here) */
+        const uint32_t t[4] = { tag[0], tag[1], tag[2], 0 };
+        vif_state_t *const s = &vifs[1];
+        vif1_tag(t);
+        DC_STAT(st.bytes[1] += qwc * 16);
+        dc_nnmesh_many((const uint32_t *)dma_ptr(next), tag[3] & 0xFFFF, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        return next + qwc * 16;
+    }
     vif1_tag(tag);
     switch (id) {
     case 0: dma_data(1, addr, qwc); cs->done = 1; return tadr;                       /* refe */
@@ -445,6 +453,7 @@ static __attribute__((noinline)) void tex_list(const uint32_t *pic, uint32_t n) 
  *  - cnt: registers (GP_REGS_CODE); ref: one of them (GS_REC_CODE), constants (GP_CONST_CODE), a material (UNPACK V4-32 of its data);
  *  - ref / refs / cnt, two count-only codes or a program start (GP_CALL_CODE): the packet to VU1, mostly a mesh;
  *  - call without data: a texture's upload, taken whole; cnt: a model's list of them (GP_TEX_CODE).
+ * A run of meshes (GP_MESHES_CODE) ends a row: tag1_slow gives it to dc_vu1.c whole.
  * They are read by rows: row_read looks at up to ROW tags in one go, row_run draws them.  Tag by tag, every consumer (a mesh, a state) threw the reader's code out of the
  * instruction cache: 40 % of 1.1-2.2 ms an update in the bosses (cache model, c23ks).  Nothing changes a chain while it runs, so reading ahead sees the same tags.
  * Everything else, a tag with its IRQ bit set too, ends a row and goes through tag1_slow.  Same consumer calls, state and HW counters as the generic walk (tests/vu1/sd.mk walkeq). */

@@ -26,6 +26,7 @@ struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 uint32_t dc_strip_plain(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
 uint32_t dc_strip_lit(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t top[2]);   /* the same for a lit mesh of one layer: kept whole, or 0 */
 uint32_t dc_strip_rec(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const uint32_t **pp, const uint32_t top[2]);
+uint32_t dc_strip_recs(dc_vu1_t *v, uint32_t fam, const uint32_t **ep, uint32_t n, const uint32_t top[2], uint32_t *cp, const struct dc_nm1 **hp, const uint32_t **pp);
 uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const struct dc_nnmesh_pk *t, uint32_t nt, const uint32_t **pp, const uint32_t top[2]);
 /* the same for a DC_NM1_SKIN packet: nb batches from the word ns on, their records at rec, bones: the set of bones used */
 struct dc_nm1_ev; struct dc_nm1_part;

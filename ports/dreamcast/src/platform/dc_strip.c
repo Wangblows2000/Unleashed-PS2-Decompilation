@@ -5,6 +5,7 @@
 #include <string.h>
 #include "dc_strip.h"
 #include "dc_nnmesh.h"
+#include "dc_gspacket.h"
 #include "dc_face.h"
 #include "dc_sd.h"
 #include "dc_vu1_ta.h"
@@ -78,6 +79,7 @@ static uint16_t SLn;                                              /* the number 
  * (so that the 16 bits cannot come round): the next ring, or a mesh's next part under a new matrix, takes them as they are */
 static struct { uint32_t key, gen, pic; } LS;
 extern uint32_t gs_pvr_frame_no(void) __attribute__((weak));
+extern __typeof__(gs_pvr_mesh_regs) gs_pvr_mesh_regs __attribute__((weak));   /* gs_pvr.c */
 NI int lights(const dc_vu1_t *v, const int two) {           /* two: the second layer's factors and caps */
     const dc_vq_t *const m = v->mem;
     const float *const L = m[1016].f, *const c0 = m[1020].f, *const fc = m[two ? 500 : 496].f, *const fa = m[two ? 501 : 497].f;
@@ -1738,17 +1740,18 @@ NI uint32_t zends(float *const o, const float b, const float f) {
 uint32_t dc_near_k(const float *c, const uint16_t *q, uint32_t n, float *o);      /* dc_strip_sh4.c */
 static uint32_t kin, kfull;             /* keep's other answers, kept or not: whole()'s; not kept: it had no room behind the others (DC_TP_FULL) */
 static dc_tp_t *kq;                     /* the last record */
-NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) {   /* in: whole()'s answer */
+/* keep's first half: what the mesh asks for, from its rows and the range known alone.  The answer: 0 and 1 are keep's, 2: ask for the record (keep_at) */
+typedef struct { uint32_t need, kin, wide; float zl[2]; } keep_t;
+NI uint32_t keep_geo(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in, keep_t *const o_) {   /* in: whole()'s answer */
     dc_rows_t *const K = S.r;
     const float *const W = K->R[3], *const g = h->grid, s = g[3];
-    const uint32_t am = K->fam & DC_STRIP_LIT ? SL.a : dc_nm1_all(h)->am;      /* (lit: one alpha for the mesh, an entry's z is 0) */
-    kin = kfull = 0;
+    o_->kin = 0; o_->wide = 0;
     if (!(S.qlo <= S.qhi)) { TP_NO(0); return 0; }                /* (no range yet) */
     if (in & W_OUT) return 1;                                     /* nothing to draw later either */
     const float lo = K->lo, qlo = S.qlo, qhi = S.qhi, gb = K->gb * s;
     uint32_t need = h->nv + 8, wide = 0;           /* (a header, a clip rectangle and the strip before it).  wide: some depth beyond the range known (0.1 % before its ends) */
-    float bm, fm, zl[2];                                          /* the nearest and the farthest w drawn */
-    if (in) { kin = in; goto kept; }
+    float bm, fm;                                                 /* the nearest and the farthest w drawn */
+    if (in) { o_->kin = in; goto kept; }
     __builtin_prefetch(dc_nm1_batches(h));
     const float w0 = W[0] * s, w1 = W[1] * s, w2 = W[2] * s, a0 = W[0] * g[0], a1 = W[1] * g[1], a2 = W[2] * g[2], wc = ((a0 + a1) + a2) + W[3];
     const float e = (((fabsf(a0) + fabsf(a1)) + (fabsf(a2) + fabsf(W[3]))) + 65536.0f * (fabsf(w0) + fabsf(w1) + fabsf(w2))) * KSLACK, n = len3(w0, w1, w2) * 1.001f;
@@ -1764,9 +1767,18 @@ NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) 
         bm = o[0] > 0.0f ? o[0] * n + lo : lo;                    /* (lo: the nearest there is) */
     }
     wide = (uint32_t)(!(fm * qlo < 0.999f)) | (uint32_t)(!(bm * qhi > 1.001f));
-    if (wide && !zends(zl, bm, fm)) { TP_NO(3); return 0; }
-kept:;
-    dc_tp_t *const q = gs_pvr_tp_new(need, am, wide ? zl : NULL);
+    if (wide && !zends(o_->zl, bm, fm)) { TP_NO(3); return 0; }
+kept:
+    o_->need = need; o_->wide = wide;
+    return 2;
+}
+/* its second: the record of a mesh with that answer (k) in the state that is built */
+NI uint32_t keep_at(const dc_nm1_t *const h, const uint32_t k, const keep_t *const o) {
+    dc_rows_t *const K = S.r;
+    const uint32_t am = K->fam & DC_STRIP_LIT ? SL.a : dc_nm1_all(h)->am;      /* (lit: one alpha for the mesh, an entry's z is 0) */
+    kin = o->kin; kfull = 0;
+    if (k != 2) return k;
+    dc_tp_t *const q = gs_pvr_tp_new(o->need, am, o->wide ? o->zl : NULL);
     if ((uintptr_t)q <= (uintptr_t)DC_TP_FULL) { kfull = q != NULL; return 0; }
     q->h = h; q->K = rkept = K; kq = q;
     q->in = kin;                                                  /* (the range known only grows until it is drawn) */
@@ -1774,6 +1786,7 @@ kept:;
     dc_tp_n++;                                                    /* (last: the record is whole) */
     return 2;
 }
+NI uint32_t keep(const dc_nm1_t *const h, const uint32_t nc, const uint32_t in) { keep_t o; const uint32_t k = keep_geo(h, nc, in, &o); return keep_at(h, k, &o); }
 /* pp: plain_go's; top: strip_run's.  Returns the batches done, or kept: all (*pp is not moved then) */
 uint32_t dc_strip_plain(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const uint32_t **const pp, const uint32_t top[2]) {
     const uint32_t pc = v->tpc & 0x7FF, nc = fam == DC_STRIP_NC, cont = nc ? 93 : 96;
@@ -2150,6 +2163,78 @@ uint32_t dc_strip_rings(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *c
     mine(0);
     ST(if (c) rings_n += n; else rings_no += n);
     return c;
+}
+/* The meshes of a GP_MESHES_CODE tag (dc_gspacket.h), which differ in their texture alone: dc_strip_rec for n of them, one set of rows for all.  What each asks for comes first, for up
+ * to RECS of them, their registers and records after: either's code stays in the instruction cache.  An answer from another drawn area or depth range than the present is made again.
+ * How many are done; *ep: the next entry.  *cp: ~0, or that many batches of the mesh *hp behind them (its records go on at *pp), its registers written and *ep behind it: the caller's */
+#define RECS 8u
+uint32_t dc_strip_recs(dc_vu1_t *const v, const uint32_t fam, const uint32_t **const ep, const uint32_t n, const uint32_t top[2], uint32_t *const cp, const dc_nm1_t **const hp, const uint32_t **const pp) {
+    const uint32_t nc = fam == DC_STRIP_NC, pc = v->tpc & 0x7FF;
+    const uint8_t *const pcs = PC[nc << 3];
+    *cp = ~0u;
+    if (((fam != DC_STRIP_CLIP) & (fam != DC_STRIP_NC)) | (uint32_t)(dc_vu1_ta_on == 0) | ((pc != pcs[0]) & (pc != pcs[1])) || (STALE(v, fam) && !rows(v, fam)) || S.r->orth) return 0;
+    dc_rows_t *const r = S.r;
+    const uint32_t *e = *ep;
+    uint32_t i = 0, last = 0;
+    do {
+        struct { const dc_nm1_t *h; uint32_t in, k; keep_t o; } x[RECS];
+        const uint32_t g = S.wgen; const float a = S.qlo, b = S.qhi;
+        const uint32_t *f = e;
+        uint32_t m = 0;
+        do {
+            const dc_nm1_t *const h = (const dc_nm1_t *)(uintptr_t)f[1];
+            if ((h->fmt & (DC_NM1_SKIN | DC_NM1_LIT | DC_NM1_TA)) != DC_NM1_TA) break;
+            f = gp_mesh_next(f);
+            if (i + m + 1 < n) { const char *const y = (const char *)(uintptr_t)f[1]; __builtin_prefetch(y); __builtin_prefetch(y + 32); }
+            x[m].h = h; x[m].in = whole(h, nc); x[m].k = keep_geo(h, nc, x[m].in, &x[m].o);
+        } while (++m < RECS && i + m < n);
+        if (!m) break;
+        for (uint32_t j = 0; j < m; j++) {
+            if (!gs_pvr_vu_area()) { i += j; goto out; }          /* another target or drawn area: as behind a start */
+            const dc_nm1_t *const h = x[j].h;
+            const uint32_t *p = (const uint32_t *)(dc_nm1_batches(h) + h->nb);
+            uint32_t c = h->nb, in = x[j].in, k = x[j].k, w = g; float lo = a, hi = b;
+            e = gs_pvr_mesh_regs(e);
+            rows_are(r);                                          /* (a register that runs the queue) */
+            /* behind the state whole() is asked again as in dc_strip_rec, not for a range that has only grown: the batches go the same way through plain_go */
+#define ANEW(again) do { if ((uint32_t)(w != S.wgen) | (uint32_t)(lo != S.qlo) | (uint32_t)(hi != S.qhi)) { if (again) in = whole(h, nc); w = S.wgen; lo = S.qlo; hi = S.qhi; k = keep_geo(h, nc, in, &x[j].o); } } while (0)
+            ANEW(1);
+            if (in & W_OUT) gs_pvr_vu_unseen(0x1C);               /* (every batch behind, k 1: only behind the state) */
+            else {
+                if (dc_tp_n == DC_TP_MAX) gs_pvr_tp_flush();
+                int32_t fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+                rows_are(r);
+                if (!fr) c = 0;
+                else {
+                    ANEW((uint32_t)(w != S.wgen) | (uint32_t)(S.qlo > lo) | (uint32_t)(S.qhi < hi));
+                    if (!keep_at(h, k, &x[j].o)) {                /* (as dc_strip_rec) */
+                        if (dc_tp_n) {
+                            gs_pvr_tp_flush();
+                            rows_are(r); S.tgen = ~0u; S.grid = NULL;
+                            fr = gs_pvr_vu_run(0x1C, &S, ROOM);
+                            if (fr && kfull && keep(h, nc, whole(h, nc))) goto kept;
+                        }
+                        c = fr ? plain_go(h, fr, &p, r->wok == S.wgen ? kin : 0) : 0;
+                        rows_are(r);
+                    }
+                kept:;
+                }
+            }
+#undef ANEW
+            if (c != h->nb) {
+                i += j;
+                if (c) last = c;
+                *cp = c; *hp = h; *pp = p;
+                goto out;
+            }
+            last = c;
+        }
+        i += m;
+    } while (i < n);
+out:
+    if (last) { v->tops = top[(last - 1) & 1]; v->tpc = pcs[1]; }
+    *ep = e;
+    return i;
 }
 void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;

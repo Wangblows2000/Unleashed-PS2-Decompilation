@@ -21,6 +21,15 @@ extern uint32_t dc_gp_at;
 /* the same place of a cnt tag: registers that change together, mostly a material's, | the places they are kept at (GP_REG_AT, 22 bits); its data: their values, 64 bits each,
  * in the order of the places.  gs_pvr.c gs_pvr_regset sets them in one go */
 #define GP_REGS_CODE 0x0Eu
+/* the same place of a cnt tag: | n: n meshes, each like the one before it but for registers of its texture (GP_CALL_NEXT).  Its data: an entry for each, one behind the other:
+ * the places of the registers it changes (GP_REG_AT; bit 31: test builds, two words more: gs_pvr_kept's), its packet (dc_nnmesh.h), the values, 64 bits each; then up to 8 bytes */
+#define GP_MESHES_CODE 0x0Fu
+static inline __attribute__((always_inline)) const uint32_t *gp_mesh_next(const uint32_t *e) {
+    uint32_t p = e[0];
+    for (e += 2; p; p &= p - 1) e += 2;
+    return e;
+}
+const uint32_t *gs_pvr_mesh_regs(const uint32_t *e);   /* gs_pvr.c: an entry's registers; behind it */
 /* GS registers a chain keeps the last value of (dc_gspacket.c gp_gs) and test builds compare (gs_pvr.c gs_pvr_kept) */
 #define GP_REGS 21
 #define GP_REG_AT { [0x06] = 1, [0x08] = 2, [0x14] = 3, [0x3B] = 4, [0x42] = 5, [0x47] = 6, [0x4E] = 7, [0x3D] = 8, [0x1A] = 9, [0x48] = 10, [0x4F] = 11, \

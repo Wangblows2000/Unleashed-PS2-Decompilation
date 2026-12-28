@@ -52,6 +52,16 @@ static uint32_t rn(uint32_t n) { rr ^= rr << 13; rr ^= rr >> 17; rr ^= rr << 5; 
 #endif
 #define N_(p) ((p)[0] >> 29 == 4 ? 4 : 8)   /* (a header's words 4 to 7 are not the PVR's: an address of the program's) */
 #define FNV(h, x) (((h) ^ (uint32_t)(x)) * 16777619u)
+/* entry p under a header with first word hd, the words the TA does not read as 0 (cut vertices leave there what was on the stack): no texture 4, 5 and 7; 16-bit UV 5; no offset colour 7 */
+static const uint32_t *read_(const uint32_t hd, const uint32_t *p) {
+    static uint32_t q[8];
+    if (p[0] >> 29 != 7) return p;
+    memcpy(q, p, 32);
+    if (!(hd & 8)) q[4] = q[5] = q[7] = 0;
+    if (hd & 1) q[5] = 0;
+    if (!(hd & 4)) q[7] = 0;
+    return q;
+}
 
 /* ---- what is drawn */
 static uint32_t nsent, hsent, fsent, anew;                  /* lists sent, their hash, sent before this frame; whole scenes were: the lists begin again */
@@ -103,6 +113,7 @@ static void shown(int l, const uint32_t *p) {
     if (c == 4) { memcpy(fr_[l].hd, p, 16); return; }
     if (c == 1) { memcpy(fr_[l].cl, p + 4, 16); return; }
     if (fr_[l].hd[1] >> 29 == 0) return;                       /* (PVR_DEPTHCMP_NEVER) */
+    p = read_(fr_[l].hd[0], p);
     const int in = (fr_[l].hd[0] >> 16 & 3) != 0; uint32_t h = 2166136261u, a = h;
     for (int j = 0; j < 4; j++) { h = FNV(h, fr_[l].hd[j]); a = FNV(a, j ? fr_[l].hd[j] : fr_[l].hd[0] & ~(7u << 24)); if (in) { h = FNV(h, fr_[l].cl[j]); a = FNV(a, fr_[l].cl[j]); } }
     for (int j = 0; j < 8; j++) { h = FNV(h, p[j]); if (j && j != 3) a = FNV(a, p[j]); }
@@ -126,8 +137,9 @@ static void shown(int l, const uint32_t *p) {
     fr_[l].h = FNV(fr_[l].h, h); fr_[l].n++; fall += a ^ a >> 15; fn_++;
 }
 static void sent(const char *w, int l, const ta_seg_t *s, int n) {
+    static uint32_t lh[TA_NLISTS];                              /* (a streamed list goes in pieces) */
     uint32_t h = 2166136261u, c = 0, o[4] = { 0 };
-    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); shown(l, p); if (again(o, p)) continue; c++; for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
+    for (int i = 0; i < n; i++) for (uint32_t e = s[i].s[l]; e < s[i].e[l]; e++) { const uint32_t *p = ta_entry(l, e); shown(l, p); if (p[0] >> 29 == 4) lh[l] = p[0]; if (again(o, p)) continue; c++; p = read_(lh[l], p); for (int j = 0; j < N_(p); j++) h = FNV(h, p[j]); }
     nsent++; hsent = FNV(FNV(hsent, h), c);
     if (c) printf("RS %s %d %lu %08lx\n", w, l, (unsigned long)c, (unsigned long)h);
 }
@@ -141,6 +153,9 @@ static uint32_t mix, took, left_, copen, ccull, cclip, ctab, cavm, cgone, corth,
 int __real_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need); void __real_gs_pvr_vu_run_open(dc_vu1_ta_t *k, dc_strip_s_t *s);
 static int rmin = 1 << 28;
 int __wrap_gs_pvr_vu_run(uint32_t prim, dc_strip_s_t *s, int need) {
+#ifdef RUN_RUNS
+    if (curf >= 52) { if (mix && (gs.c[0].tex1 & 0x40)) return 0; } else             /* (runs of meshes: any mesh of a run, by a register of its own) */
+#endif
     if (mix && rs2 >> 30 == 0) return 0;                                             /* (rs2: one draw a mesh, so that two builds that ask another number of times choose the same) */
     const int r = __real_gs_pvr_vu_run(prim, s, need); if (r) { took++; if (r < rmin) rmin = r; } else { left_++; } return r;
 }
@@ -413,6 +428,36 @@ static void row(vmc_t *const c, uint32_t n) {
         if (++m == c->h->nmesh) m = 0;
     }
 }
+#ifdef RUN_RUNS          /* meshes that differ from the one before in registers alone: 1: as single tags, 2: as a GP_MESHES_CODE tag.  Both builds must print the same lines */
+static uint32_t nruns, nrunm;
+static void runs(vmc_t *const c) {
+    static uint32_t e[64 * 16] __attribute__((aligned(16)));
+    static unsigned vc[0x80], ub, mb; uint32_t cl = 4, wl = 4, k = 0, n = 0, q[14];
+    const uint32_t m = base(c, rn(c->h->nmesh)), want = 1 + rn(24);
+    camera(c, m, rn(5)); kick(c, m); VU_SCLOSE(); flush();
+    for (uint32_t t = 0; t < 400 && n < want; t++) {
+        const uint32_t x = rn(c->h->nmesh); uint32_t nw, p = 0, j = 0; const uint32_t *const w = vmc_stream(c, c->m[x].s_mesh, &nw);
+        if (c->m[x].s_prog != c->m[m].s_prog || !dc_nnmesh_is(w, nw)) continue;
+#define PUT(k_, v_) do { const uint64_t v = (v_); p |= 1u << (k_); q[j++] = (uint32_t)v; q[j++] = (uint32_t)(v >> 32); } while (0)
+        if (rn(5)) PUT(0, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | (uint64_t)(rn(4) != 0) << 34);
+        if (!rn(4)) PUT(1, rn(2) * 5);
+        if (!rn(3)) PUT(2, rn(4) * 0x20);
+        if (!rn(12)) PUT(4, rn(2) ? 0x44 : 0x48);
+        if (!rn(12)) PUT(5, 5ull << 16 | (rn(2) ? 1u | 5u << 1 | 64u << 4 : 0));
+        nrunm++; n++;
+#if RUN_RUNS == 1
+        if (p) gs_pvr_regset(p, q);
+        if (!dc_nnmesh_next(w, nw, vc, &ub, &mb, &cl, &wl) && !dc_nnmesh_call(w, nw, vc, &ub, &mb, &cl, &wl, 0)) { dc_vu1_call(0); dc_nnmesh_run(w, nw, vc, &ub, &mb, &cl, &wl); }
+#else
+        e[k++] = p; e[k++] = (uint32_t)(uintptr_t)w; memcpy(e + k, q, 4 * j); k += j;
+#endif
+    }
+#if RUN_RUNS == 2
+    if (n) dc_nnmesh_many(e, n, vc, &ub, &mb, &cl, &wl);
+#endif
+    (void)e; (void)k; nruns++; uncamera();
+}
+#endif
 static void uncamera(void) { memcpy(cs + mw, keep, 64); cs[pw_] = keep[16]; cs[mw - 6] = keep[17]; }
 
 static uint32_t was[TA_NLISTS], wsent, hd[TA_NLISTS][4], twice[TA_NLISTS], ntwice; static uint16_t twl[TA_NLISTS][2048];
@@ -429,7 +474,7 @@ static void line(int f, uint32_t i, uint32_t key) {
         if (l == 0 && f * 1000 + (int)i <= RUN_DUMP) printf("RD vn %d open %d last %08lx on %d end %lu list %d\n", vn, strip_open, strip_open ? (unsigned long)strip_last[0] : 0ul, vb.on, (unsigned long)vq_end, vq_list);
 #endif
         const int now = wsent == nsent, on = ta_cnt[l] >= was[l] && (now || (!anew && l != strm_l && was[l]));   /* on: the list only grew, though another one may have been sent */
-        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
+        if (on) for (uint32_t j = was[l]; j < ta_cnt[l]; j++) { const uint32_t *p = ta_entry(l, j); if (again(hd[l], p)) { if (twice[l] < 2048) twl[l][twice[l]++] = (uint16_t)j; ntwice++; continue; } if (now) { e++; p = read_(hd[l][0], p); for (int x = 0; x < N_(p); x++) h = FNV(h, p[x]); } }
         else { memset(hd[l], 0, 16); if (anew || ta_cnt[l] < was[l]) twice[l] = 0; }   /* (a new list) */
         was[l] = ta_cnt[l]; s = FNV(FNV(s, ta_cnt[l] - twice[l]), ta_less[l] - twice[l] * TA_ENTRY_VRAM);
         uint32_t to = ~0u;
@@ -453,6 +498,9 @@ static void line(int f, uint32_t i, uint32_t key) {
 }
 #ifdef RUN_PERF
 volatile uint32_t run_upd;
+#endif
+#if !defined RUN_FRAMES && defined RUN_RUNS
+#define RUN_FRAMES 76
 #endif
 #ifndef RUN_FRAMES
 #define RUN_FRAMES 52         /* the last four: static meshes in rows (row) */
@@ -493,6 +541,15 @@ int main(int argc, char **argv) {
         wsent = fsent = nsent;
         const uint32_t n = f % 8 < 2 ? 12 : f % 8 < 4 ? 40 : f % 8 < 6 ? 90 : 160, ch = f % 8 < 2 ? 1 : 2 + rn(3), tg2 = rn(3) == 0;
         for (uint32_t i = 0; i < n; i++, meshes++) {
+#ifdef RUN_RUNS
+            if (f >= 52) {
+                const uint32_t w = rn(nc); if (rn(3) == 0) { state(); flush(); } if (tg2 && rn(12) == 0) { target(rn(2)); flush(); }
+                for (uint32_t j = 0; j < 4; j++) if (j != w) v[j].cur_prog = ~0u;
+                runs(&v[w]); if (rn(2)) VU_SCLOSE();
+                if (strm < 0 && rn(4) == 0) strip(3 + rn(4), 0);
+                VU_SCLOSE(); line(f, i, FNV(FNV(dc_vu1.tpc, dc_vu1.tops), dc_vu1.itop)); continue;
+            }
+#endif
             if (f >= 48) {
                 for (uint32_t j = 0; j < 4; j++) if (j != (uint32_t)f % 2) v[j].cur_prog = ~0u;
                 row(&v[f % 2], 5 + rn(30)); VU_SCLOSE(); line(f, i, 0); continue;
@@ -549,6 +606,9 @@ int main(int argc, char **argv) {
 #endif
 #ifdef RUN_FLAT
     printf("PVRNEW: small rings %lu, refused %lu; middles looked for %lu, at a vertex of the mesh %lu, with its depth %lu, its fog %lu\n", (unsigned long)nflat, (unsigned long)nflatno, (unsigned long)fchk, (unsigned long)fpos, (unsigned long)fz, (unsigned long)ffog);
+#endif
+#ifdef RUN_RUNS
+    printf("PVRNEW: runs of meshes %lu, meshes in them %lu\n", (unsigned long)nruns, (unsigned long)nrunm);
 #endif
     dc_strip_report();
     printf("PVRRUN: done\n");
