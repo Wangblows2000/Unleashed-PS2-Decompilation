@@ -15,5 +15,5 @@ sed -n '/^#define DC_HOLLY_RECS/,/dc_holly_rec_t;$/p' src/platform/dc_hwwatch.h 
   sed -n '/^static struct .* rnd;/p; /^#define TA_ERR/p; /^uint32_t ta_tight;/,/^static void held_end/p' $P/pvr_ta.c
   sed -n '/^static uint32_t last_rtt/,/^}/p; /^static void opb_unit(/,/^}/p; /^uint32_t ta_opb_sent(/,/^}/p' $P/pvr_ta.c
   sed -n '/^#define TA_LISTS/,/^\/\* 1: scene open/p' $P/pvr_ta.c | sed '$d; s/(PVR_RAM_BASE + ta_multi)/((uintptr_t)vram + ta_multi)/; s/^\( *while (\)(pvr_state/\1(list_irq(), pvr_state/'
-  sed -n '/^int ta_open(/,/^}/p; /^void ta_scene(/,/^}/p' $P/pvr_ta.c; } > "$d/sets.inc"
-gcc -O1 -Wall -Wno-unused -I"$d" -o "$d/t" tests/pvr/ta_sets_host.c && "$d/t"
+  sed -n '/^int ta_open(/,/^}/p; /void title_scene(/,/^}/p; /^void ta_scene(/,/^}/p' $P/pvr_ta.c; } > "$d/sets.inc"
+gcc -O1 -Wall -Wno-unused -Wno-address -I"$d" -o "$d/t" tests/pvr/ta_sets_host.c && "$d/t"

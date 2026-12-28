@@ -85,7 +85,10 @@ static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_r
 #define zk_open(a) ((void)0)
 static kthread_t *thd_get_current(void) { return NULL; } static void thd_pass(void) {}
 static int n_wait, slow; static void list_irq(void) { n_wait++; now += slow; if (slow && n_wait % 13) return; if (!slow && n_wait == 1) return; static const int l[3] = { 0, 4, 2 }; pvr_state.lists_transferred |= 1u << l[slow ? n_wait / 13 - 1 : n_wait - 2]; }   /* the ends of the lists, one by one */
-enum { TA_OP }; static int ta_lead; static struct { uint32_t n; } tl; static uint32_t tz_lead(const ta_seg_t *g, int n) { (void)g; (void)n; return 0; } static void tz_rest(ta_seg_t *g) { (void)g; }
+enum { TA_OP }; static int ta_lead; static struct { uint32_t n; } tl; static int tz_max; int dc_title_shown(void) { return 0; } static uint32_t tz_lead(const ta_seg_t *g, int n, int flat) { (void)g; (void)n; (void)flat; return 0; }
+static void ta_depths(int l, const ta_seg_t *g, int n, int k) {} static void tc_views(void) {} static int title_cells(ta_seg_t *g, int n) { return 0; } static void tz_scene_end(void) {}
+#define ts_title() 0
+ static void tz_rest(ta_seg_t *g) { (void)g; }
 static void tz_pass_end(void) {} static void chk_pass(void) {}
 static uint32_t cur_n;
 static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
