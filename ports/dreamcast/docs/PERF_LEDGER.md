@@ -1653,3 +1653,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
   What differs, and why: fewer entries, so the pool runs full elsewhere. ta_zkeep's depth masks (alpha 0) are drawn again after other cuts (28 in frame 14; counted apart now, `mask`), and other slices go to the translated
   program, whose positions are 0.0002 to 0.04 pixels off the native ones: frame 30 has one triangle fewer above 0.5 pixel, frame 34 another sum. The build without the patch differs from itself in the same way (frames 30 and 31, one input:
   74,988 and 74,993 above 0.5 pixel). Other sums come from headers: list, depth test and culling are part of them.
+## hw-smallring (2026-12-28): rings under 20 pixels across as flat strips. ESTIMATE, not run in the game yet
+- A ring drawn as its mesh is 104 vertices and a matrix: about 110 us in the emulator's model (0x4E), 45 to 50 where kept rings go in a row (hw-ringrow), whatever its size on the screen. Under 10 pixels in radius
+  it is now one strip of 18 entries, up to 32 rings a tag: about 3 us a ring + 5 us a tag by the count of its instructions. 12 to 22 small rings in view: about -0.5 to -1 ms. Nothing where no small ring is in view.
+- Picture (host, 1,418 random rings of 12 to 20 pixels): 87 % of the pixels covered by either are covered by both, area 0.93 of the mesh's, middle 0.18 pixel off, the hole open in every ring seen from the front.
+- Small rings are drawn behind the near ones and without a culling header. No new buffer. pvrtest_run (-DRUN_FLAT=1, the real gs_pvr.c in Flycast): 2,055 rings put on vertices of the mesh before them; 1,856 of the 1,877 looked for lie on one, all with its depth and fog.
+  Tests: tests/vu1/ringflat.sh (16 controls), tests/asm_c/test_rings.sh, test_meshcull.sh.

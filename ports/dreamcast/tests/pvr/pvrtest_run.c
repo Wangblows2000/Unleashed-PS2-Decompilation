@@ -85,6 +85,9 @@ static void seen_tri(int l, const uint32_t *p) {
     if (lx | gx | ly | gy) { see.out++; return; }
     float a = (q[l][1].x - q[l][0].x) * (q[l][2].y - q[l][0].y) - (q[l][2].x - q[l][0].x) * (q[l][1].y - q[l][0].y); if (i & 1) a = -a;
     const uint32_t cu = fr_[l].hd[1] >> 27 & 3;
+#ifdef RUN_FLAT
+    if (!cu) return;                                           /* (no culling: the flat rings) */
+#endif
     if ((cu == 2 && a < 0) || (cu == 3 && a > 0)) { see.turn++; return; }
     if (!(a > 0.01f || a < -0.01f)) { see.area++; return; }
     if (SAME_(x, 640) || SAME_(y, 480)) { see.px++; return; }
@@ -315,6 +318,67 @@ static void rings(vmc_t *v, uint32_t i, uint32_t j) {
         vmc_feed_vif(w, n);
     }
 }
+#ifdef RUN_FLAT          /* small rings (dc_ringflat.h) behind the meshes with an environment map.  0: none; 1: flat, under a header without culling (seen_tri counts them apart, so the others must be 0's);
+                         * 2: as the tag dc_quad.h DC_RINGS of that mesh, which is no ring: each is drawn as the mesh; 3: these by their matrices */
+#include "dc_quad.h"
+#include "dc_ringflat.h"
+static uint32_t nflat, nflatno, fchk, fpos, fz, ffog; extern uint8_t glue_[] __asm__("_dc_vu1_glue");   /* [115]: dc_vu1.c dc_vu1_glue.lr */
+static __attribute__((unused)) const dc_nm1_t *a_ring(void) {
+    static struct { dc_nm1_t h; dc_nnmesh_pk_t t[13]; struct { int16_t uv[2]; float p[3]; int16_t n[4]; } v[104]; } k;
+    if (k.h.nv) return &k.h;
+    static const float c[13] = { 1, .8660254f, .5f, 0, -.5f, -.8660254f, -1, -.8660254f, -.5f, 0, .5f, .8660254f, 1 }; static const int8_t q[5] = { 1, 0, -1, 0, 1 };
+    for (int s = 0, n = 0; s < 4; s++) for (int i = 0; i < 13; i++) for (int j = 0; j < 2; j++, n++) {
+        const float x = c[i], y = c[(i + 9) % 12], cb = q[s + j], sb = q[(s + j + 3) & 3], r = 0.245f + 0.0535f * cb;
+        k.v[n].p[0] = r * x; k.v[n].p[1] = r * y; k.v[n].p[2] = 0.0535f * sb; k.v[n].n[0] = (int16_t)(4096 * x * cb); k.v[n].n[1] = (int16_t)(4096 * y * cb); k.v[n].n[2] = (int16_t)(4096 * sb);
+    }
+    k.h.magic = DC_NM1_MAGIC; k.h.nb = 12; k.h.fmt = DC_NM1_LIT | DC_SD_N16 | DC_SD_SHAPE_L | DC_SD_UV16; k.h.grid[3] = 1; k.h.nv = 104;
+    return &k.h;
+}
+static void flats(vmc_t *v, uint32_t i) {
+    uint32_t n, cl = 4, wl = 4; const uint32_t *const w = vmc_stream(v, v->m[i].s_mesh, &n), k = 1 + rn(12);
+    static uint32_t a[4 + 4 * 12] __attribute__((aligned(16)));
+    a[0] = DC_QUADS; a[1] = k; a[2] = DC_RINGS; a[3] = (uint32_t)(uintptr_t)w;
+    for (uint32_t j = 0; j < 4 * k; j++) ((float *)a)[4 + j] = j % 4 == 3 ? 0.0f : 0.5f * (float)rn(41) - 10.0f;
+    if (!dc_nnmesh_is(w, n) || (((const dc_nm1_t *)w)->fmt & DC_NM1_SKIN) || !(((const dc_nm1_t *)w)->fmt & DC_NM1_LIT)) return;
+    static rf_model_t rm;
+    if (RUN_FLAT > 1 && rf_model(&rm, (const dc_nm1_t *)w)) return;   /* (2 would draw it flat) */
+    /* the mesh once more (whatever RUN_FLAT is): its entries are where the rings' middles belong */
+    VU_SCLOSE(); uint32_t c0[TA_NLISTS]; const uint32_t s0 = nsent; memcpy(c0, ta_cnt, sizeof c0);
+    vmc_feed_vif(w, n); VU_SCLOSE(); (void)s0; (void)cl; (void)wl;
+#if RUN_FLAT == 1
+    if (!dc_vu1_noted || dc_vu1_cnew) return;
+    uint32_t c1[TA_NLISTS]; memcpy(c1, ta_cnt, sizeof c1);
+    const float *const r0 = (const float *)(dc_nm1_batches((const dc_nm1_t *)w) + ((const dc_nm1_t *)w)->nb) + 1; const uint32_t nv = ((const dc_nm1_t *)w)->nv;
+    for (uint32_t j = 0; j < k; j++) { const float *const p = r0 + 6 * rn(nv); for (int x = 0; x < 3; x++) ((float *)a)[4 + 4 * j + x] = p[x]; }
+    if (!dc_strip_rings(&dc_vu1, glue_[115], a_ring(), (const float *)a + 4, k)) { nflatno += k; return; }
+    nflat += k; VU_SCLOSE();
+    if (nsent != s0) return;
+    for (int l = 0; l < TA_NLISTS; l++) {
+        if (ta_cnt[l] < c1[l] + 18 * k || c1[l] < c0[l]) continue;
+        for (uint32_t j = 0; j < k; j++) {
+            float x = 0, y = 0; const uint32_t at = ta_cnt[l] - 18 * (k - j); const uint32_t *const e0 = ta_entry(l, at);
+            for (uint32_t i = 0; i < 16; i++) { const float *const e = (const float *)ta_entry(l, at + i); x += e[1] * 0.0625f; y += e[2] * 0.0625f; }
+            float best = 1e9f, bq = 0; uint32_t bf = 0;
+            for (uint32_t i = c0[l]; i < c1[l]; i++) { const uint32_t *const e = ta_entry(l, i); if (e[0] >> 29 != 7) continue; const float *const f = (const float *)e;
+                const float m = __builtin_fabsf(f[1] - x) + __builtin_fabsf(f[2] - y); if (m < best) { best = m; bq = f[3] / ((const float *)e0)[3] - 1.0f; bf = (e[7] >> 24) - (e0[7] >> 24); } }
+            fchk++; if (best < 0.1f + 0.0005f * (__builtin_fabsf(x) + __builtin_fabsf(y))) { fpos++; if (__builtin_fabsf(bq) < 1e-3f) fz++; if (bf + 1 < 3) ffog++; }
+        }
+    }
+#elif RUN_FLAT == 2
+    if (dc_vu1_packet(a, 1 + k, &cl, &wl)) nflat += k;
+#elif RUN_FLAT == 3
+    float m[16], b[16];
+    memcpy(b, dc_vu1.mem[508].f, 64); memcpy(m, b, 64);
+    for (uint32_t j = 0; j <= k; j++) {
+        const float *const d = (const float *)a + 4 + 4 * j;
+        uint32_t o[20] __attribute__((aligned(16))) = { 0, 0, 0x01000404u, 0x6C0401FCu };
+        if (j < k) for (int c = 0; c < 4; c++) m[12 + c] = b[c] * d[0] + b[4 + c] * d[1] + b[8 + c] * d[2] + b[12 + c]; else memcpy(m, b, 64);
+        memcpy(o + 4, m, 64); vmc_feed_vif(o, 20);
+        if (j < k) { dc_vu1_call(0); vmc_feed_vif(w, n); nflat++; }
+    }
+#endif
+}
+#endif
 static void uncamera(void);
 /* tests/vu1/vmc_light.py's extra meshes have no matrix and no init call (mvp_word 0): one qword of constants, then the mesh again.  They go only behind the mesh they were made from, under its camera
  * (alone the camera was written over their VIF codes: garbage in VU memory, and nothing drawn for whole frames) */
@@ -420,6 +484,9 @@ int main(int argc, char **argv) {
             KT("one", i); for (; b < m; b++) kick(c, b); kick(c, m); KT("two", i);
             for (uint32_t j = rn(4) == 0 ? 1 + rn(3) : 0; j; j--) { if (rn(3)) { ad1(0x06, (0x3800ull + 64u * rn(2)) | (1ull << 14) | (4ull << 26) | (4ull << 30) | 1ull << 34); flush(); } kick2(c, m); KT("again", i); }
             rings(c, base(c, m), 1 + rn(6)); KT("rings", i);
+#ifdef RUN_FLAT
+            flats(c, m);
+#endif
             uncamera();
             streams += strm >= 0;
             if ((f & 2) && rn(8)) continue;                                           /* many meshes in a row: the queue fills */
@@ -457,6 +524,9 @@ int main(int argc, char **argv) {
     printf("PVRNEW: start and mesh as one %lu\n", (unsigned long)ncall);
     printf("PVRNEW: extra lit ones by dc_nnmesh_next %lu\n", (unsigned long)nxtra);
     printf("PVRNEW: by dc_nnmesh_next %lu, of these without an init call %lu, refused %lu; lit behind an init call %lu, drawn %lu, program of the mesh taken before %lu\n", (unsigned long)nrec, (unsigned long)nrec2, (unsigned long)nold, (unsigned long)nlit, (unsigned long)nlitd, (unsigned long)nlits);
+#endif
+#ifdef RUN_FLAT
+    printf("PVRNEW: small rings %lu, refused %lu; middles looked for %lu, at a vertex of the mesh %lu, with its depth %lu, its fog %lu\n", (unsigned long)nflat, (unsigned long)nflatno, (unsigned long)fchk, (unsigned long)fpos, (unsigned long)fz, (unsigned long)ffog);
 #endif
     dc_strip_report();
     printf("PVRRUN: done\n");

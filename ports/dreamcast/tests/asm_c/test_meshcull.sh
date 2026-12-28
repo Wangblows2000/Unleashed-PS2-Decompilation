@@ -148,5 +148,8 @@ neg "instanced: an environment map" 's/ \&\& (!env || (env == 0x10u \&\& MC_W(D_
 neg "instanced: another environment function" 's/env == 0x10u \&\& MC_W(D_ENVFN) == 0x0051E560u/env == 0x10u/'
 neg "instanced: a map by the whole matrix" 's/(env == 0x10u \&\& MC_W(D_ENVFN)/((env == 0x10u || env == 8u) \&\& MC_W(D_ENVFN)/'
 neg "instanced: its matrix" 's/^                dc_gp_mvp(D_PROJ, m);$/                ;/'
+neg "instanced: flat rings of another rotation" 's/!m || !mc_moved(last, m) || /!m || /'
+neg "instanced: a hidden flat ring" 's/ || (l \&\& MC_W(l + (MC_W(D_NODE) << 2))))/)/'
+neg "instanced: more flat rings than small ones" 's/i >= flat/i >= flat - 1/'
 neg "skinned: only the first bone tested" 's/        k \&= mc_planes(ms, pal/        if (!i) k \&= mc_planes(ms, pal/'
 neg "skinned: palette index list" 's/k \&= mc_planes(ms, pal + (b << 6), mc_stretch(pal + (b << 6)));/k \&= mc_planes(ms, pal + (i << 6), mc_stretch(pal + (i << 6)));/'

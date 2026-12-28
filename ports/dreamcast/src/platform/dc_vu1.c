@@ -1901,6 +1901,28 @@ static __attribute__((noinline)) uint32_t quads_packet(const uint32_t *w, uint32
     }
     return DC_PKT_QUADS;
 }
+/* DC_RINGS (dc_quad.h), directly behind the last ring drawn as a mesh: flat (dc_strip.c), or each as the mesh it is, under that ring's matrix moved to its place; the matrix is as it was behind it */
+static __attribute__((noinline)) uint32_t rings_packet(const uint32_t *w, uint32_t *cl, uint32_t *wl) {
+    const uint32_t *const p = (const uint32_t *)(uintptr_t)w[3];
+    const dc_nm1_t *const h = (const dc_nm1_t *)p;
+    const float *d = (const float *)w + 4;
+    TAIL_SYNC();
+    const uint32_t n = w[1], s = dc_vu1_glue.cur_prog, rn = dc_vu1_glue.lr, fp = sd_fpscr();
+    if (dc_strip_rings && !((uint32_t)(dc_vu1_glue.rs != s) | (uint32_t)(rn == 0) | (uint32_t)(dc_vu1_noted == 0) | dc_vu1_cnew | vif.mode | vif.mask | (uint32_t)(fp != (fp | 1u | (1u << 18))))
+        && dc_strip_rings(&dc_vu1, rn, h, d, n)) return DC_PKT_MASK;
+    float a[16], m[16] __attribute__((aligned(16)));
+    unsigned c[128] = { 0 }, ub = 0, mb = 0;
+    memcpy(a, dc_vu1.mem[508].f, 64); memcpy(m, a, 64);
+    for (uint32_t i = 0; i < n; i++, d += 4) {
+        for (int j = 0; j < 4; j++) m[12 + j] = a[j] * d[0] + a[4 + j] * d[1] + a[8 + j] * d[2] + a[12 + j];
+        TAIL_SYNC();
+        put_const(508, (const uint32_t *)m, 4);
+        if (!dc_nnmesh_call(p, h->nwords, c, &ub, &mb, cl, wl, 1)) { dc_vu1_call(0); dc_nnmesh_run(p, h->nwords, c, &ub, &mb, cl, wl); }
+    }
+    TAIL_SYNC();
+    put_const(508, (const uint32_t *)a, 4);
+    return DC_PKT_MASK;
+}
 #endif
 #ifndef DC_NOSTATS
 static uint32_t same_n, same_bad, ref_n, ref_same, ref_bad, ref_new;
@@ -1947,6 +1969,7 @@ uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint
         return DC_PKT_CONST;
     }
 #if DC_VU1_NATIVE
+    if (a == DC_QUADS && c == DC_RINGS) return rings_packet(w, cl, wl);
     if (a == DC_QUADS && dc_quads_draw) return quads_packet(w, cl, wl);
 #endif
     if (qwc != 1 || d) return DC_PKT_NO;

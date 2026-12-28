@@ -169,6 +169,7 @@ NC_INLINE int nc_past(nc_v3 p, float r) {
  * three robots of 10 pixels are 60 of the picture's 202 meshes, 45 of them a pixel wide, each at the price of a wall. */
 #define NC_OBJ_PX  3.0f
 #define NC_RING_PX 1.5f
+#define NC_FLAT_PX 10.0f                /* a ring under this is drawn as a flat strip (dc_ringflat.h) */
 #define NC_PART_PX 0.75f
 #define NC_IN      1.2f
 #define NC_SEEN    116.0f
@@ -460,20 +461,25 @@ extern uint32_t __real_func_005339B0(uint32_t, uint32_t, uint32_t, uint32_t, uin
 #else
 #define NC_LIST(n) static uint32_t l[512]   /* host test: an address below 4 GB */
 #endif
-typedef struct { const float *sph, *last; float lim; } nc_ring_t;   /* last: the matrix lim was made from */
+typedef struct { const float *sph, *last; float lim, flat; } nc_ring_t;   /* last: the matrix lim was made from */
+uint32_t dc_nncull_flat;                /* so many at the end of the list of the ring draw that runs are small on the screen (dc_meshcull.c mc_inst) */
 static nc_ring_t nc_ring_of(uint32_t obj) {
     uint32_t f; const float *const s = dc_ns_find(obj, &f);
-    const nc_ring_t r = { s ? s : NC_P(obj), 0, 0.0f };
+    const nc_ring_t r = { s ? s : NC_P(obj), 0, 0.0f, 0.0f };
     return r;
 }
+/* 0: too small to see, 2: small enough to be drawn flat */
 NC_INLINE int nc_ring_seen(nc_ring_t *r, const float *m) {
     const nc_v3 p = nc_centre(r->sph, m);
     const uint32_t *const a = (const uint32_t *)m, *const b = (const uint32_t *)r->last;   /* rings of a kind turn as one: the same scale */
-    if (!b || a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[4] != b[4] || a[5] != b[5] || a[6] != b[6] || a[8] != b[8] || a[9] != b[9] || a[10] != b[10])
-        r->lim = nc_small_at(r->sph[3] * __wrap_func_00516C70((uint32_t)(uintptr_t)m), NC_RING_PX);
+    if (!b || a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[4] != b[4] || a[5] != b[5] || a[6] != b[6] || a[8] != b[8] || a[9] != b[9] || a[10] != b[10]) {
+        const float w = r->sph[3] * __wrap_func_00516C70((uint32_t)(uintptr_t)m);
+        r->lim = nc_small_at(w, NC_RING_PX); r->flat = w * NC_F(NC_PROJ11) * (240.0f / NC_FLAT_PX);
+    }
     r->last = m;
-    if (p.x * p.x + p.y * p.y + p.z * p.z > r->lim * r->lim) { dc_nncull_small++; return 0; }
-    return 1;
+    const float d = p.x * p.x + p.y * p.y + p.z * p.z;
+    if (d > r->lim * r->lim) { dc_nncull_small++; return 0; }
+    return d > r->flat * r->flat ? 2 : 1;
 }
 NC_INLINE int nc_ring_cut(void) { return NC_W(NC_GMODE) == 4 && NC_W(NC_MODE) != 1; }
 uint32_t __wrap_func_005339B0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2) {
@@ -518,17 +524,21 @@ uint32_t __wrap_func_0041C2F0(uint32_t o) {
             continue;
         }
         NC_LIST(n);
-        uint32_t seen = 0;
+        uint32_t seen = 0, end = (uint32_t)n;                     /* the list from its start: rings; from its end: small ones */
         nc_ring_t r = nc_ring_of(obj);
         for (int32_t i = 0; i < n; i++) {
             const uint32_t m = NC_W(ptr + 4 * i);
             dc_mat4_x(m, NC_VIEW, mat + 64 * i);
-            if (nc_ring_seen(&r, NC_P(m))) l[seen++] = m;
+            const int s = nc_ring_seen(&r, NC_P(m));
+            if (s == 1) l[seen++] = m; else if (s) l[--end] = m;
         }
+        dc_nncull_flat = (uint32_t)n - end;
+        for (; end < (uint32_t)n; end++) l[seen++] = l[end];
         dc_mat4_x(lm, NC_VIEW, mat + 64 * (n - 1));   /* the last one the game's way: it leaves the library's words and the stack as they were left */
         func_00518E40(NC_W(ptr + 4 * (n - 1)), 0, obj, lm, NC_STACK, 0);
         func_000D9530(o + 0x12C + 24 * k);
         if (seen) __real_func_005339B0(obj, (uint32_t)(uintptr_t)l, 0, 0x105, 0, seen, 0);
+        dc_nncull_flat = 0;
     }
     return 0;
 }

@@ -9,6 +9,7 @@
 #include "dc_sd.h"
 #include "dc_vu1_ta.h"
 #include "dc_strip_s.h"
+#include "dc_ringflat.h"
 #include "dc_quad.h"
 #if defined(DC_VU_SH4)
 #include <dc/pvr.h>
@@ -1979,6 +1980,88 @@ uint32_t dc_strip_rec(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *con
     if (c) { v->tops = top[(c - 1) & 1]; v->tpc = pcs[1]; }
     return c;
 }
+/* Small rings (dc_ringflat.h): n places d (x y z -, added to the model's own) of the lit mesh h with an environment map, the constants of the ring drawn last in VU1's memory.
+ * One run under one header, no culling.  Every ring wholly between the program's near and far limits, or none: 0, nothing drawn, the state clean: the caller draws them one by one */
+NI uint32_t rings(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *const h, const float *const d, const uint32_t n) {
+    static rf_model_t rm;
+    const uint32_t key = fam | FMT_KEY(h) << 8;
+    if ((fam & (DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_ITOF | DC_STRIP_TWO | DC_STRIP_LAYER2)) != (DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_ITOF) || !dc_vu1_ta_on || !rf_model(&rm, h)
+        || !gs_pvr_vu_run(0x1C, &S, (int)(RF_ENT * n)) || ((STALE(v, key) | (uint32_t)(SLr != S.r)) && !rows(v, key)) || S.r->orth) return 0;
+    float w0 = 3.0e38f, w1 = -3.0e38f;
+    {
+        const float *const W = S.r->R[3], e = (rm.rc + rm.rt) * len3(W[0], W[1], W[2]) * 1.05f, c = dot3(W[0], W[1], W[2], rm.c[0], rm.c[1], rm.c[2]) + W[3], *q = d;
+        for (uint32_t i = n; i; i--, q += 4) { const float w = dot3(W[0], W[1], W[2], q[0], q[1], q[2]) + c; if (w < w0) w0 = w; if (w > w1) w1 = w; }
+        w0 -= e; w1 += e;
+        if (!((w0 > S.r->lo) & (w1 < S.r->hi))) return 0;
+    }
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    dc_rows_t *const r = S.r;
+    const uint8_t cull = r->cull;
+    r->cull = PVR_CULLING_NONE; S.um = 3.0e38f;                   /* (its u v are floats) */
+    gs_pvr_vu_run_open(k, &S); lit_k(k);
+    r->cull = cull;
+    LK.on = 0;                                                    /* (no records of the mesh's) */
+    const uint32_t la = SL.a, np = beyond_q(k, w0, w1);
+    uint32_t am = S.av;
+    if (np | (uint32_t)(la < am)) {
+        k->npos = np ? RF_ENT * n : 0; k->ndraw = (RF_ENT - 2) * n; k->amin = la;
+        if (!gs_pvr_vu_fuse_done(k, RF_ENT * n)) { gs_pvr_vu_cancel(); dc_vu1_ta_sopen = 0; gs_pvr_vu_cull_end(); return 0; }
+        if (la < am) am = la;
+        if (np) { S.qlo = k->qlo; S.qhi = k->qhi; }
+    }
+    near_q(w0);
+    rf_shape_t s; rf_look_t l;
+    const float *const M = S.M;
+    {
+        uint32_t rec[6 * (RF_NRM + 1)];                           /* (one more is read) */
+        for (int i = 0; i < 6 * (RF_NRM + 1); i++) rec[i] = 0;
+        for (int i = 0; i < RF_NRM; i++) {
+            const int16_t *const a = rf_dir[i == RF_CORNERS && M[11] > 0.0f ? i + 1 : i];
+            rec[6 * i + 4] = (uint16_t)a[0] | (uint32_t)(uint16_t)a[1] << 16; rec[6 * i + 5] = (uint16_t)a[2];
+        }
+        light(rec, NE, RF_NRM);
+    }
+    rf_look(&l, NE);
+    rf_shape(&s, &rm, M);
+    const float X = dot3(M[0], M[4], M[8], rm.c[0], rm.c[1], rm.c[2]) + M[12], Y = dot3(M[1], M[5], M[9], rm.c[0], rm.c[1], rm.c[2]) + M[13], W = dot3(M[3], M[7], M[11], rm.c[0], rm.c[1], rm.c[2]) + M[15];
+    uint32_t *o = k->d, *end = k->dend;
+    const float *p = d;
+    for (uint32_t i = n; i; i--, p += 4) {
+        const float a = p[0], b = p[1], c = p[2], q = 1.0f / (dot3(M[3], M[7], M[11], a, b, c) + W);
+        const uint32_t fog = S.k.fogmask ? ((uint32_t)(int32_t)(S.k.fa + S.k.fb * q) ^ 0x80000000u) & S.k.fogmask : 0;
+        const uint32_t left = (uint32_t)(end - o) >> 3;
+        const float x = dot3(M[0], M[4], M[8], a, b, c) + X, y = dot3(M[1], M[5], M[9], a, b, c) + Y;
+        if (__builtin_expect(left >= RF_ENT, 1)) { rf_put(o, &s, &l, x, y, q, fog); o += 8 * RF_ENT; continue; }
+        rf_put(NE, &s, &l, x, y, q, fog);                         /* across the chunk's end */
+        const uint32_t *f = NE;
+        for (uint32_t j = 8 * left; j; j--) *o++ = *f++;
+        k->d = o; o = gs_pvr_vu_grow(k); end = k->dend;
+        for (uint32_t j = 8 * (RF_ENT - left); j; j--) *o++ = *f++;
+    }
+    const uint32_t ne = RF_ENT * n;
+    const uint32_t *const e = o - 8;
+    uint32_t *const f = dc_vu1n_fb_last;                          /* the GS vertex registers at the batch's end (strip_run) */
+    k->d = o; k->last = o - 8; k->pre = 3; k->nput += ne; k->ntri += (RF_ENT - 2) * n;
+    far_to(o, ne, am);
+    *k->less += n * less(1u << RF_ENT, RF_ENT, k->vs);
+    f[0] = e[4]; f[1] = e[5]; f[2] = fu(((const f32a *)e)[3] * S.zi); f[3] = 0; f[4] = e[6] >> 17 & 127; f[5] = e[6] >> 9 & 127; f[6] = e[6] >> 1 & 127; f[7] = la;
+    f[8] = f[9] = f[10] = f[11] = 0;
+    dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
+    gs_pvr_vu_cull_end();
+    return 1;
+}
+#ifndef DC_NOSTATS
+static uint32_t rings_n, rings_no;
+#endif
+uint32_t dc_strip_rings(dc_vu1_t *const v, const uint32_t fam, const dc_nm1_t *const h, const float *const d, const uint32_t n) {
+    DC_TP_SYNC();
+    if (dc_vu1_ta_sopen && (gs_pvr_vu_fgen & 7) == 4) gs_pvr_vu_shut();   /* (dc_strip_run's) */
+    mine(1);
+    const uint32_t c = rings(v, fam, h, d, n);
+    mine(0);
+    ST(if (c) rings_n += n; else rings_no += n);
+    return c;
+}
 void dc_strip_go(const dc_tp_t *const q) {
     const dc_nm1_t *const h = q->h;
     if (S.r != q->K) { S.r = (dc_rows_t *)q->K; S.tgen = ~0u; S.grid = NULL; }
@@ -2927,6 +3010,9 @@ void dc_strip_report(void) {
     printf("; not kept:"); for (int i = 0; i < 10; i++) printf(" %s %lu%s", why[i], (unsigned long)dc_tp_stats.no[i], i < 9 ? "," : "\n");
     printf("two passes: run by (address runs meshes):"); for (int i = 0; i < 16 && dc_tp_stats.by[i].n; i++) printf(" %lx %lu %lu", (unsigned long)dc_tp_stats.by[i].pc, (unsigned long)dc_tp_stats.by[i].n, (unsigned long)dc_tp_stats.by[i].m);
     printf("\n");
+#endif
+#ifndef DC_NOSTATS
+    printf("small rings: flat %lu, one by one %lu\n", (unsigned long)rings_n, (unsigned long)rings_no);
 #endif
     if (dc_quad_report) dc_quad_report();
 }

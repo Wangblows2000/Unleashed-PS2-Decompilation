@@ -7,6 +7,9 @@ int dc_quad_draw(dc_vu1_t *v, const uint32_t *in);
  * {matrix (16), colour r | g << 8 | b << 16 | a << 24, u v offset, 0} */
 #define DC_QUADS 0x00005155u             /* VIF code 0 (NOP) with a non-zero immediate: in no PS2 packet */
 enum { DC_QUADS_HEAD = 24, DC_QUADS_EACH = 20 };                  /* words */
+/* the same code, third word DC_RINGS: small rings (dc_gspacket.c dc_gp_rings -> dc_vu1.c rings_packet): {DC_QUADS, n, DC_RINGS, the ring's mesh packet}, then n times its place against
+ * the ring drawn last, in the model's own axes {x, y, z, 0} */
+enum { DC_RINGS = 1, DC_RINGS_MAX = 32 };
 /* writing one (dc_particle.c, dc_orb.c); model+0x18 -> the corners, 0x18 bytes each, model+0x1C -> u (4), v (4) */
 typedef struct { uint32_t head, at, n; } pt_many_t;
 uint32_t pt_many_slot(pt_many_t *q, uint32_t model);
