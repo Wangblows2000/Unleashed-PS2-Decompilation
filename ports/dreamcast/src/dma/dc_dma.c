@@ -213,6 +213,13 @@ static volatile int own_c2d;                             /* the running transfer
 static void c2d_irq(uint32_t code, void *data) {
     (void)data;
     const int k = own_c2d;
+    if (k == 1) {
+        /* An end is one only when C2DST has fallen. Still set after some reads (a few us): the event was not this transfer's (one reported
+         * twice, the next request running already). Taken for an end it stopped the channel in the middle, with C2DST left on: no start ever after. */
+        int i = 16;
+        while (C2DST && --i) ;
+        if (!i) { dc_dma_stats.end_early++; dc_perf_vf[DCV_DMA]++; return; }
+    }
     own_c2d = 0;
     if (k == 1) irq_done((void *)DC_DMA_PVR);
     else if (k) kos_c2d.hdl(code, kos_c2d.data);         /* (an end without a start is dropped: KOS would read a configuration it never got) */
@@ -238,6 +245,21 @@ static void c2d_mask(void) {                             /* interrupts off */
 static void c2d_poll(void) {
     const engine_t *const E = &eng[DC_DMA_PVR];
     if (!E->busy || E->waiters || own_c2d != 1 || E->q[E->head % QN].cb || !(ISTNRM & C2D_EVT) || C2DST) return;
+    ISTNRM = C2D_EVT;
+    c2d_irq(ASIC_EVT_PVR_DMA, NULL);
+}
+/* In the loops of a wait: also an end whose event is gone (not in SB_ISTNRM, no interrupt). Channel off for 5 ms and the request not taken: it is over.
+ * irq_done sees by the registers whether all of it was sent. */
+static void c2d_wait(void) {                             /* interrupts off */
+    static uint32_t head; static uint64_t since;
+    const engine_t *const E = &eng[DC_DMA_PVR];
+    c2d_poll();
+    if (!E->busy || own_c2d != 1 || C2DST) { since = 0; return; }
+    const uint64_t now = timer_us_gettime64();
+    if (!since || head != E->head) { head = E->head; since = now; return; }
+    if (now - since < 5000u) return;
+    since = 0;
+    dc_dma_stats.end_lost++; dc_perf_vf[DCV_DMA]++;
     ISTNRM = C2D_EVT;
     c2d_irq(ASIC_EVT_PVR_DMA, NULL);
 }
@@ -297,6 +319,7 @@ int dc_dma_diag(char *b, int n) {
     }
     const dc_dma_stats_t *const s = &dc_dma_stats;
     if (o < n) o += snprintf(b + o, (size_t)(n - o), " %s%lx", C2DST ? "run" : ISTNRM & C2D_EVT ? "end" : "-", (unsigned long)eng[DC_DMA_PVR].waiters);
+    if (o < n && (s->end_early || s->end_lost || s->start_fail)) o += snprintf(b + o, (size_t)(n - o), " d%lu l%lu f%lu", (unsigned long)s->end_early, (unsigned long)s->end_lost, (unsigned long)s->start_fail);
     if (o < n && (s->end_bad || s->ta_err[0] || s->ta_err[1])) o += snprintf(b + o, (size_t)(n - o), " e%lu:%lx/%lx o%lu i%lu", (unsigned long)s->end_bad,
                       (unsigned long)s->end_sar, (unsigned long)s->end_tcr, (unsigned long)s->ta_err[0], (unsigned long)s->ta_err[1]);
     return o;
@@ -354,7 +377,7 @@ static dc_dma_ticket enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len,
             held = 1; dc_dma_stats.sq4_hold++;
             continue;
         }
-        if (e == DC_DMA_PVR) c2d_poll();
+        if (e == DC_DMA_PVR) c2d_wait();
         if (E->tail - E->head < QN) {
             req_t *r = &E->q[E->tail % QN];
             const dc_dma_ticket seq = last ? next_seq(E) : 0;
@@ -398,7 +421,7 @@ static void engine_idle(int e) {                /* thread context: until nothing
     while (E->head != E->tail) {
         if (E->stalled) kick(e);
         irq_mask_t m = irq_disable();
-        if (e == DC_DMA_PVR) c2d_poll();
+        if (e == DC_DMA_PVR) c2d_wait();
         if (E->head != E->tail && E->busy) engine_sleep(e, "dc_dma idle");   /* every request wakes E (irq_done) */
         irq_restore(m);
     }
@@ -495,7 +518,7 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     while (!dc_dma_done(e, t)) {
         if (eng[e].stalled) kick(e);
         irq_mask_t m = irq_disable();
-        if (e == DC_DMA_PVR) c2d_poll();
+        if (e == DC_DMA_PVR) c2d_wait();
         if (!seq_done(e, t) && eng[e].busy) engine_sleep(e, "dc_dma wait");
         irq_restore(m);
     }
