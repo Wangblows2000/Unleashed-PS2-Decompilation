@@ -569,6 +569,7 @@ it was drive time: 10-14 code pages of the next and warm tiers, a seek each; and
 one was resident (34-45 commands, most of one sector: header, function table, two pointer tables).
 - The teardown is wrapped (`func_000E7DC0`): the missing pages are read first, in disc order, as far as L2 has slots worth less (`cold: stage left`).
   While the result screen is up (state 9) play_watch reads one per tick, so that a normal stage end finds them there. Not in state 10: a miss goes
-  back to play without a load. The enemy overlay's pages rank like the warm tier until the next load (l2_due).
+  back to play without a load; for the ranks of the pages in VRAM it is a part of the play (`miss`: the code the play ran keeps
+  its rank through the fade and over the next play start; the asks for file pages are counted anew). The enemy overlay's pages rank like the warm tier until the next load (l2_due).
 - dc_overlay.c `attach`: the overlay that is resident already keeps its image, function table and main-data pointers; only the words of its own
   data, which the file read just rewrote, are set again. `stream` reads whole sectors, up to 16 KiB per command.
