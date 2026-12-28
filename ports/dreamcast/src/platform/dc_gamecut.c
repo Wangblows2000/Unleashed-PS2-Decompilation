@@ -50,7 +50,9 @@ uint32_t dc_game_stage(void) { return GC_W32(0x0087F7B0u); }   /* CGameSetting s
 #define PAD_MGR   0x00872CC0u   /* D_00872CC0: pad manager; [+0x2C0][0] = pad 0's state (func_000E19A0), +8 = new presses */
 #define HUD_RUNIN 360.0f        /* dt units (60 Hz frames) at full rate after the HUD start */
 #define GM_MODE   0x0087099Cu   /* mode word: 4 = MActionSonic */
+#define GM_TITLE  9u            /* MTitle */
 #define GM_MS     0x00872CACu   /* action mode object; +0x1C = state word, 8 = play */
+int dc_title_shown(void) { return GC_W32(GM_MODE) == GM_TITLE; }   /* the title's mode runs: logo, Press Start, its menu (src/pvr/pvr_ta.c ta_scene) */
 #define HK_POOL   0x00872F64u   /* D_00872F64 hkPoolMemory singleton; +0xD2C = page count */
 #define GC_EVERY  16u
 #define GC_GROW   2u

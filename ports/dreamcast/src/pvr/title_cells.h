@@ -1,0 +1,136 @@
+/* Title screen: its layers cell by cell (pvr_ta.c ta_scene, behind tz_lead; host test: tests/pvr/title_cells.sh).
+ * The title draws some thirty large textured quads over the whole screen, all blended: 8.8 layers a pixel, 28 ms of PVR time (pvr_fill, estimate).
+ * title_masks.h knows of each of those textures, in 16 x 16 cells, which cells hold nothing (left out) and which are opaque. An opaque cell
+ * drawn at full vertex alpha goes to the opaque list and hides what lies below it, light layers included: each run gets a depth of its own,
+ * rising in drawing order, and the test GEQUAL; only the opaque cells write depth. The order among the blended layers stays as it is.
+ * Only where the title's mode runs (dc_title_shown), nothing in the opaque list wrote depth, no punch-through entries, one segment, one clip rectangle and 2D
+ * strips that test nothing and write no depth; in any other scene nothing is changed. The new runs are written behind the list's last entry. */
+#define TC_Z(k) (0x3F800000u + (uint32_t)(k) * 0x8000u)     /* 1 + k / 256 */
+#define TC_RUNS 200u
+typedef struct { uint32_t key; uint16_t any[16], op[16]; } tc_mask_t;       /* bit = cell of a row, u upwards; op: every texel a bilinear sample may take is opaque */
+static const tc_mask_t *tc_find(uint32_t tcw);
+static uint32_t tc_need, tc_hdr[8];                         /* header still to be written before the next strip */
+static uint32_t *tc_put(void) { return ta_avail(TA_TR, 1) ? ta_alloc(TA_TR) : NULL; }
+static int tc_head(void) {
+    if (!tc_need) return 1;
+    uint32_t *const d = tc_put();
+    if (!d) return 0;
+    memcpy(d, tc_hdr, 32); tc_need = 0;
+    return 1;
+}
+static uint32_t tc_mix(const uint32_t c[4], float s, float t) {
+    if (c[0] == c[1] && c[0] == c[2] && c[0] == c[3]) return c[0];
+    uint32_t r = 0;
+    for (int k = 0; k < 32; k += 8) {
+        const float a = (float)(int)(c[0] >> k & 255), b = (float)(int)(c[1] >> k & 255), e = (float)(int)(c[2] >> k & 255), f = (float)(int)(c[3] >> k & 255);
+        const float l = a + (b - a) * t, m = e + (f - e) * t;
+        r |= (uint32_t)(int)(l + (m - l) * s + 0.5f) << k;
+    }
+    return r;
+}
+/* the strip in[0..n) as it is, at depth z */
+static int tc_copy(const uint32_t (*in)[8], uint32_t n, uint32_t z) {
+    if (!tc_head()) return 0;
+    for (uint32_t i = 0; i < n; i++) { uint32_t *const d = tc_put(); if (!d) return 0; memcpy(d, in[i], 32); d[3] = z; }
+    return 1;
+}
+/* cells m[] of a quad (vertices 0, 1: its left edge, 2, 3: its right one), one strip for a run of cells, equal rows together */
+static int tc_quad(const uint32_t (*in)[8], const uint16_t *m, uint32_t z) {
+    float f[4][5]; uint32_t c[4];
+    for (int i = 0; i < 4; i++) { memcpy(f[i], &in[i][1], 20); c[i] = in[i][6]; }
+    const float x0 = f[0][0], x1 = f[2][0], y0 = f[0][1], y1 = f[1][1], u0 = f[0][3] * 16.0f, u1 = f[2][3] * 16.0f, v0 = f[0][4] * 16.0f, v1 = f[1][4] * 16.0f;
+    const float ul = u0 < u1 ? u0 : u1, uh = u0 < u1 ? u1 : u0, vl = v0 < v1 ? v0 : v1, vh = v0 < v1 ? v1 : v0, iu = 1.0f / (u1 - u0), iv = 1.0f / (v1 - v0);
+    for (int r = 0; r < 16;) {
+        int e = r + 1; while (e < 16 && m[e] == m[r]) e++;
+        const float a = (float)r > vl ? (float)r : vl, b = (float)e < vh ? (float)e : vh;
+        uint32_t w = m[r]; r = e;
+        if (!w || a >= b) continue;
+        const float ta = a == v0 ? 0.0f : a == v1 ? 1.0f : (a - v0) * iv, tb = b == v0 ? 0.0f : b == v1 ? 1.0f : (b - v0) * iv;
+        for (int k = 0; w; ) {
+            while (!(w & 1)) { w >>= 1; k++; }
+            const int k0 = k; while (w & 1) { w >>= 1; k++; }
+            const float g = (float)k0 > ul ? (float)k0 : ul, h = (float)k < uh ? (float)k : uh;
+            if (g >= h) continue;
+            const float sa = g == u0 ? 0.0f : g == u1 ? 1.0f : (g - u0) * iu, sb = h == u0 ? 0.0f : h == u1 ? 1.0f : (h - u0) * iu;
+            if (!tc_head()) return 0;
+            for (int i = 0; i < 4; i++) {
+                const float s = i & 2 ? sb : sa, t = i & 1 ? tb : ta;
+                const float v[5] = { s == 1.0f ? x1 : x0 + (x1 - x0) * s, t == 1.0f ? y1 : y0 + (y1 - y0) * t, 0, (i & 2 ? h : g) * 0.0625f, (i & 1 ? b : a) * 0.0625f };
+                uint32_t *const d = tc_put(); if (!d) return 0;
+                d[0] = in[i][0]; memcpy(&d[1], v, 20); d[3] = z; d[6] = tc_mix(c, s, t); d[7] = in[i][7];
+            }
+        }
+    }
+    return 1;
+}
+/* The runs [s, e) of the TR list. how 0: only looks, 0 = not a scene for this; 1: writes the opaque cells, 2: the rest. */
+static int tc_runs(uint32_t s, uint32_t e, int how) {
+    uint32_t h[8] = { 0 }, n = 0, k = 0, in[4][8]; const tc_mask_t *m = NULL; int fades = 0, op = 0, never = 0;
+    for (; s < e; s++) {
+        const uint32_t *const p = ta_entry(TA_TR, s), t = p[0] >> 29;
+        if (t == 1) { if (n || !tl.clipped || memcmp(&p[4], &tl.clip[4], 16)) return 0; continue; }
+        if (t == 4) {
+            const uint32_t f = p[1] >> 29;
+            if (n || ++k > TC_RUNS || ((p[0] >> 16 & 3) != 0) != (tl.end != 0)) return 0;
+            never = f == PVR_DEPTHCMP_NEVER;
+            if (!never && ((f != PVR_DEPTHCMP_ALWAYS && f != PVR_DEPTHCMP_GEQUAL) || !(p[1] >> 26 & 1))) return 0;
+            if (!how) continue;
+            memcpy(h, p, 32); memcpy(tc_hdr, p, 32); tc_need = 1;
+            m = (h[0] & 8) && !(h[0] & 5) ? tc_find(h[3]) : NULL;       /* (no 16-bit coordinates, no offset colour) */
+            fades = tv_fades(h);
+            op = m && h[2] >> 26 == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) && (h[2] >> 6 & 1);
+            tc_hdr[1] = (h[1] & 0x1FFFFFFFu) | (uint32_t)PVR_DEPTHCMP_GEQUAL << 29;
+            if (how == 1) {
+                tc_hdr[0] &= ~(7u << 24); tc_hdr[1] &= ~(1u << 26);
+                tc_hdr[2] = (h[2] & 0x03EFFFFFu) | (uint32_t)(PVR_BLEND_ONE << 3 | PVR_BLEND_ZERO) << 26;
+            }
+            continue;
+        }
+        if (t != 7 || !k) return 0;
+        if (!how) {                         /* depth 1 or a little less; strips are quads */
+            if (p[3] < 0x3F700000u || p[3] > 0x3F800000u || ++n > 4) return 0;
+            if (p[0] >> 28 & 1) n = 0;
+            continue;
+        }
+        memcpy(in[n++], p, 32);
+        if (!(p[0] >> 28 & 1)) continue;
+        const uint32_t nv = n; n = 0;
+        uint32_t aor = 0, aand = ~0u;
+        for (uint32_t i = 0; i < nv; i++) { aor |= in[i][6]; aand &= in[i][6]; }
+        if (never || (fades && !(aor >> 24))) continue;
+        const int q = m && nv == 4 && in[0][1] == in[1][1] && in[2][1] == in[3][1] && in[0][2] == in[2][2] && in[1][2] == in[3][2] &&
+                      in[0][4] == in[1][4] && in[2][4] == in[3][4] && in[0][5] == in[2][5] && in[1][5] == in[3][5] && in[0][4] != in[2][4] && in[0][5] != in[1][5];
+        float g[4]; memcpy(&g[0], &in[0][4], 8); memcpy(&g[2], &in[3][4], 8);
+        const int in01 = g[0] >= 0 && g[0] <= 1.0f && g[1] >= 0 && g[1] <= 1.0f && g[2] >= 0 && g[2] <= 1.0f && g[3] >= 0 && g[3] <= 1.0f;
+        const int full = op && aand >> 24 >= 254;
+        if (how == 1) { if (q && in01 && full && !tc_quad((const uint32_t (*)[8])in, m->op, TC_Z(k))) return 0; continue; }
+        if (!q || !in01) { if (!tc_copy((const uint32_t (*)[8])in, nv, TC_Z(k))) return 0; continue; }
+        uint16_t w[16];
+        for (int i = 0; i < 16; i++) w[i] = full ? m->any[i] & ~m->op[i] : m->any[i];
+        if (!tc_quad((const uint32_t (*)[8])in, w, TC_Z(k))) return 0;
+    }
+    return n == 0 && k;
+}
+/* After tz_lead (tl). 1: tl is now the lead and the opaque cells, seg the rest */
+static int title_cells(ta_seg_t *seg, int nseg) {
+    int k = -1;
+    for (int i = 0; i < nseg; i++) if (seg[i].e[TA_TR] > seg[i].s[TA_TR]) { if (k >= 0) return 0; k = i; }
+    if (k < 0 || !tl.n || k != tl.si) return 0;
+    const uint32_t s = tl.s + tl.n, e = seg[k].e[TA_TR], a = ta_cnt[TA_TR];
+    if (!tc_runs(s, e, 0)) return 0;
+    for (uint32_t i = 0; i < tl.n; i++) {   /* the lead: behind (below) every cell */
+        uint32_t *const d = tc_put(); if (!d) goto full;
+        memcpy(d, ta_entry(TA_TR, tl.s + i), 32);
+        if (d[0] >> 29 == 4 && d[1] >> 29 != PVR_DEPTHCMP_NEVER) d[1] = (d[1] & 0x1FFFFFFFu) | (uint32_t)PVR_DEPTHCMP_GEQUAL << 29;
+    }
+    if (!tc_runs(s, e, 1)) goto full;
+    const uint32_t b = ta_cnt[TA_TR];
+    if (!tc_runs(s, e, 2) || ta_cnt[TA_TR] == b) goto full;
+    tl.s = a; tl.n = b - a;
+    seg[k].s[TA_TR] = a; seg[k].e[TA_TR] = ta_cnt[TA_TR];
+    tz_max = INT32_MAX;                     /* the tests stay (tz_run) */
+    return 1;
+full:
+    ta_cut(TA_TR, a);
+    return 0;
+}

@@ -139,6 +139,7 @@ static uint32_t tight_n, tight_full, tight_v, odd;   /* good scenes since the la
 static struct { uint32_t n, why, tgt, o, v; } held;          /* the last one: words behind the start of the overflow area, bytes of vertices */
 static int opb_sh = -1;                     /* PVR_TA_OPB_POS << opb_sh = bytes; -1: not usable (opb_unit) */
 extern uint32_t dc_game_stage(void) __attribute__((weak)), dc_game_section(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
+extern int dc_title_shown(void) __attribute__((weak));       /* src/platform/dc_gamecut.c */
 static struct { uint32_t n, stage, section, tgt; } scn_ta;   /* the scene in the TA (ta_open): its number; an interrupt cannot ask the game */
 dc_holly_rec_t dc_holly_rec[DC_HOLLY_RECS];                  /* dc_hwwatch.h */
 volatile uint32_t dc_holly_recs;
@@ -1115,8 +1116,13 @@ void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, ta_seg_t
     uint32_t n = 0;
     for (int i = 0; i < nseg; i++) for (int l = 0; l < TA_NLISTS; l++) n += seg[i].e[l] - seg[i].s[l];
     open_n = n;
-    if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) return;   /* not kicked (guard line printed) */
-    ta_lead = tz_lead(seg, nseg) != 0;
+    int flat = 0;
+    if (dc_title_shown && dc_title_shown()) {   /* the title's screen: its background layers, which test GEQUAL, over an opaque list that wrote no depth */
+        ta_depths(TA_OP, seg, nseg, 0);
+        flat = tz_max == 0;
+    }
+    if (!ta_open(rtt, rw, rh, stride, n <= TA_SET1_MAX)) { if (tz_done) tz_scene_end(); return; }   /* not kicked (guard line printed) */
+    ta_lead = tz_lead(seg, nseg, flat) != 0;
     for (int l = 0; l < TA_NLISTS; l++) {
         ta_send_list(l, seg, nseg, 0);
         if (l == TA_OP && tl.n) tz_rest(seg);
