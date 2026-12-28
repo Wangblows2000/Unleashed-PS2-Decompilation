@@ -3927,13 +3927,15 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     const uint32_t flat = !cur.textured, fog = k->fogmask, tl = k->rgbor;
     k->flat = flat; if (zc.ok) k->mode |= flat;
     k->nput = k->fan = k->ntri = k->pre = 0; k->last = NULL;
-    if ((s->mr != r) | (fk.geo & 1)) {                           /* (a third to half of the meshes have the rows of the one before) */
+    const float rz = rs_z;                           /* a depth step (strm_order): as consts, the matrix by 1 / rs_z; zf, zi are the last run's yet */
+    if ((s->mr != r) | (fk.geo & 1) | (uint32_t)(s->zf != rz)) {  /* (a third to half of the meshes have the rows of the one before) */
         const float *g = &fk.kx, *w4 = r->R[0];
         const float fx = *g++, fy = *g++, kx = 16.0f * fx, ox = -(*g++ + 0.5f) * fx, ky = 16.0f * fy, oy = -(*g + 0.5f) * fy;
+        const float zi = 1.0f / rz;
         float *m = s->M;
         int j = 4;
-        do { const float w = w4[12]; *m++ = w4[0] * kx + ox * w; *m++ = w4[4] * ky + oy * w; *m++ = w4[8]; *m++ = w; w4++; } while (--j);
-        s->mr = r; fk.geo &= ~1u;
+        do { const float w = w4[12]; *m++ = (w4[0] * kx + ox * w) * zi; *m++ = (w4[4] * ky + oy * w) * zi; *m++ = w4[8] * zi; *m++ = w * zi; w4++; } while (--j);
+        s->mr = r; s->zf = rz; s->zi = zi; fk.geo &= ~1u;
     }
     dc_strip_k_t *const c = &s->k;
     c->ua = u; c->ub = v; c->va = x; c->vb = y;
@@ -3943,16 +3945,11 @@ __attribute__((noinline)) void gs_pvr_vu_run_open(dc_vu1_ta_t *const k, dc_strip
     if (at != c8lut) { if (at == alut_p) s->at = at; else { c->cm = 0x00FFFFFFu; c->co = tl | (uint32_t)*at << 24; } }   /* (fk_alut: alut_p rises from under 128 to over 127, alut_k's are one value) */
     if (uv && !(fog | (c0 & 4)) && !s->at) s->u16 = 2;
     s->od = 0; s->av = cur.avmin | (cur.avmin == 0);       /* (1: alpha 0 is told by a batch, dc_strip.c far_to) */
-    k->zf = s->zi = s->zf = 1.0f; s->ln = r->lo;
-    if (__builtin_expect(rs_z != 1.0f, 0)) {                     /* a depth step: as consts, the matrix by 1 / rs_z (not the next mesh's) */
-        const float zi = 1.0f / rs_z;
-        for (int i = 0; i < 16; i++) s->M[i] *= zi;
-        k->zf = s->zf = rs_z; s->zi = zi; s->ln = r->lo * zi; c->fb *= zi; s->mr = NULL;
-    }
+    k->zf = rz; s->ln = r->lo * s->zi; c->fb *= s->zi;
     if (__builtin_expect(r->orth | (*(const u32a *)&r->xu | *(const u32a *)&r->xv), 0)) run_rare(k, s);
     vb.on = 1 + (tab | uv); vb.drawn = 1; vb.fan = vb.nv = vb.npos = 0;
     vb.t0 = 0x8000u; vb.t1 = 0x300E4000u; vb.t2 = 0x412u; vb.t3 = 0;    /* dc_strip.c rt */
-    VU_FGEN(tab | uv ? 4u : rs_z != 1.0f ? 0u : 7u);                     /* (vb.on 2: the fog is the table's or u v are 16 bits, no packet joins: its line may be another; the next run asks again, dc_strip_run) */
+    VU_FGEN(tab | uv ? 4u : rz != 1.0f ? 0u : 7u);                       /* (vb.on 2: the fog is the table's or u v are 16 bits, no packet joins: its line may be another; the next run asks again, dc_strip_run) */
     s->tgen = ++dc_vu1n_fb_gen;
     dc_vu1_ta_sopen = 1;
 }

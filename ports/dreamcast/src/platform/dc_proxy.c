@@ -47,7 +47,7 @@ static struct {
     uint32_t box[PX_TRIPS][8];          /* their AABBs */
     px_key k[PX_TRIPS];
     uint32_t last, lbox[8];             /* the phantom of the last real move and its AABB there (W) */
-    uint32_t nl, ls[PX_LIST];           /* the world's phantoms with listeners (the six at its borders) */
+    uint32_t nl, ls[PX_LIST], ln;       /* the world's phantoms with listeners (the six at its borders); all its phantoms */
 } px;
 static uint32_t px_set;      /* inside func_005DAE10 / func_005DAD30: the move may be noted */
 
@@ -90,7 +90,12 @@ static int px_meets(const px_ent *e, const px_key *k) {
 static int px_layers(uint32_t lay) { return (int)__wrap_func_001EF830(0, lay, px.lay); }
 
 /* phantoms with listeners: they hear of every trip that touches them, whatever the filter (func_005DAAB0, func_005E0730:
- * ended pairs are not filtered). Collected when noting starts; none can come or go without a broadphase call. */
+ * ended pairs are not filtered). Collected when noting starts; none can come or go without a broadphase call.
+ * The list is kept from one start to the next: reading a word of each of the world's ~150 phantoms (Dragon Road night) took
+ * 29 us a start, 29 starts an update. A phantom gets a listener through func_005DA530 alone, and the world's phantom list
+ * is changed by func_005F0A80 / 5F0BC0 (added) and func_005F1070 / 5F11D0 (removed) alone (all stores and growth calls of
+ * the executable looked at): PX_HEAR ends the list with them. One that lost its listeners is left out here. */
+uint32_t dc_px_lw;           /* the world px.ls is of, 0: none */
 static int px_heard(uint32_t sap, const px_key *k) {
     for (uint32_t i = 0; i < px.nl; i++) {
         px_ent e;
@@ -102,7 +107,13 @@ static int px_heard(uint32_t sap, const px_key *k) {
 }
 static int px_listeners(uint32_t w) {
     const uint32_t n = S32(w + 0xE4);
-    px.nl = 0;
+    if (dc_px_lw == w && px.ln == n) {
+        uint32_t m = 0;
+        for (uint32_t i = 0; i < px.nl; i++) if (S32(px.ls[i] + 0x84)) px.ls[m++] = px.ls[i];
+        px.nl = m;
+        return 1;
+    }
+    dc_px_lw = 0; px.nl = 0;
     for (uint32_t i = 0, l = S32(w + 0xE0); i < n; i++, l += 4) {
         const uint32_t p = S32(l);
         if (i + 2 < n) __builtin_prefetch((const void *)(uintptr_t)(S32(l + 8) + 0x84));   /* (each object's word lies in a line of its own) */
@@ -110,6 +121,7 @@ static int px_listeners(uint32_t w) {
         if (px.nl == PX_LIST) return 0;
         px.ls[px.nl++] = p;
     }
+    dc_px_lw = w; px.ln = n;
     return 1;
 }
 /* may the moves of ph be noted: the class, broadphase and filter are the ones read here; no listener of its own; its
@@ -418,14 +430,16 @@ __asm__(".text\n.align 2\npx_first:\n"   /* r0: the function */
 #define PX_ANY(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
         "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
         ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n");
-#define PX_EDIT(f) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
+#define PX_ZERO(f, v) __asm__(".text\n.align 2\n.globl ___wrap_" #f "\n.type ___wrap_" #f ",@function\n___wrap_" #f ":\n" \
         "mov.l 4f,r1\nmov #0,r0\nmov.l r0,@r1\n" \
         "mov.l 1f,r1\nmov.l 2f,r0\nmov.l @r1,r1\ntst r1,r1\nbf 3f\njmp @r0\nnop\n3: bra px_first\nnop\n" \
-        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n4: .long _dc_sw_key\n");
+        ".align 2\n1: .long _dc_px_on\n2: .long ___real_" #f "\n4: .long _" #v "\n");
 #else
 #define PX_ANY(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
-#define PX_EDIT(f) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { dc_sw_key = 0; if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
+#define PX_ZERO(f, v) uint32_t __real_##f(GF_ARGS); uint32_t __wrap_##f(GF_ARGS) { v = 0; if (dc_px_on) dc_px_flush(); return __real_##f(GF_PASS); }
 #endif
+#define PX_EDIT(f) PX_ZERO(f, dc_sw_key)
+#define PX_HEAR(f) PX_ZERO(f, dc_px_lw)
 /* the other functions of the broadphase's vtable (PX_EDIT: they may change the endpoint lists, so the marks that the ray
  * cast keeps, dc_gamefast.c dc_sw_key, end with them) */
 extern uint32_t dc_sw_key;
@@ -437,8 +451,9 @@ PX_EDIT(func_0060C290) PX_EDIT(func_006146E0) PX_EDIT(func_00609090)
 /* the phantom's: destructor, statistics, setShape, casts of the pairs, order / type calls */
 PX_ANY(func_005D9570) PX_ANY(func_005D8A50) PX_ANY(func_005D9AC0) PX_ANY(func_005DAF10) PX_ANY(func_005DAEA0) PX_ANY(func_005D9420)
 PX_ANY(func_005D94C0) PX_ANY(func_005D8B90) PX_ANY(func_005D99C0) PX_ANY(func_005D9BE0)
-/* its world: add / remove */
-PX_ANY(func_005F0A80) PX_ANY(func_005F1070) PX_ANY(func_005F0BC0) PX_ANY(func_005F11D0)
+/* its world: add / remove; a phantom gets a listener (px_listeners) */
+PX_HEAR(func_005F0A80) PX_HEAR(func_005F1070) PX_HEAR(func_005F0BC0) PX_HEAR(func_005F11D0)
+PX_HEAR(func_005DA530)
 /* the game's layer setters: a phantom's, a body's (two; +0x20: the body, which may stand somewhere else than the broadphase has it, dc_island.c 0x5D1490) */
 PX_ANY(func_001FAF80)
 void dc_body_place(uint32_t b);

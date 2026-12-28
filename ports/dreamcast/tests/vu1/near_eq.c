@@ -251,11 +251,11 @@ static void skin(void) {
         for (uint32_t i = 0; i < 8 * (N + 3); i++) A[i] = B[i] = rnd();
         ref_dc_skin_p(&K, r, A + 8, n, 0);
         uint32_t ok;
-        dc_strip_xm(mm + 16 * a);
-        if (two) { dc_skin_h(q, V, n); dc_strip_xm(mm + 16 * b); ok = dc_skin_p2(&k, q, V, n); } else ok = dc_skin_p1(&k, q, V, n);
+        const dc_nm1_run_t run[2] = { { (uint8_t)a, (uint8_t)b, (uint16_t)n } };   /* (several runs: tests/sh4/skin_runs.sh) */
+        ok = (two ? dc_skin_p2 : dc_skin_p1)(&k, q, V, run, 1, mm);
         K.lb = two ? NULL : mm; ref_dc_skin_n(&K, r, la, n);
-        if (two) { dc_strip_xm(mm + 16 * a); dc_skin_na(q->n, nl, n); dc_strip_xm(mm + 16 * b); dc_skin_nb(q->n, nl, n, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
-        else { dc_strip_xm(mm + 16 * a); dc_skin_n1(q->n, nl, n); }
+        if (two) { dc_skin_n2(q->n, nl, run, 1, mm, &w1); dc_strip_xm(LM); dc_skin_nl(nl, n); }
+        else dc_skin_n1(q->n, nl, run, 1, mm);
         dn += memcmp(la, nl, 12 * n) != 0;
         ref_dc_skin_c(one, la, A + 8, n, o); for (int i = 0; i < 16; i++) one[i] = SL.C[i];
         ref_dc_skin_c(one, la, A + 8, n, o); dc_skin_cu(one, nl, V, n, o);

@@ -110,6 +110,7 @@ typedef struct {
     int ended;                  /* envx_of saw the envelope end since the last key-on: ENVX is 0 until the next one */
     uint32_t t0, min_us;        /* a one-shot is still inside its wave for min_us after t0 (0: not known): key-on, moved by a pitch change */
     int fell;                   /* the envelope was falling (D2R) when ADSR was written after the key-on: it may have ended */
+    uint32_t d2;                /* D2R of the envelope while on (0: it holds) */
     uint32_t kt, eg_us;         /* key-on time; a falling envelope (D2R) is above its end for eg_us after it (0: not known) */
 } voice_t;
 static voice_t vc[NV];
@@ -309,7 +310,7 @@ static void voice_keyon_prog(int v) {
     V->oneshot = !lp;
     V->min_us = lp || V->pitch < 16 ? 0 : lea * 9600u / V->pitch * 8u;   /* 0.9 of lea samples at 48000 * pitch / 4096 Hz */
     V->fell = 0;
-    const uint32_t d2 = r10 >> 11, dl = r14 >> 5 & 31;                              /* half the time D2R takes from DL to -90 dB; 0: hold */
+    const uint32_t d2 = V->d2 = r10 >> 11, dl = r14 >> 5 & 31;                              /* half the time D2R takes from DL to -90 dB; 0: hold */
     V->eg_us = d2 && dl < 30 ? (uint32_t)(dr_ms[d2] * 1000.0f / 64.0f) * (30 - dl) : 0;
     V->reg0 = (2u << 7) | (lp << 9) | ((sa >> 16) & 0x7F);
     wr(CH(v, 0x00), V->reg0);
@@ -329,6 +330,9 @@ static void voice_keyon_prog(int v) {
                (unsigned long)lp, V->adsr1, V->adsr2, (unsigned long)r10, (unsigned long)r14, V->voll, V->volr,
                (unsigned long)tl, (unsigned long)pan);
 }
+/* A voice that is on has the level, the pitch and the envelope of its last parameters in its registers: they are written at the key-on and
+ * at every change after it. So a parameter set to the value it has needs neither the sums nor the G2 writes (the driver sets volumes, mix and
+ * master volume over and over: 77 register writes an update in Dark Dragoon, each with interrupts masked and the G2 bus waited for). */
 static void voice_update_level(int v) {
     uint32_t tl, pan;
     voice_level(v, &tl, &pan);
@@ -366,12 +370,15 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
     switch (reg) {
     case 0x00: case 0x01:                       /* VOLL / VOLR */
         if (v >= NV) break;
-        if (reg == 0) vc[v].voll = (uint16_t)val; else vc[v].volr = (uint16_t)val;
+        {   uint16_t *const p = reg == 0 ? &vc[v].voll : &vc[v].volr;
+            if (*p == (uint16_t)val) break;
+            *p = (uint16_t)val; }
         if (vc[v].on) voice_update_level((int)v);
         break;
     case 0x02:                                   /* PITCH */
         if (v >= NV) break;
-        if ((uint16_t)val != vc[v].pitch && vc[v].min_us) {      /* the rest of the wave at the new pitch */
+        if ((uint16_t)val == vc[v].pitch) break;
+        if (vc[v].min_us) {      /* the rest of the wave at the new pitch */
             const uint32_t now = (uint32_t)timer_us_gettime64(), el = now - vc[v].t0;
             const uint64_t rest = el < vc[v].min_us && (uint16_t)val >= 16 ? (uint64_t)(vc[v].min_us - el) * vc[v].pitch / (uint16_t)val : 0;
             vc[v].t0 = now; vc[v].min_us = rest > 0x3FFFFFFFu ? 0x3FFFFFFFu : (uint32_t)rest;
@@ -383,10 +390,11 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
         if (v >= NV) break;
         if (vc[v].on) { uint32_t r10, r14; eg_regs((int)v, &r10, &r14); if (r10 >> 11) vc[v].fell = 1; }
         if (reg == 3) vc[v].adsr1 = (uint16_t)val; else vc[v].adsr2 = (uint16_t)val;
-        if (vc[v].on) { uint32_t r10, r14; vc[v].eg_us = 0; eg_regs((int)v, &r10, &r14); wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
+        if (vc[v].on) { uint32_t r10, r14; vc[v].eg_us = 0; eg_regs((int)v, &r10, &r14); vc[v].d2 = r10 >> 11; wr(CH(v, 0x10), r10); wr(CH(v, 0x14), r14); }
         break;
     case 0x08: mmix[core] = (uint16_t)val; break;                                   /* MMIX */
     case 0x09: case 0x0A:                                                           /* MVOLL / MVOLR */
+        if (mvol[core][reg - 9] == (uint16_t)val) break;
         mvol[core][reg - 9] = (uint16_t)val;
         for (int i = 0; i < NV; i++) if (vc[i].on) voice_update_level(i);
         break;
@@ -443,15 +451,15 @@ static int envx_of(int v) {
 uint32_t aica_sd_left(uint32_t v) {
     const voice_t *V = &vc[v];
     if (v >= NV || !V->on || V->ended || V->fell) return 0;
+    if (!V->oneshot && !V->d2) return ~0u;                      /* held: until its key-off, whatever the time */
     const uint32_t now = (uint32_t)timer_us_gettime64();
-    uint32_t left = ~0u, r10, r14;
+    uint32_t left = ~0u;
     if (V->oneshot) {
         const uint32_t el = now - V->t0;
         if (el >= V->min_us) return 0;
         left = V->min_us - el;
     }
-    eg_regs((int)v, &r10, &r14);
-    if (r10 >> 11) {
+    if (V->d2) {
         const uint32_t el = now - V->kt;
         if (el >= V->eg_us) return 0;
         if (V->eg_us - el < left) left = V->eg_us - el;
@@ -508,8 +516,9 @@ void aica_sd_set_switch(uint32_t e, uint32_t val) {
         }
         if (any) kyonex(last, vc[last].reg0);
     } else if (reg >= 0x18 && reg <= 0x1B) {             /* VMIXL, VMIXEL, VMIXR, VMIXER */
+        const uint32_t was = vmix[reg - 0x18][core] ^ val;       /* the voices it changes */
         vmix[reg - 0x18][core] = val;
-        if (reg == 0x18 || reg == 0x1A) for (int i = 0; i < 24; i++) if (vc[core * 24 + i].on) voice_update_level((int)core * 24 + i);
+        if (reg == 0x18 || reg == 0x1A) for (int i = 0; was >> i; i++) if ((was >> i & 1) && vc[core * 24 + i].on) voice_update_level((int)core * 24 + i);
     }
 }
 uint32_t aica_sd_get_switch(uint32_t e) {

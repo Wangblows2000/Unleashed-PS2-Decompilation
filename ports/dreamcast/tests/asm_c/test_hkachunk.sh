@@ -37,7 +37,7 @@ neg "VU0 registers" 's/if (e->vu) { memcpy(dc_vu0_vf\[7\]/if (0) { memcpy(dc_vu0
 neg "VU0 registers untouched" 's/    if (!e->vu) memcpy(dc_vu0_vf\[7\], w0, 8);//'
 neg "rotation's w" 's/qw = qw <= 0.0f ? -l : l;/qw = l;/'
 neg "last frame" 's/i = (uint32_t)a - 1u; else/i = (uint32_t)a - 1u, f1 = 0.0f; else/'
-neg "never kept" 's/e->size = size; dc_hkachunk_live = 1;/dc_hkachunk_live = 1;/'
+neg "never kept" 's/e->size = size; hc_span(data);/hc_span(data);/'
 neg "decoder: code of zero" 's/if (fill == 1u << m) fill--;//'
 neg "decoder: padding codes" 's/all = m == 8 ? cnt : (left << 3) \/ m;/all = cnt;/'
 neg "decoder: w of the 8-bit path" 's/c3 = (1.0f + c) - 1.0f;/c3 = c;/'

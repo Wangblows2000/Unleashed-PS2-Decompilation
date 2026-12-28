@@ -95,6 +95,9 @@ class Elf:
             if len(p) < 3: continue
             a = int(p[0], 16); self.at.setdefault(a, p[-1]); self.where[p[-1]] = a
             if len(p) == 4: self.size[a] = max(int(p[1], 16), self.size.get(a, 0))
+        self.cal = {}; _, o, z = sec.get('.debug_cal', (0, 0, 0))       # blkpack.cc: what the compiler passes at each call, returns at each rts
+        with open(path, 'rb') as f: f.seek(o); d = f.read(z)
+        for i in range(0, len(d) - 7, 8): self.cal[int.from_bytes(d[i:i + 4], 'little')] = int.from_bytes(d[i + 4:i + 8], 'little')
         self.sorted = sorted(self.at); self.rel = {}                   # the link keeps its relocations: what each address constant names
         for l in subprocess.run(['sh-elf-readelf', '-rW', path], capture_output=True, text=True).stdout.splitlines():
             p = l.split()
@@ -163,7 +166,7 @@ class Side:
     def __init__(self, e, a, z):
         import bisect
         i = bisect.bisect_right(e.sorted, a); n = e.sorted[i] if i < len(e.sorted) else a + z
-        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []; self.away = False
+        self.e, self.a, self.z = e, a, z if n < a + z or n > a + z + 256 else n - a; self.code = set(); self.data = set(); self.table = 0; self.called = set(); self.calls = []; self.behind = []; self.sites = []; self.ret = 0; self.away = False
     def op(self, pc):
         if self.away: return self.e.rd(pc, 2)
         if not self.a <= pc < self.a + self.z: raise Bad('leaves the function at %#x' % pc)
@@ -206,10 +209,15 @@ class Side:
             t = TERM[st[R[w >> (4 if h == 6 else 8) & 15]]]
             if t[0] == 'lit' and isinstance(t[1], int): st[R[w >> 8 & 15]] = mk('lit', c(t[1]) & 0xFFFFFFFF); return
         d = decode(w)
-        if d and self.pairs and h == 15 and (self.sz or w & 15 < 6 or w & 15 > 12):                              # fmov may move pairs here (FPSCR.SZ): both halves, and the step of @r+ / @-r with it
-            m, op, rd, wr, imm = d; two = lambda l: [x for r in l for x in ((r, FR[FR.index(r) ^ 1]) if r in FR else (r,))]
-            v = mk('op', op, w & 0x110, *(st[r] if r not in ('ld', 'st') else st['mem'] for r in two(rd)), *(st[r] for r in two([r for r in wr if r in FR])))
-            for i, r in enumerate(two(wr)): st[r] = mk('of', i, v)
+        fm = h == 15 and 6 <= w & 15 <= 12; sz = TERM[st['SZ']]
+        if d and h == 15 and (sz != ('lit', 0) if fm else self.load):       # a pair moved (FPSCR.SZ), or doubles where the function loads FPSCR (PR): both halves, and the step of @r+ / @-r with it
+            m, op, rd, wr, imm = d; two = lambda l: [x for r in l for x in ((r, FR[FR.index(r) ^ 1]) if r in FR else (r,))]; fr = [r for r in wr if r in FR]
+            odd = fm and any(FR.index(r) & 1 for r in rd + wr if r in FR)         # the other bank's pair: what is named here may stay as it is
+            v = [st[r] if r not in ('ld', 'st') else st['mem'] for r in two(rd)] + [st['SZ']] * fm + [st['XF']] * odd; exact = fm and sz == ('lit', 1) and not odd
+            o = [mk('op', op, w & 0x110, *v, *(st[r] for r in two(fr))) if odd else mk('op', op, w & 0x110, *v)]; o.append(o[0] if odd or exact else mk('op', op, w & 0x110 | 1, *v, *(st[FR[FR.index(r) ^ 1]] for r in fr)))       # single: the other half stays
+            v = o[0]; half = [FR[FR.index(r) ^ 1] for r in fr]
+            for i, r in enumerate(two(wr)): st[r] = mk('of', i, o[r in half])
+            if odd: st['XF'] = mk('of', 'XF', v)
             if 'st' in rd: st['mem'] = mk('mem', v)
             return
         if d is None:                                                  # anything else: reads and writes the whole state
@@ -248,12 +256,12 @@ class Side:
             if w >> 12 == 0xB or w & 0xF0FF in (0x400B, 0x0003):
                 to = mk('lit', self.e.name(pc + 4 + s12(w & 4095) * 2)) if w >> 12 == 0xB else self.target(w & 255, st[R[w >> 8 & 15]]); self.plain(st, pc + 2, True); to, small = self.e.small(to)
                 if small is not None: self.inside(st, small); pc += 4; continue
-                self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
+                self.sites.append(pc); self.call(st, to); pc += 4; self.behind.append(pc); k = TERM[to]
                 if k[0] == 'jsr': k = TERM[k[2]]
                 if k[0] == 'lit' and k[1][0] == 'sym': self.called.add(k)
                 if k in NORETURN: return ('stop', 'a call that does not come back')
                 continue
-            if w in (RTS, RTE): self.plain(st, pc + 2, True); return ('stop', 'rts' if w == RTS else 'rte')
+            if w in (RTS, RTE): self.ret = pc; self.plain(st, pc + 2, True); return ('stop', 'rts' if w == RTS else 'rte')
             if w & 0xF0FF == 0x402B: return self.tail(st, pc, self.target(0, st[R[w >> 8 & 15]]))
             if w & 0xF0FF == 0x0023:
                 b = st[R[w >> 8 & 15]]; self.plain(st, pc + 2, True); t = TERM[b]
@@ -269,8 +277,9 @@ class Side:
             self.plain(st, pc); pc += 2
     def tail(self, st, pc, to):
         self.plain(st, pc + 2, True); to, small = self.e.small(to)
+        self.ret = pc
         if small is not None: self.inside(st, small); return ('stop', 'rts')
-        self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
+        self.sites.append(pc); self.calls.append((to, st['mem'], tuple(st[r] for r in ARGS), st['SYS'])); return ('stop', to)
     def inside(self, st, pcs):
         """a callee of a few instructions, on the caller's state: the same whether it is called or stands in the caller"""
         self.away = True; e = self.e; self.e = e.peer or e
@@ -455,7 +464,7 @@ def blockwise(x, y):
     if x.z != y.z: raise Bad('another size')
     todo, seen = [0], set()
     for s in (x, y):
-        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = s.pairs = 0xF3FD in w or 0xFBFD in w or any(k & 0xF0FF in (0x406A, 0x4066) for k in w)
+        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = s.load = 0xF3FD in w or 0xFBFD in w or any(k & 0xF0FF in (0x406A, 0x4066) for k in w)
     while todo:
         p = todo.pop()
         if p in seen: continue
@@ -498,19 +507,30 @@ def compare(x, y):
     raise e0
 
 
-ARGS = R[4:8] + FR[4:12] + ['r15', 'FPSCR']; READS = {}
+ARGS = R[4:8] + FR[4:12] + ['r15', 'FPSCR', 'r2', 'r3']; READS = {}
+BIT = {r: 1 << i + k for k, l in ((0, R), (16, FR[:12])) for i, r in enumerate(l)}      # .debug_cal; r2: where a structure goes, r3: a nested function's frame
+def told(x, y, p, q):
+    """the registers the compiler itself holds for in use at this call / return, None: not written down in both ELFs"""
+    m, n = x.e.cal.get(p), y.e.cal.get(q)
+    if m is None or n is None: return None
+    if m != n: raise Bad('other registers at a call or return, %#x / %#x' % (p, q))
+    return m
+
+
+
 def reads(e, a, z, r, level=0):
     """does the function at a read register r before it writes it? 0 no, 1 yes, 2 not known"""
     if r not in R[4:8] + FR[4:12]: return 1
     if (e, a, r) in READS: return READS[e, a, r]
     READS[e, a, r] = 2; two = {r, FR[FR.index(r) ^ 1]} if r in FR else {r}; s = Side(e, a, z); todo, seen, res = [a], set(), 0
+    w = {e.rd(p, 2) for p in range(a, a + z - 1, 2)}; load = any(k & 0xF0FF in (0x406A, 0x4066) for k in w); whole = r in R or not (0xFBFD in w or FR.index(r) & 1 and (0xF3FD in w or load))       # an fmov to an odd register may mean the other bank's pair
     def step(pc):                                                        # 1 read, 2 not known, 3 written, 0 neither
         w = s.op(pc)
         if w >> 12 in (9, 13, 14): return 3 if R[w >> 8 & 15] == r else 0
         if w >> 8 == 0xC7 or w == 9: return 0
         d = decode(w)
         if d is None: return 2 if r in FR or w >> 12 != 15 else 0
-        return 1 if r in d[2] else 2 if two & set(d[2]) else 3 if d[3] == [r] or r in R and r in d[3] else 0
+        return 1 if r in d[2] else 2 if two & set(d[2]) else 3 if r in d[3] and whole else 0
     try:
         while todo and res != 1:
             pc = todo.pop()
@@ -549,7 +569,7 @@ def learn(y):
 
 
 def no_way_back(z, level=0):
-    todo, seen = [z.a], set(); z.sz = z.pairs = False
+    todo, seen = [z.a], set(); z.sz = z.load = False
     while todo:
         pc = todo.pop()
         if pc in seen: continue
@@ -572,21 +592,24 @@ def walk(x, y, deep, paths):
     x.code.clear(); x.data.clear()
     first = {r: mk('entry', r) for r in ALL}; first['mem'] = mk('in', 'mem'); first['SZ'] = mk('lit', 0); todo = [((x.a, y.a), carry(first, first, 5))]
     for s in (x, y):
-        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = 0xF3FD in w or 0xFBFD in w; s.pairs = s.sz or any(k & 0xF0FF in (0x406A, 0x4066) for k in w)     # pairs moved; doubles
+        w = [s.e.rd(p, 2) for p in range(s.a, s.a + s.z - 1, 2)]; s.sz = 0xF3FD in w or 0xFBFD in w; s.load = any(k & 0xF0FF in (0x406A, 0x4066) for k in w)     # pairs moved; doubles
     while todo:
         p, c = todo.pop()
         steps += 1
         if steps > (paths or 3000): raise Bad('too many ways through it')
         if not paths and met.get(p, c) != c: continue                          # a later join is in the list too
-        k = len(ALL) + 1; sx, sy = ({r: back(v) for r, v in zip(ALL + ['mem'], c[i:i + k])} for i in (0, k)); x.calls, y.calls, x.behind, y.behind = [], [], [], []; a = x.segment(p[0], sx); b = y.segment(p[1], sy); at = ' from %#x / %#x' % p[:2]
+        k = len(ALL) + 1; sx, sy = ({r: back(v) for r, v in zip(ALL + ['mem'], c[i:i + k])} for i in (0, k)); x.calls, y.calls, x.behind, y.behind, x.sites, y.sites = [], [], [], [], [], []; a = x.segment(p[0], sx); b = y.segment(p[1], sy); at = ' from %#x / %#x' % p[:2]
         if len(x.calls) != len(y.calls): raise Bad('%d and %d calls' % (len(x.calls), len(y.calls)) + at)
-        for c, d in zip(x.calls, y.calls):
+        for c, d, p1, q1 in zip(x.calls, y.calls, x.sites, y.sites):
+            use = told(x, y, p1, q1)
             if c[3] != d[3]: raise Bad('another SR at a call' + at)
             if c[:2] != d[:2]: raise Bad('another call or other stores before it' + at)
             for r, u, v in zip(ARGS, c[2], d[2]):
-                if u == v: continue
+                if u == v or (r in ('r2', 'r3') if use is None else r in BIT and r != 'r15' and not use & BIT[r]): continue
+                if use is not None: raise Bad('another argument %s' % r + at)
                 t = TERM[c[0]]; t = TERM[t[2]] if t[0] == 'jsr' else t; f = y.e.fn.get(t[1][1], []) if t[0] == 'lit' and t[1][0] == 'sym' and t[1][2:] in ((), (0,)) else []
                 k = reads(y.e, *f[0], r) if len(f) == 1 else 2
+                if k == 1: raise Bad('another argument %s for %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?') + at)
                 if k: notes.add('argument %s for %s %s' % (r, t[1][1] if t[0] == 'lit' and t[1][0] == 'sym' else '?', ARGD))
         if sx['SYS'] != sy['SYS']: raise Bad('another SR' + at)
         if a[0] != b[0]: raise Bad('other end: %s / %s' % (a[0], b[0]) + at)
@@ -595,6 +618,10 @@ def walk(x, y, deep, paths):
         if a[0] == 'stop':
             if a[1] == b[1] and isinstance(a[1], str) and a[1][0] == 'a': continue
             if a[1] != b[1] or any(sx[r] != sy[r] for r in SAVED): raise Bad('another return or saved register' + at)
+            use = told(x, y, x.ret, y.ret) if a[1] == 'rts' else None
+            if use is not None and use >> 31:
+                if any(use & BIT[r] and sx[r] != sy[r] for r in R[:4] + FR[:4]): raise Bad('another result' + at)
+                continue
             for r in ('r0', 'r1', 'f0'):
                 if sx[r] != sy[r]: notes.add(r + (' ' + CALLEE if y.e.function(TERM[sy[r]]) else '') + ' ' + NOTE)
             continue

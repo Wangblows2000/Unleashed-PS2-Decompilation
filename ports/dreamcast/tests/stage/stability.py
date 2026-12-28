@@ -9,7 +9,7 @@ Each stage is started from the one before (sweep_pad.py's request), so every cha
 stopped it, from the title state; a stage that did not even load is tried once more from there (then the change was at fault, not the stage).
 Night enemies in flat cyan / magenta are the emulator's (docs/PVR.md, tile alpha), not a fault.
 Core: FLYCAST_DIR (default ~/Downloads/saturncast-linux-x64/gate-keep: reports misaligned accesses). Exit status 0: nothing red. docs/TESTING.md."""
-import argparse, math, os, re, shutil, struct, subprocess, sys, threading, time
+import argparse, bisect, math, os, re, shutil, struct, subprocess, sys, threading, time
 PORT = os.getcwd(); sys.path[:0] = [PORT + '/tests/stage', PORT + '/tools/input']   # (this file itself may lie elsewhere)
 import sweep_pad as sw
 from stage_pad import stage, AREAS
@@ -20,8 +20,8 @@ LANES = [[0x06, 0x36, 0x0A, 0x4E, 0x12, 0x57, 0x07], [0x18, 0x3C, 0x28, 0x1E, 0x
 RED = re.compile(r'^FAULT|GUARD|^HANG|PVR HANG|HEAP EXHAUSTED|^GAME: (MISSING|raw PS2|null|PS2 instruction)|DISC: read .* failed|cold: page .* wrong|is wrong \(file|OVL: .* checksum|re-read MISMATCH|FATAL|exit -> halted|kernel panic')
 COUNTS = {'dc_perf_held': 'held', 'dc_perf_lost': 'lost', 'dc_perf_rtmo': 'rtmo', 'dc_holly_recs': 'holly'}   # the overlay's K, N, T, E: counted since boot
 PLY = '0x00875DE4'                                          # -> the player's body; +0x54, +0xB4: its height
-# the core takes 16 traces and says nothing of any more: 11 here, COUNTS on top
-TRACES = [t for t in sw.TRACES if t.split()[1] in ('mode', 'updates', 'stage', 'modereq', 'ms_state', 'ms_load', 'ovl_id', 'heap_sp')] + ['0x00875E50 px', '0x00875E58 pz', '0x00873338 pauseflags']
+# the core takes 16 traces and says nothing of any more: 12 here, COUNTS on top
+TRACES = [t for t in sw.TRACES if t.split()[1] in ('mode', 'updates', 'stage', 'modereq', 'ms_state', 'ms_load', 'ovl_id', 'heap_sp')] + ['0x00875E50 px', '0x00875E58 pz', '0x00873338 pauseflags', PLY + ' ply']
 
 
 def act(tag, night, fields, full):
@@ -31,13 +31,13 @@ def act(tag, night, fields, full):
     blk = ['stick 0 -128', 'wait 90'] + (fight if night else run) + ['stick 50 -118', 'wait 30', 'stick 0 -128', 'wait 30'] + (run if night else ['press B 6 30', 'press Y 6 30', 'wait 60']) + ['hold X', 'wait 60', 'release X', 'wait 10']
     L = ['mark bench:run_start ' + tag]; n = max(1, fields // 600)
     for i in range(n):
-        L += blk + (['png %s_p%d' % (tag, i)] if i in (0, n - 1) else [])
+        L += blk + (['png %s_p%d' % (tag, i)] if i in (0, n - 1) else []) + (['wait 150', 'png %s_q' % tag] if i == n - 1 else [])
         if full and i == (n - 1) // 2:
             L += ['release', 'mark stab:pause ' + tag, 'press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 90', 'png %s_pause' % tag,
                   'press_until A mem 0x00873338 !& 4 every 120 timeout 900 soft', 'wait 60', 'mark stab:death ' + tag]
             # by day a fall; at night the Werehog falls for ever: the pause menu's restart (its answers: tests/input/game/story_pause.pad)
             L += ['press_until START mem 0x00873338 & 4 every 120 timeout 600 soft', 'wait 120', 'press DOWN 20 60', 'press A 20 240', 'press RIGHT 20 60', 'press A 20 0', 'wait 300'] if night else \
-                 ['poke %s,0x%X 0xC53B8000' % (PLY, o) for o in (0x54, 0xB4)] + ['wait 300']
+                 ['press_until B mem %s,0x54 != 0 every 60 timeout 600 soft' % PLY] + ['poke %s,0x%X 0xC53B8000' % (PLY, o) for o in (0x54, 0xB4)] + ['wait 300']
             L += ['press_until A mem 0x00872CAC,0x1C == 8 every 120 timeout 3000 soft', 'wait 100', 'mark stab:again ' + tag]
     return L + ['release', 'mark bench:run_end ' + tag, 'wait 30']
 
@@ -89,8 +89,28 @@ def chain(a, k, units, state, out):
         else: units = units[units.index(u) + 1:]
 
 
+CAUSE = re.compile(r'^(cold: (page|pi) |OVL: pi |VU1MPG|GS-PVR|DISC: |ADXF: |AICA-ADXT: .* request)')
+
+
+def play_gap(t, tr, ser, end):
+    """longest time without a game update in pure play, from the end of loading on: no pause, no death or restart (MActionSonic's state is 8 all along).
+    (fields, first field, what the log says of it)"""
+    up = [f for f, _ in tr.get('updates', []) if t.get('loaded', end) <= f <= t.get('run_end', end)]; st = tr.get('ms_state', []); none = 1 << 30; best = (0, 0)
+    sf = [f for f, _ in st]
+    for x, y in zip(up, up[1:]):
+        if y - x <= best[0]: continue
+        if t.get('pause', none) <= y and x < t.get('again', none): continue
+        i, j = bisect.bisect_right(sf, x) - 1, bisect.bisect_right(sf, y) - 1
+        if i >= 0 and all(v == 8 for _, v in st[i:j + 1]): best = (y - x, x)
+    if not best[0]: return best + ('',)
+    x, y = best[1], best[1] + best[0]; pg = [(f, [int(v, 16) for v in s.split()[6:8]]) for f, s in ser if re.match(r'pg( [0-9a-f]+){8}', s)]   # (tools/prof/pgline.py)
+    p, q = next((v for f, v in reversed(pg) if f <= x), None), next((v for f, v in pg if f >= y), None)
+    back = ['%d file pages read back in %d ms' % (q[0] - p[0], (q[1] - p[1]) // 1000)] if p and q and q[0] > p[0] else []        # between the two pg lines around the gap
+    return best + ('; '.join(back + [s[:60] for f, s in ser if x <= f <= y + 20 and CAUSE.match(s)])[:200],)      # (the log comes a little late)
+
+
 def judge(runs, elf):
-    rows = []; red = 0
+    rows = []; note = []; red = 0
     for d, units, rc in runs:
         if not os.path.exists(d + '/input.log'): rows.append('%s: no run (%s)' % (os.path.basename(d), open(d + '.log', errors='replace').read().strip().split('\n')[-1][:150])); red += 1; continue
         m, last = marks(d); tr = {}
@@ -98,6 +118,9 @@ def judge(runs, elf):
             p = l.strip().split(',')
             if len(p) == 3 and p[0].isdigit(): tr.setdefault(p[1], []).append((int(p[0]), int(p[2])))
         ser = [(int(p[0]), p[1]) for p in (l.rstrip('\n').split('\t', 1) for l in open(d + '/serial_fields.txt', errors='replace')) if len(p) == 2 and p[0].isdigit()]
+        ps = [f for f, s in ser if s.startswith('cold: play start')]
+        note.append('%s: overlay pages before the play %d of %d times; read from the disc in the first 60 fields of play: %d' % (os.path.basename(d), sum(s.startswith('cold: before the play') for _, s in ser), len(ps),
+                    sum(s.startswith('OVL: pi ') and any(p <= f < p + 60 for p in ps) for f, s in ser)))
         got = [u for u in units if 'poke' in m.get('u%02X' % u, {})]
         for i, u in enumerate(got):
             t = m['u%02X' % u]; b = t['poke']; e = m['u%02X' % got[i + 1]]['poke'] if i + 1 < len(got) else last; no, area, night, typ = stage(u); bad = []
@@ -114,27 +137,31 @@ def judge(runs, elf):
             if 'again' in t and died == 'NOT BACK': bad.append('no play after the death')
             if 'loaded' not in t: bad.append('NOT LOADED')
             elif 'run_end' not in t: bad.append('STOPPED at field %d' % last)
+            gap = play_gap(t, tr, ser, e)
+            if gap[0] > 30: bad.append('%d fields without an update in play at field %d (the log nearby: %s)' % gap)
             if wait > 300: bad.append('stood still %d fields' % wait)
             bad += sorted({s[:110] for s in lines if RED.search(s) and 'no FATAL' not in s})[:3]
             bad += ['%s %d' % (w, grown(n)) for n, w in (('held', 'scenes not sent (K)'), ('lost', 'draws without their texture (N)'), ('rtmo', 'render timeouts (T)'), ('holly', 'TA errors (E)')) if grown(n)]
             if miss: bad.append('%d textures missing' % miss)
-            for p in sorted(x for x in os.listdir(d) if re.match('u%02X_p[0-9]+[.]png' % u, x)):
+            flat = []; P = sorted(x for x in os.listdir(d) if re.match('u%02X_(p[0-9]+|q)[.]png' % u, x))
+            for p in P:
                 from PIL import Image
                 try: c = max(Image.open(d + '/' + p).convert('RGB').resize((160, 120), 0).getcolors(20000))[0] / 192
                 except OSError: bad.append(p + ' unreadable'); continue
-                if c > 90: bad.append('%s: %d %% one colour' % (p, c))
+                if c > 90: flat.append('%s: %d %% one colour' % (p, c))
+            if len(flat) > (len(P) > 2): bad += flat            # (a single one of three: the fade after a fall)
             red += bool(bad)
-            rows.append('%-3s 0x%02X %-10s %5s %5.0f %6d %6.2f %6d %5.0f  %-5s %-8s %s' % ('RED' if bad else 'ok', u, BOSS.get(u) or '%s %d %s' % (AREAS[area], typ + 1, 'night' if night else 'day'), '%.0f' % ((t['loaded'] - b) / 60) if 'loaded' in t else '-',
-                        (r1 - r0) / 60 if r0 else 0, len(up), (r1 - r0) / max(1, len(up)) if r0 else 0, wait, way, 'yes' if paused else 'NO' if 'pause' in t else '-', died if 'death' in t else '-', '; '.join(bad)))
+            rows.append('%-3s 0x%02X %-10s %5s %5.0f %6d %6.2f %4d %6d %5.0f  %-5s %-8s %s' % ('RED' if bad else 'ok', u, BOSS.get(u) or '%s %d %s' % (AREAS[area], typ + 1, 'night' if night else 'day'), '%.0f' % ((t['loaded'] - b) / 60) if 'loaded' in t else '-',
+                        (r1 - r0) / 60 if r0 else 0, len(up), (r1 - r0) / max(1, len(up)) if r0 else 0, gap[0], wait, way, 'yes' if paused else 'NO' if 'pause' in t else '-', died if 'death' in t else '-', '; '.join(bad)))
         if rc and not any(r.startswith('RED') for r in rows[-len(got) or None:]): red += 1; rows.append('RED %s rc %d: %s' % (os.path.basename(d), rc, ' '.join(l.strip() for l in open(d + '.log', errors='replace') if 'RESULT' in l)[:250]))
     tr = subprocess.run([sys.executable, 'tools/input/traps.py', elf, '--read'] + [d for d, _, _ in runs if os.path.exists(d + '/stderr.txt')], cwd=PORT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout.strip().split('\n')
     red += any(re.match('MISALIGN|FPMODE', x) for x in tr)
-    return rows, red, tr
+    return rows, red, note + tr
 
 
 def sheets(runs, out):
     from PIL import Image, ImageDraw
-    P = sorted((os.path.join(d, x) for d, _, _ in runs if os.path.isdir(d) for x in os.listdir(d) if re.match(r'u[0-9A-F]{2}_(p\d+|pause)[.]png', x)), key=os.path.basename)
+    P = sorted((os.path.join(d, x) for d, _, _ in runs if os.path.isdir(d) for x in os.listdir(d) if re.match(r'u[0-9A-F]{2}_(p\d+|q|pause)[.]png', x)), key=os.path.basename)
     for k in range(0, len(P), 48):
         s = Image.new('RGB', (8 * 240, 6 * 194)); w = ImageDraw.Draw(s)
         for i, p in enumerate(P[k:k + 48]):
@@ -173,7 +200,7 @@ def main():
         if os.path.exists(state): os.remove(state)
         runs = [r for l in res for r in l]
     rows, red, tr = judge(runs, elf); want = sum(map(len, lanes)); n = len({r.split()[1] for r in rows if ' 0x' in r}); red += n < want and not a.read
-    text = ['    stage          load s  play  updates f/upd  still   way  pause death         (still: longest time without a game update, in fields; way: farthest from the start of play)'] + rows + tr + \
+    text = ['    stage          load s  play  updates f/upd  gap  still   way  pause death         (gap, still: longest time without a game update, in fields: in pure play / with pause, death and restart; way: farthest from the start of play)'] + rows + tr + \
            ['%d sheets; %d of %d stages, %d red, %.0f min' % (sheets(runs, a.out), n, want, red, (time.time() - t0) / 60), 'STABILITY ' + ('RED' if red else 'OK (pictures still to be looked at)')]
     open(a.out + '/table.txt', 'w').write('\n'.join(text) + '\n'); print('\n'.join(text)); return 1 if red else 0
 

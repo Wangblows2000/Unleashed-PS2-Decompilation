@@ -353,7 +353,7 @@ static void world(u32 seed, int steps) {
     W32(E + 32 * L_MISS2 + 0x10) = 1u << L_HIT;
     if (seed % 9 == 4) { W32(QX + 0x2C) = L_MISS2; W32(E + 32 * L_PROXY + 0x10) |= 1u << L_MISS2; }   /* a phantom that meets the proxy and bodies */
     /* phantoms with listeners: the six borders, now and then one inside */
-    std::vector<Body> Z;
+    std::vector<Body> Z; u32 lis[7];
     for (u32 i = 0; i < 7; i++) {
         Body z; for (int k = 0; k < 3; k++) { z.c[k] = 0; z.r[k] = 1000; }
         const f32 e = seed % 2 ? 40000 : 1000;
@@ -362,7 +362,7 @@ static void world(u32 seed, int steps) {
         else { if (seed % 5 != 3) break; near3(seed & 16 ? pos : z.c, 8, z.c); for (int k = 0; k < 3; k++) z.r[k] = frnd(1, 10); }
         z.e = al(0x180); W32(z.e) = 0x00860D90u; W32(z.e + 8) = W;
         mkcoll(z.e, PSH, i == 6 && (seed & 32) ? L_NEVER : L_HIT, i < 6 ? 3 : 2);
-        W32(z.e + 0x80) = al(16); W32(z.e + 0x84) = 1; W32(W32(z.e + 0x80)) = al(16); W32(W32(W32(z.e + 0x80))) = V_LIS;
+        W32(z.e + 0x80) = al(16); W32(z.e + 0x88) = 0x80000004u; lis[i] = al(16); W32(lis[i]) = V_LIS; h_sp = 0; func_005DA530(z.e, lis[i], 0, 0, 0, 0, 0, 0, F8);
         W32(z.e + 0xC0) = al(4 * 512); W32(z.e + 0xC8) = 512;
         Z.push_back(z);
     }
@@ -436,6 +436,11 @@ if (B[i].in) vcall(SAP, 0x24, B[i].e + 0x24, vecs[1]);
                     const u32 bx = al(32); boxof(B[i], bx); vcall(SAP, 0x1C, B[i].e + 0x24, bx, vecs[0]);
                     B[i].in = true; dispatch(); near3(pos, 5.0f, q); near3(q, 20.0f, to); ray(q, to, L_RAY);
                 }
+            }
+            else if (k == 31) {   /* a phantom loses its listener or gets one, mostly the one inside */
+                const u32 i = rnd() % 4 ? (u32)Z.size() - 1 : rnd() % (u32)Z.size();
+                h_sp = 0; OUT("H%u %u\n", i, W32(Z[i].e + 0x84));
+                (W32(Z[i].e + 0x84) ? func_005DA5A0 : func_005DA530)(Z[i].e, lis[i], 0, 0, 0, 0, 0, 0, F8);
             }
         }
     }

@@ -8,7 +8,7 @@
 #      plain store on the host).
 #   4. host_iop_tick.c: IOP timer ticks and threads (src/aica/iop_env.c) on POSIX threads: timing and ordering checks
 #      that the base and the new tree must both pass (scheduling differs run to run, so no output comparison).
-#   5. host_param_eq.c: every G2 register write of the SPU2 parameter path (volumes, pitch, ADSR, KON / KOFF, stream
+#   5. host_param_eq.c: every G2 register write that changes something of the SPU2 parameter path (volumes, pitch, ADSR, KON / KOFF, stream
 #      level / rate) for a seeded stream of calls.
 #   Each built from both trees; outputs must be identical per seed. Mutants of the new tree must differ.
 set -e
@@ -38,7 +38,7 @@ done
 sed -n '/^static uint64_t us_to_clock/,/^}/p; /^static void clock_to_us/,/^}/p' $B/src/aica/iop_env.c > $O/clk.inc
 cc -O2 -w -DCLK_SRC="\"$O/clk.inc\"" $T/host_iop_clock.c -o $O/clk; $O/clk || r=1
 for s in $SEEDS; do
-  if d=$(cmp <($O/pa 200000 $s 2>/dev/null) <($O/pb 200000 $s 2> $O/e) 2>&1); then echo "params seed $s: identical ($(cat $O/e | sed 's/^host_param_eq: //'))"
+  if d=$(cmp <($O/pa 200000 $s 2>/dev/null | grep changes) <($O/pb 200000 $s 2> $O/e | grep changes) 2>&1); then echo "params seed $s: identical ($(cat $O/e | sed 's/^host_param_eq: //'))"
   else echo "params seed $s: DIFFER: $d"; r=1; fi
   if d=$(cmp <($O/ua 3000 $s 2>/dev/null) <($O/ub 3000 $s 2> $O/e) 2>&1); then echo "voice_trans seed $s: identical ($(cat $O/e | sed 's/^host_upload_eq: //'))"
   else echo "voice_trans seed $s: DIFFER: $d"; r=1; fi

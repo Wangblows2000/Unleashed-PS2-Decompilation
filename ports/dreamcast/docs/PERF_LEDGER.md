@@ -1531,7 +1531,7 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - Cause: the game copies FBP 0 to the display, then clears it in 32-pixel columns for the next picture, before the DISPFB write. After a cut the scene took the kept depth masks along (`ta_zkeep`), so the clear went behind them into
   the translucent list and was rendered as a scene. `emit_sprite` now drops the masks at the first column when the picture has been sampled since it was drawn.
 - Standing still evicts nothing play needs (0-2 stores a second); the first long update after it (367 ms) is six pages of entry 3059 asked for the first time there: in file_order.txt since 2a9b7d2a0.
-- Test: pvrtest_strm case 43. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
+- Test: pvrtest_strm case 43, with the end of the DMA chain before the copy as in the game (without it the case passed with the old source too): old 0 of 12 clears are no scene, 5 background copies a picture, `promoted` +1; now 12 of 12, 3, 0. Late 0x07 has no such updates (one of 305 ms: code pages and drive).
 ## hw-palbank (2026-12-28): a 256-colour palette finds its bank. NOT run in the game yet
 - Overlay N rose in Moray, Keeper and Dragoon (c24 game disc). In the statistics run of Moray (boss23b) it is `pal full` 0 -> 100 in 364 frames and `no-tex` +100; no-tex, `zq force` and VRAM failures of all other logs looked at are 0.
   A 16-colour palette took any never-used unit before an old one, so after 49 of them since the boot all four banks held some; a stage that draws with 30 to 40 kept every bank busy and the PAL8 button prompts were not drawn, one draw lost a frame.
