@@ -11,7 +11,7 @@
 #ifdef DC_NOSTATS
 #define ITP_EVERY 61u
 #else
-#define ITP_EVERY 3u
+#define ITP_EVERY 31u
 #endif
 static struct {
     int on, nv, tri, max, vis, clip, vsize;

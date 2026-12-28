@@ -1600,3 +1600,9 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 - c24, 0x4E's start (f4E): strip start and list open cost 3,400 cycles of instruction and 2,300 of data misses a run, for only 15 % of the meshes were kept: 132 of 179 refused as a list had ended (cured by 42010bd95, in c25), not for room.
   `gs_pvr_vu_run_open` loads 460 cycles of code a mesh there, 243 at 0x07 with 76 % kept in queues of 4.2. No single line is worth a patch; a shorter open for a mesh that differs in its texture only would save about 50 of its 350 cycles: not written.
 - Estimate for 16: -0.1..-0.3 ms where many static meshes follow each other. About 2 KB of .bss.
+## hw-chkrate (2026-12-28): a statistics disc checks one large scene in 31, not every third
+- Stage 0x18 on c25's statistics disc: 24 % of the updates in play took 100 ms or more, in a strict rhythm: each third one, about 97 ms between two of 43. In the traces the checked update has 11.52 M instructions against
+  5.77 M, and the whole difference is `chk_entries`, `chk_unit_close` (pvr_ta.c, TA_CHK_STRM) and `itp_entries` (ta_itp.h, ITP_EVERY): no work of the game. 0x4E has them too.
+- Now 1 in 31 for both, and the stream check's time is left out of the update's (dc_perf_clock), as ta_itp.h's was. Statistics builds only: NOSTATS and bench discs are the same program as before.
+- Taken off, 0x18 in play is about 52 ms an update, not 63.9 (estimate: each third update set to the mean of its neighbours). Figures of whole runs of statistics discs up to c25 contain the check; a disc after it looks better by that alone.
+- The guards (PVR-GUARD, peaks of PVR-PEAK) see a tenth of the scenes they saw.
