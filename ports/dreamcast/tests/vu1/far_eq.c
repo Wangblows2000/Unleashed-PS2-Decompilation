@@ -107,7 +107,7 @@ static void dirs(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32
     H.h = h; r->cull = PVR_CULLING_SMALL; r->wok = 0; sd = sg;
 }
 /* the batches' boxes (dc_nm1_boxes): a plain mesh by plain_go, a lit one and a second layer by strip_run, with them and without: the same triangles seen.  Each batch made flat along one axis first, as most of the game's are */
-static uint32_t bshort, bnear, bout, bin, bbad, btri;
+static uint32_t bany, bwrong, bshort, bnear, bout, bin, bbad, btri;
 static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint32_t at0, const float l0, const float h0, const uint32_t *const lit, const uint32_t FL) {
     const dc_nm1_t h = H.h; const uint32_t sg = sd, top[2] = { 0, 0 }, off = (uint32_t)(H.dir - (int8_t *)&H), e4 = (off + 3 * nt + 3) & ~3u; uint8_t *const b = (uint8_t *)&H + e4 - 3 * nt;
     static uint32_t fp[40 * 5 * DC_NM1_VMAX + 32], fl[40 * 6 * DC_NM1_VMAX + 32]; uint32_t o = 0;
@@ -138,7 +138,20 @@ static void boxes(dc_vu1_t *const v, const int c, const uint32_t nt, const uint3
         }
         btri += n[0]; bshort += cc[0] < nt;
         if (cc[0] != cc[1] || n[0] != n[1] || w[0] != w[1]) if (bbad++ < 6) printf("FAR_EQ case %d: boxes, %d: %lu of %lu batches, %lu triangles, without %lu, %lu\n", c, f, (unsigned long)cc[1], (unsigned long)nt, (unsigned long)n[1], (unsigned long)cc[0], (unsigned long)n[0]);
-        if (!f && S.wk == 1) for (uint32_t i = 0; i < nt; i++) { const uint32_t o = tests(pk + i); if ((o & 4) && !(o >> 3)) { const uint32_t l = boxed(pk + i, H.h.grid, 1); bnear++; bout += l == 1; bin += l == 2; } }
+        if (!f && S.wk == 1) for (uint32_t i = 0, q = 0; i < nt; q += pk[i++].ns >> 26) { const uint32_t o = tests(pk + i); if ((o & 4) && !(o >> 3)) { const uint32_t l = boxed(pk + i, H.h.grid, 1); bnear++; bout += l == 1; bin += l == 2; } }
+        if (!f && S.wk == 1) {                                    /* 2: each corner of the box in front, inside the clipper's window and the depth range; on boxes of any size, most batches are too small to reach that window */
+            const dc_nnmesh_pk_t t0 = pk[0]; const uint8_t b0[3] = { b[0], b[1], b[2] };
+            for (int i = 0; i < 16; i++) {
+                for (int j = 0; j < 3; j++) { pk[0].q[j] = (uint16_t)(32768 + (int)rf(-20000, 20000)); b[j] = (uint8_t)(1 + rnd() % 255); }
+                pk[0].r = (uint16_t)(int)rf(1000, 60000); b[rnd() % 3] = (uint8_t)(1 + rnd() % 12); b[rnd() % 3] = (uint8_t)(1 + rnd() % 60);
+                if (boxed(pk, H.h.grid, 1) != 2) continue;
+                uint32_t x = 0; bany++;
+                for (int m = 0; m < 8; m++) { float g[4]; for (int j = 0; j < 4; j++) { const float *const R = S.r->R[j]; g[j] = R[3]; for (int l = 0; l < 3; l++) g[j] += R[l] * (h.grid[l] + ((float)pk[0].q[l] + (m >> l & 1 ? 1.0f : -1.0f) * (float)pk[0].r * (float)b[l] / 255.0f) * h.grid[3]); }
+                    x |= !(g[3] > S.r->lo) | !(__builtin_fabsf(g[0] - GSC * g[3]) < GSW * g[3]) | !(__builtin_fabsf(g[1] - GSC * g[3]) < GSW * g[3]) | !(g[3] * S.qlo < 1) | !(g[3] * S.qhi > 1); }
+                if (x) bwrong++;
+            }
+            pk[0] = t0; b[0] = b0[0]; b[1] = b0[1]; b[2] = b0[2];
+        }
     }
     H.h = h; S.r->fam = DC_STRIP_CLIP; S.r->wok = 0; sd = sg;
 }
@@ -280,7 +293,7 @@ int main(int argc, char **argv) {
     printf("FAR_EQ lit: %lu entries batch by batch; %lu meshes without some triangles beyond an edge; meshes with other ones in one call %lu\n", (unsigned long)lits, (unsigned long)lout, (unsigned long)lbad);
     printf("FAR_EQ plain_go: %lu meshes with other entries than strip_run, %lu triangles seen in them; meshes with other triangles %lu\n", (unsigned long)gdif, (unsigned long)gtri, (unsigned long)gbad);
     printf("FAR_EQ directions: %lu meshes, %lu batches turned away, %lu meshes with some and with batches at the near plane; runs with other triangles %lu\n", (unsigned long)dmesh, (unsigned long)daway, (unsigned long)dboth, (unsigned long)dbad);
-    printf("FAR_EQ boxes: %lu of %lu batches at the near plane left out, %lu taken unseen, %lu triangles, %lu meshes not to their end; meshes with other ones %lu\n", (unsigned long)bout, (unsigned long)bnear, (unsigned long)bin, (unsigned long)btri, (unsigned long)bshort, (unsigned long)bbad);
+    printf("FAR_EQ boxes: %lu of %lu batches at the near plane left out, %lu taken unseen, %lu triangles, %lu meshes not to their end; %lu any boxes taken, wrongly %lu; meshes with other ones %lu\n", (unsigned long)bout, (unsigned long)bnear, (unsigned long)bin, (unsigned long)btri, (unsigned long)bshort, (unsigned long)bany, (unsigned long)bwrong, (unsigned long)bbad);
     printf("FAR_EQ DONE\n");
     for (;;) thd_sleep(100);
 }
