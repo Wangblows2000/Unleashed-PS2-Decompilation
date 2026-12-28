@@ -30,6 +30,7 @@ _Static_assert(offsetof(rset_t, check) == 32 && RS_T == 2, "rset_t: first line")
 static rset_t rs[RS_N];
 static uint32_t rs_used[(RS_N + 31) / 32];      /* bit: rs[].n (run_learn: the first free entry; rs_age) */
 static uint32_t rs_sv[RS_N];                    /* rs[].sn: the page of the set's stub was out when the stub was last read (dc_vm_snap_set), this its snapshot's number */
+static uint32_t rs_mix[(RS_N + 31) / 32];       /* bit: a transfer sent on its own found its content in a member of the set and left it there: that member may be another packet's too (rs_idle) */
 static uint16_t rs_wt[RS_N];                    /* what the set holds asleep: VRAM + 8 x its CLUT copies' bytes (main RAM is dearer), 32-byte units (run_learn) */
 static uint8_t rs_next[RS_N];                   /* ictx.next after the packet (rl_put) */
 static uint8_t rs_tick[RS_N];                   /* park_tick of the set's newest sleeper; close together, for rs_age and rs_evict ask all sets */
@@ -234,7 +235,7 @@ static __attribute__((noinline)) void pd_sync_run(void) {
         const uint32_t s = pd[n].s, lo = pd[n].lo, hi = pd[n].hi;
         rset_t *const S1 = &rs[s];
         const uint32_t is = S1->nz & PD_BIT;
-        if (is) { S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick; }
+        if (is) { S1->nz &= (uint8_t)~PD_BIT; rs_tick[S1 - rs] = (uint8_t)park_tick; rs_mix[s / 32] &= ~(1u << s % 32); }
         else if (lo == S1->lo) continue;               /* a newer packet of the same set */
         if (pd_in(c, nc, lo, hi, &hit, &at)) continue; /* covered: as a whole first, nearly every set lies inside what newer ones wrote, or beside it */
         uint32_t live = 0;
@@ -265,7 +266,11 @@ static void pd_down(rset_t *S1) {
  * draws of a picture of 0x4E).  (Two packets of one picture, the texture of each over the other's but not over its CLUT, made a new set each time: 12,000
  * instructions, four times a picture.) */
 static uint32_t rs_pic(const rset_t *S1) { return S1->n == 1 || (upl[S1->slot[0]].r0 && upl[S1->slot[0]].r0->kind == PVTX_CLUT); }
-static uint32_t rs_idle(const rset_t *S1) { return S1->nz == S1->n || (S1->nz == 1 && upl_asleep(S1->slot[1]) && rs_pic(S1)); }   /* (after pd_sync) free to move */
+/* (after pd_sync) free to move.  Not with a CLUT that another packet of the asset may have left where it was (rs_mix), its own texture elsewhere: that picture is still drawn with it */
+static uint32_t rs_idle(const rset_t *S1) {
+    const uint32_t s = (uint32_t)(S1 - rs);
+    return S1->nz == S1->n || (S1->nz == 1 && upl_asleep(S1->slot[1]) && !(rs_mix[s / 32] >> s % 32 & 1) && rs_pic(S1));
+}
 /* set S1, not asleep as a whole, is wanted at another address: 1: it is asleep now; 0: its texture is live */
 static __attribute__((noinline)) uint32_t pd_off(rset_t *S1) {
     if (!(S1->nz & PD_BIT) && rs_idle(S1)) { pd_down(S1); return 1; }   /* (written over before the list began) */

@@ -1520,3 +1520,8 @@ Host: tests/pvr/quad_run.sh, 409,251 quads (23,070 at depth 1) equal to the gene
 
 ## hw-nep (2026-12-28): effect models as native mesh packets. NOT run in the game yet, gain estimated
 - Egg Dragoon (0x57, c23ks, cache model, 5 updates): 28 lit and 12 unlit batches an update ran from VIF codes, about 2.5 ms; their addresses in the data trace lead to `efct_mdl_eggboss_barrier*` in `ef_boss_common_ps2.nep`. Estimate: -1.5 to -2 ms there, less wherever effects draw models.
+  The denser rows of the test found a fault of f53a58da7 (sets that move): see hw-mix.
+## hw-mix (2026-12-28): a moved texture set no longer takes along a CLUT that another picture is drawn with. NOT run in the game yet
+- f53a58da7 lets a set move when its own texture is asleep and only its CLUT live. Two packets of one asset may have the CLUT at one address and the texture at two distances: the second is learned transfer by transfer, "identical re-upload"
+  leaves the CLUT in the first set; when that set moved, the second picture had a texture and no CLUT and was not drawn. Now such a set is marked (rs_mix) and does not count as idle until its own packet comes again.
+- tests/pvr/upl_view.c, 40,000 steps: 3 of 16 seeds (-DCALM=1) failed with f53a58da7, 0 of 16 before it; hw-c25's own form of the test failed for 2 of 18. With the fix 31 runs in six forms pass. Never seen in the game; no cost on the path of a known packet.

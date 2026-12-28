@@ -183,7 +183,7 @@ pack. Residency, identity, disc and RAM follow from that.
     one touches its blocks, so a texture covered before anything was drawn with it costs no wake. `tex_view` answers without that when no later packet touched the span of the set. New code that
     reads `us[]`, `ub[].st` or `rset_t.nz` must call `pd_sync` first. Stats: `packets put off`, `looks` (runs of `pd_sync`).
     A set sent to another address (190 of 322 packets of a picture of 0x4E) moves without that when a later packet lies over its texture (`pd_off`, 2026-12-27), also if its CLUT is still
-    live: no TEX0 names a CLUT without its texture. A full list first loses what later packets cover (`pd_pack`). Replayed over a RAM image of 0x4E: 23 -> 5 looks, 235 -> 126 wakes a picture.
+    live: no TEX0 names a CLUT without its texture. Not if a single transfer found that CLUT in place and left it (`rs_mix`, 2026-12-28): another packet of the asset, its texture elsewhere, is drawn with it. A full list first loses what later packets cover (`pd_pack`). Replayed over a RAM image of 0x4E: 23 -> 5 looks, 235 -> 126 wakes a picture.
     Host tests: `tests/pvr/pd_move.c` (the list against the plain rule), `upl_view.c`.
   - `tex_view` (hw-tex2 2026-12-24) finds the view of a TEX0 by one note per set: `rset_t.mv`, the view it was last drawn with, and in that view the TEX0 (`klo`, `khi`; CBP as distance
     from TBP0, sets move as a whole). It holds while every upload of the set is live; a new set and a set with another distance start without one, a view freed or bound to another CLUT loses

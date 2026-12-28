@@ -1422,6 +1422,7 @@ static void xfer_feed(const void *p, uint32_t n) {
                 if (O->vram) uc.same++; else uc.clut++;
 #endif
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
+                {   const uint32_t s = ub[xfer.u].set; if (s) rs_mix[(s - 1) / 32] |= 1u << (s - 1) % 32; }
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
             } else {

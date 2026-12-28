@@ -208,6 +208,7 @@ static __attribute__((noinline)) uint32_t run_learn(const uint32_t *q) {
         }
         if (rs_stolen && rs_stolen != N.stub) { tw[tw_n & 3].a = rs_stolen; tw[tw_n++ & 3].b = N.stub; }
     }
+    rs_mix[(s0 - 1) / 32] &= ~(1u << (s0 - 1) % 32);       /* the set holds this packet as a whole */
     return N.n;
 }
 /* What a packet taken whole leaves behind besides its uploads (the transfer registers, no transfer open, the place in its asset's
