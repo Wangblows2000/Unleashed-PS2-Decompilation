@@ -195,7 +195,7 @@ def main():
     for f in fn: N.update(p[2] for p in (l.split() for l in run(['sh-elf-nm', '%s/n/%s.o' % (T, f[4:-2].replace('/', '_'))]).stdout.splitlines()) if len(p) == 3 and p[1] in 'tTwW')
     N = sorted({re.sub(r'\.(part|constprop|isra|cold)\..*', '', n) for n in N} | N)
     open(lst, 'w').write('\n'.join('%s 0 0 0' % n for n in N) + '\n')
-    plug = ' -fplugin=%s -fplugin-arg-blkpack-list=' % pl
+    plug = ' -fplugin=%s -fplugin-arg-blkpack-calls -fplugin-arg-blkpack-list=' % pl
     compile_all(PORT, cn, fn, T + '/n', plug + lst); link(T + '/n', fn, T + '/open.elf', True)
     print('blklines: %d present files' % len(fn), flush=True)
     tab = linetab(T + '/open.elf'); at = near(tab); fs = {a: z for a, z, _ in blocks.functions(T + '/open.elf')}; lines = []; stat = collections.Counter(); err = collections.Counter()

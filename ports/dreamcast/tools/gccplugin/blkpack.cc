@@ -6,6 +6,8 @@
  * A function whose graph no longer matches its line keeps GCC's order.
  * "<name in nm> 0 0 0" (blocks.py --open): order unchanged. The object gets the block addresses of every function on the list in a
  * section that is never loaded, .debug_blk: u32 function, u32 crc, uleb blocks, name\0, (uleb block + 1, uleb offset)..., 0.
+ * -fplugin-arg-blkpack-calls (tools/prof/blklines.py, for blkcheck.py): and the registers of every call and return, .debug_cal: u32 instruction, u32 registers
+ * (bit n = rn, bit 16 + n = frn): those a call passes values in, with bit 31 those the function's result is in.
  * Layout only: the pass runs after register allocation, instruction selection and the last scheduling pass, moves whole
  * blocks as GCC's own bb-reorder does (cfglayout), and leaves every instruction except the branches between blocks. */
 #include "gcc-plugin.h"
@@ -33,6 +35,21 @@ struct entry { int n; unsigned crc; std::string bits, few; };
 static std::multimap<std::string, entry> list;   /* static functions of two files may share a name: the crc tells them apart */
 static struct { bool on; int n; unsigned crc; std::string name; std::vector<int> at; std::map<int, int> was; } rec;   /* block addresses of this function; was: its blocks' numbers before they were moved */
 static int serial;
+static bool calls;
+static struct { int serial; std::vector<unsigned> of; } cal;
+static void bit(unsigned r, unsigned end, unsigned *m) {
+    for (; r < end; r++) if (r < 16) *m |= 1u << r; else if (r >= FIRST_FP_REG && r < FIRST_FP_REG + 12) *m |= 1u << (16 + r - FIRST_FP_REG);
+}
+static void result(rtx r, void *m) { if (REG_P(r)) bit(REGNO(r), END_REGNO(r), (unsigned *)m); }
+static void passes(FILE *f, rtx_insn *i) {   /* what the compiler itself holds for the arguments of this call, for the result of this function */
+    unsigned m = 0;
+    if (CALL_P(i)) {
+        for (rtx l = CALL_INSN_FUNCTION_USAGE(i); l; l = XEXP(l, 1))
+            if (GET_CODE(XEXP(l, 0)) == USE && REG_P(XEXP(XEXP(l, 0), 0))) bit(REGNO(XEXP(XEXP(l, 0), 0)), END_REGNO(XEXP(XEXP(l, 0), 0)), &m);
+    } else if (JUMP_P(i) && returnjump_p(i)) { diddle_return_value(result, &m); m |= 1u << 31; }
+    else return;
+    fprintf(f, ".Lcal%d_%d:\n", cal.serial, (int)cal.of.size()); cal.of.push_back(m);
+}
 static bool ran(const std::string &h, int i) {
     size_t k = i >> 2;
     if (k >= h.size()) return false;
@@ -67,6 +84,7 @@ static bool plain() {   /* no asm goto, no landing pads, one section */
     return true;
 }
 static void note(FILE *f, rtx_insn *i) {   /* final() shows every insn here; labels in the assembler text only */
+    if (rec.on && calls) passes(f, i);
     if (!rec.on || !NOTE_P(i) || NOTE_KIND(i) != NOTE_INSN_BASIC_BLOCK) return;
     fprintf(f, ".Lblk%d_%d:\n", serial, (int)rec.at.size());
     int k = NOTE_BASIC_BLOCK(i)->index;
@@ -79,6 +97,11 @@ static void done(void *, void *) {   /* PLUGIN_ALL_PASSES_END: the function's te
     fprintf(f, "\t.pushsection .debug_blk,\"\",@progbits\n\t.ualong %s, 0x%x\n\t.uleb128 %d\n\t.asciz \"%s\"\n", n, rec.crc, rec.n, n);
     for (size_t i = 0; i < rec.at.size(); i++) fprintf(f, "\t.uleb128 %d, .Lblk%d_%d-.Lblk%d_0\n", rec.at[i] + 1, serial, (int)i, serial);
     fprintf(f, "\t.uleb128 0\n\t.popsection\n");
+    if (!cal.of.empty()) {
+        fprintf(f, "\t.pushsection .debug_cal,\"\",@progbits\n");
+        for (size_t i = 0; i < cal.of.size(); i++) fprintf(f, "\t.ualong .Lcal%d_%d, 0x%x\n", cal.serial, (int)i, cal.of[i]);
+        fprintf(f, "\t.popsection\n"); cal.serial++; cal.of.clear();
+    }
     serial++; rec.on = false;
 }
 static unsigned pack() {
@@ -91,7 +114,7 @@ static unsigned pack() {
     for (auto i = r.first; i != r.second; ++i) {
         if (i->second.n == n && i->second.crc == crc) x = &i->second;
     }
-    rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear(); rec.was.clear();
+    rec.on = true; rec.n = n; rec.crc = crc; rec.name = name; rec.at.clear(); rec.was.clear(); cal.of.clear();
     if (!x || !plain()) return 0;
     std::vector<basic_block> hot, few, cold, run;
     basic_block b, first = ENTRY_BLOCK_PTR_FOR_FN(cfun)->next_bb;
@@ -159,6 +182,7 @@ struct shortconst : rtl_opt_pass {
 int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
     for (int i = 0; i < info->argc; i++) {
+        if (!strcmp(info->argv[i].key, "calls")) calls = true;
         if (strcmp(info->argv[i].key, "list")) continue;
         FILE *f = fopen(info->argv[i].value, "r");
         if (!f) { fprintf(stderr, "blkpack: cannot read %s\n", info->argv[i].value); return 1; }
